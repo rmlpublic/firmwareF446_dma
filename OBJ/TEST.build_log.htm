@@ -1,0 +1,149 @@
+<html>
+<body>
+<pre>
+<h1>µVision Build Log</h1>
+<h2>Tool Versions:</h2>
+IDE-Version: ¶ÃVision V5.35.0.0
+Copyright (C) 2021 ARM Ltd and ARM Germany GmbH. All rights reserved.
+License Information: 1231 One, 2131, LIC=IK1BF-6KMFL-TG57T-R7D7L-7RG7E-XFXHE
+ 
+Tool Versions:
+Toolchain:       MDK-ARM Plus  Version: 5.35.0.2
+Toolchain Path:  C:\Keil_v5\ARM\ARMCC\Bin
+C Compiler:      Armcc.exe V5.06 update 7 (build 960)
+Assembler:       Armasm.exe V5.06 update 7 (build 960)
+Linker/Locator:  ArmLink.exe V5.06 update 7 (build 960)
+Library Manager: ArmAr.exe V5.06 update 7 (build 960)
+Hex Converter:   FromElf.exe V5.06 update 7 (build 960)
+CPU DLL:         SARMCM3.DLL V5.35.0.2
+Dialog DLL:      DCM.DLL V1.17.3.0
+Target DLL:      STLink\ST-LINKIII-KEIL_SWO.dll V3.0.9.0
+Dialog DLL:      TCM.DLL V1.53.0.0
+ 
+<h2>Project:</h2>
+D:\amdk\test260526\firmwareF446_dma\firmwareF446_dma\USER\TEST.uvprojx
+Project File Date:  04/30/2026
+
+<h2>Output:</h2>
+*** Using Compiler 'V5.06 update 7 (build 960)', folder: 'C:\Keil_v5\ARM\ARMCC\Bin'
+Build target 'Target 1'
+compiling value.c...
+..\HARDWARE\TIME64\time64.h(49): warning:  #1-D: last line of file ends without a newline
+  #endif // __TIME64_H
+..\HARDWARE\HMI\hmi_driver.h(79): warning:  #1295-D: Deprecated declaration GUI_CleanScreen - give arg types
+  void GUI_CleanScreen();
+..\HARDWARE\HMI\hmi_driver.h(276): warning:  #1295-D: Deprecated declaration CalibrateTouchPane - give arg types
+  void	CalibrateTouchPane();
+..\HARDWARE\HMI\hmi_driver.h(281): warning:  #1295-D: Deprecated declaration TestTouchPane - give arg types
+  void TestTouchPane();
+..\HARDWARE\HMI\hmi_driver.h(630): warning:  #1295-D: Deprecated declaration BatchEnd - give arg types
+  void BatchEnd();
+..\HARDWARE\HMI\hmi_driver.h(726): warning:  #1295-D: Deprecated declaration FlashEndSaveControl - give arg types
+  void FlashEndSaveControl();
+..\HARDWARE\HMI\cmd_queue.h(38): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\HARDWARE\TIMER\timer.h(92): warning:  #1295-D: Deprecated declaration sendalldata - give arg types
+  void sendalldata();
+..\HARDWARE\TIMER\timer.h(97): warning:  #1295-D: Deprecated declaration readConfig - give arg types
+  void readConfig();
+..\HARDWARE\TIMER\timer.h(130): warning:  #1295-D: Deprecated declaration startTimer - give arg types
+  void startTimer();
+..\HARDWARE\TIMER\timer.h(131): warning:  #1295-D: Deprecated declaration updatedata - give arg types
+  void updatedata();
+..\HARDWARE\TIMER\timer.h(132): warning:  #1295-D: Deprecated declaration generate6DigitRandom - give arg types
+  int generate6DigitRandom();
+..\HARDWARE\TIMER\timer.h(134): warning:  #1295-D: Deprecated declaration initrtc - give arg types
+  void initrtc();
+..\HARDWARE\TIMER\timer.h(138): warning:  #1295-D: Deprecated declaration clar_ad_max_three - give arg types
+  void clar_ad_max_three();
+..\HARDWARE\CD4051\cd4051.h(11): warning:  #1295-D: Deprecated declaration g4switch_init - give arg types
+  void g4switch_init();
+..\HARDWARE\RS485\rs485.h(24): warning:  #1295-D: Deprecated declaration printTimeBy485 - give arg types
+  void printTimeBy485();
+..\HARDWARE\RS485\rs485.h(34): warning:  #1295-D: Deprecated declaration queryAll - give arg types
+  void queryAll();
+..\HARDWARE\RS485\rs485.h(43): warning:  #1295-D: Deprecated declaration changeadstate - give arg types
+  void changeadstate();
+..\HARDWARE\RS485\rs485.h(46): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\HARDWARE\VALUE\value.c(141): warning:  #177-D: variable "write_ret"  was declared but never referenced
+      uint8_t write_ret = 0;
+..\HARDWARE\VALUE\value.c(1166): warning:  #177-D: variable "MAX_GEAR"  was declared but never referenced
+      const uint8_t MAX_GEAR = 1;  // ÊúÄÈ´òÊ≠£Â∏∏Ê°£‰ΩçÊîπ‰∏?1
+..\HARDWARE\VALUE\value.c: 21 warnings, 0 errors
+compiling main.c...
+..\HARDWARE\HMI\hmi_driver.h(79): warning:  #1295-D: Deprecated declaration GUI_CleanScreen - give arg types
+  void GUI_CleanScreen();
+..\HARDWARE\HMI\hmi_driver.h(276): warning:  #1295-D: Deprecated declaration CalibrateTouchPane - give arg types
+  void	CalibrateTouchPane();
+..\HARDWARE\HMI\hmi_driver.h(281): warning:  #1295-D: Deprecated declaration TestTouchPane - give arg types
+  void TestTouchPane();
+..\HARDWARE\HMI\hmi_driver.h(630): warning:  #1295-D: Deprecated declaration BatchEnd - give arg types
+  void BatchEnd();
+..\HARDWARE\HMI\hmi_driver.h(726): warning:  #1295-D: Deprecated declaration FlashEndSaveControl - give arg types
+  void FlashEndSaveControl();
+..\HARDWARE\HMI\cmd_queue.h(38): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\HARDWARE\TIME64\time64.h(49): warning:  #1-D: last line of file ends without a newline
+  #endif // __TIME64_H
+..\HARDWARE\CD4051\cd4051.h(11): warning:  #1295-D: Deprecated declaration g4switch_init - give arg types
+  void g4switch_init();
+..\HARDWARE\RS485\rs485.h(24): warning:  #1295-D: Deprecated declaration printTimeBy485 - give arg types
+  void printTimeBy485();
+..\HARDWARE\RS485\rs485.h(34): warning:  #1295-D: Deprecated declaration queryAll - give arg types
+  void queryAll();
+..\HARDWARE\RS485\rs485.h(43): warning:  #1295-D: Deprecated declaration changeadstate - give arg types
+  void changeadstate();
+..\HARDWARE\RS485\rs485.h(46): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\HARDWARE\TIMER\timer.h(92): warning:  #1295-D: Deprecated declaration sendalldata - give arg types
+  void sendalldata();
+..\HARDWARE\TIMER\timer.h(97): warning:  #1295-D: Deprecated declaration readConfig - give arg types
+  void readConfig();
+..\HARDWARE\TIMER\timer.h(130): warning:  #1295-D: Deprecated declaration startTimer - give arg types
+  void startTimer();
+..\HARDWARE\TIMER\timer.h(131): warning:  #1295-D: Deprecated declaration updatedata - give arg types
+  void updatedata();
+..\HARDWARE\TIMER\timer.h(132): warning:  #1295-D: Deprecated declaration generate6DigitRandom - give arg types
+  int generate6DigitRandom();
+..\HARDWARE\TIMER\timer.h(134): warning:  #1295-D: Deprecated declaration initrtc - give arg types
+  void initrtc();
+..\HARDWARE\TIMER\timer.h(138): warning:  #1295-D: Deprecated declaration clar_ad_max_three - give arg types
+  void clar_ad_max_three();
+..\HARDWARE\ATH30\ath30.h(14): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\HARDWARE\TIME64\dma.h(21): warning:  #1295-D: Deprecated declaration DMAInit - give arg types
+  void DMAInit();
+main.c(186): warning:  #177-D: variable "size"  was declared but never referenced
+   qsize  size = 0;
+main.c(187): warning:  #177-D: variable "len"  was declared but never referenced
+      uint16_t len;	
+main.c(188): warning:  #177-D: variable "times"  was declared but never referenced
+  	u16 times=0; 
+main.c(197): warning:  #177-D: variable "tbuf"  was declared but never referenced
+  	u8 tbuf[40];
+main.c(198): warning:  #177-D: variable "t"  was declared but never referenced
+  	u8 t=0;
+main.c(229): warning:  #177-D: variable "buf"  was declared but never referenced
+  char buf[100] = {0};
+main.c: 27 warnings, 0 errors
+linking...
+Program Size: Code=64628 RO-data=884 RW-data=808 ZI-data=22440  
+FromELF: creating hex file...
+"..\OBJ\TEST.axf" - 0 Error(s), 48 Warning(s).
+
+<h2>Software Packages used:</h2>
+
+Package Vendor: Keil
+                http://www.keil.com/pack/Keil.STM32F4xx_DFP.2.15.0.pack
+                Keil.STM32F4xx_DFP.2.15.0
+                STMicroelectronics STM32F4 Series Device Support, Drivers and Examples
+
+<h2>Collection of Component include folders:</h2>
+  C:\Users\One\AppData\Local\Arm\Packs\Keil\STM32F4xx_DFP\2.15.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include
+
+<h2>Collection of Component Files used:</h2>
+Build Time Elapsed:  00:00:05
+</pre>
+</body>
+</html>

@@ -35,12 +35,14 @@
 ////////////////////////////////////////////////////////////////////////////////// 	
 
 
-TIM_HandleTypeDef TIM3_Handler;      //定时器句柄 
-TIM_HandleTypeDef TIM4_Handler;
-TIM_HandleTypeDef TIM2_Handler;
-TIM_HandleTypeDef TIM1_Handler;
-uint8  cmd_buffer[CMD_MAX_SIZE];
-#define NOTIFY_TOUCH_PRESS         0X01  //触摸屏按下通知
+TIM_HandleTypeDef TIM3_Handler;      // 定时器3句柄，用于周期性任务和超时检测
+TIM_HandleTypeDef TIM4_Handler;      // 定时器4句柄，用于屏幕刷新和其他周期性事件
+TIM_HandleTypeDef TIM2_Handler;      // 定时器2句柄，用于按键、唤醒和状态检测
+TIM_HandleTypeDef TIM1_Handler;      // 定时器1句柄，用于2ms采样和档位控制
+uint8  cmd_buffer[CMD_MAX_SIZE];      // 通用命令缓存区
+
+// 通知/消息码定义：用于屏幕、FLASH、RTC、控件等事件通知处理
+#define NOTIFY_TOUCH_PRESS         0X01  // 触摸屏按下通知
 #define NOTIFY_TOUCH_RELEASE       0X03  //触摸屏松开通知
 #define NOTIFY_WRITE_FLASH_OK      0X0C  //写FLASH成功
 #define NOTIFY_WRITE_FLASH_FAILD   0X0D  //写FLASH失败
@@ -82,13 +84,24 @@ u32 buzzerThreshold[1]={65535};
     RTC_DateTypeDef RTC_DateStruct;
 extern double mnormol;
 extern double mpulse;
+/**
+ * @brief 将小时/日期值转换成 BCD 格式，用于 RTC/外设命令传输
+ * @param hour 0~99 的十进制值
+ * @return BCD 码，例如 25 -> 0x25
+ */
 uint8_t hour_to_cmd6(uint8_t hour) {
     uint8_t tens = hour / 10;    // 十位数（如 25 → 2）
     uint8_t ones = hour % 10;    // 个位数（如 25 → 5）
     return (tens << 4) | ones;   // 组合成 BCD 码（0x25）
 }
+
+/**
+ * @brief 将字符串转换为 double，支持正负号和小数点
+ * @param str 输入字符串
+ * @param len 字符串长度
+ * @return 转换后的 double 值；解析失败返回 0.0，溢出返回 ±INFINITY
+ */
 double string_to_double(const char* str, int len) { 
-	
     if (str == NULL || len <= 0) {
         return 0.0;
     }
@@ -153,12 +166,18 @@ double string_to_double(const char* str, int len) {
     return result * sign;
 }
 
+/**
+ * @brief 以十六进制格式打印字节数组，用于调试串口输出
+ * @param data 字节数组指针
+ * @param length 数组长度
+ * @param uppercase 1 表示使用大写字母 A-F，0 表示小写
+ * @param with_prefix 1 表示输出带 0x 前缀
+ */
 void print_char_array_as_hex(u8* data, size_t length, int uppercase, int with_prefix) {
     if (data == NULL || length == 0) {
         return; 
     }
     
-    // 
     const char *format;
     if (with_prefix) {
         format = uppercase ? "0x%02X " : "0x%02x ";
@@ -166,16 +185,18 @@ void print_char_array_as_hex(u8* data, size_t length, int uppercase, int with_pr
         format = uppercase ? "%02X " : "%02x ";
     }
     
-   
     for (size_t i = 0; i < length; i++) {
-        
         printf(format, (unsigned char)data[i]);
     }
     printf("\n");
 }
+
+/**
+ * @brief 读取 RTC 当前时间并写入外设（以 BCD 格式传输）
+ */
 void initrtc()
 {
-		HAL_RTC_GetTime(&RTC_Handler,&RTC_TimeStruct,RTC_FORMAT_BIN);
+    HAL_RTC_GetTime(&RTC_Handler,&RTC_TimeStruct,RTC_FORMAT_BIN);
 	HAL_RTC_GetDate(&RTC_Handler,&RTC_DateStruct,RTC_FORMAT_BIN);
 //	u8 tbuf[40];
 //	sprintf((char*)tbuf,"Time:%02d:%02d:%02d",RTC_TimeStruct.Hours,RTC_TimeStruct.Minutes,RTC_TimeStruct.Seconds); 
@@ -187,10 +208,17 @@ void initrtc()
 	WriteRTC(hour_to_cmd6(RTC_DateStruct.Year),hour_to_cmd6(RTC_DateStruct.Month),hour_to_cmd6(RTC_DateStruct.WeekDay),hour_to_cmd6(RTC_DateStruct.Date),hour_to_cmd6(RTC_TimeStruct.Hours),hour_to_cmd6(RTC_TimeStruct.Minutes),hour_to_cmd6(RTC_TimeStruct.Seconds));
 
 }
-// 多项式拟合函数
+/**
+ * @brief 多项式拟合函数，使用最小二乘法求解系数
+ * @param n 数据点数量
+ * @param x 自变量数组
+ * @param y 因变量数组
+ * @param degree 拟合多项式阶数
+ * @param coeffs 输出系数数组，长度 degree+1
+ */
 void polynomialFit(int n, double x[], double y[], int degree, double coeffs[]) {
-    double X[2 * MAX_DEGREE + 1] = {0}; // 存储x的幂次和
-    double Y[MAX_DEGREE + 1] = {0}; // 存储x的幂次与y的乘积和
+    double X[2 * MAX_DEGREE + 1] = {0}; // 存储 x 的幂次和
+    double Y[MAX_DEGREE + 1] = {0}; // 存储 x 的幂次与 y 的乘积和
     double B[MAX_DEGREE + 1][MAX_DEGREE + 2] = {0}; // 增广矩阵
 
     // 计算x的幂次和
@@ -280,6 +308,13 @@ double calculateRSquared(int n, double x[], double y[], int degree, double coeff
     double rSquared = 1 - (ssResidual / ssTotal);
     return rSquared;
 }
+/**
+ * @brief 获取数组中非零元素的下标
+ * @param input_array 输入数组
+ * @param input_size 数组长度
+ * @param output_indices 输出下标数组指针，函数内部动态分配内存
+ * @return 非零元素个数，失败返回 -1
+ */
 int get_non_zero_indices(double *input_array, int input_size, int **output_indices) {
     int count = 0;
 
@@ -360,20 +395,25 @@ double bytesToDouble(const uint8_t* bytes) {
 //定时器溢出时间计算方法:Tout=((arr+1)*(psc+1))/Ft us.
 //Ft=定时器工作频率,单位:Mhz
 //这里使用的是定时器3!(定时器3挂在APB1上，时钟为HCLK/2)
+/**
+ * @brief 初始化定时器3并启动中断
+ * @param arr 自动重装载值
+ * @param psc 时钟预分频值
+ */
 void TIM3_Init(u16 arr,u16 psc)
 {  
-    TIM3_Handler.Instance=TIM3;                          //通用定时器3
-    TIM3_Handler.Init.Prescaler=psc;                     //分频系数
-    TIM3_Handler.Init.CounterMode=TIM_COUNTERMODE_UP;    //向上计数器
-    TIM3_Handler.Init.Period=arr;                        //自动装载值
-    TIM3_Handler.Init.ClockDivision=TIM_CLOCKDIVISION_DIV1;//时钟分频因子
+    TIM3_Handler.Instance = TIM3;                          // 通用定时器3
+    TIM3_Handler.Init.Prescaler = psc;                     // 分频系数
+    TIM3_Handler.Init.CounterMode = TIM_COUNTERMODE_UP;    // 向上计数
+    TIM3_Handler.Init.Period = arr;                        // 自动装载值
+    TIM3_Handler.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1; // 时钟分频因子
     HAL_TIM_Base_Init(&TIM3_Handler);
     
-    HAL_TIM_Base_Start_IT(&TIM3_Handler); //使能定时器3和定时器3更新中断：TIM_IT_UPDATE   
+    HAL_TIM_Base_Start_IT(&TIM3_Handler); // 启动定时器3及更新中断
 }
 void TIM4_Init(u16 arr,u16 psc)
 {  
-    TIM4_Handler.Instance=TIM4;                          //通用定时器3
+    TIM4_Handler.Instance=TIM4;                          //通用定时器4
     TIM4_Handler.Init.Prescaler=psc;                     //分频系数
     TIM4_Handler.Init.CounterMode=TIM_COUNTERMODE_UP;    //向上计数器
     TIM4_Handler.Init.Period=arr;                        //自动装载值
@@ -384,7 +424,7 @@ void TIM4_Init(u16 arr,u16 psc)
 }
 void TIM2_Init(u16 arr,u16 psc)
 {  
-    TIM2_Handler.Instance=TIM2;                          //通用定时器3
+    TIM2_Handler.Instance=TIM2;                          //通用定时器2
     TIM2_Handler.Init.Prescaler=psc;                     //分频系数
     TIM2_Handler.Init.CounterMode=TIM_COUNTERMODE_UP;    //向上计数器
     TIM2_Handler.Init.Period=arr;                        //自动装载值
@@ -395,42 +435,47 @@ void TIM2_Init(u16 arr,u16 psc)
 }
 void TIM1_Init(u16 arr,u16 psc)
 {  
-    TIM1_Handler.Instance=TIM1;                          //通用定时器3
+    TIM1_Handler.Instance=TIM1;                          //通用定时器1
     TIM1_Handler.Init.Prescaler=psc;                     //分频系数
     TIM1_Handler.Init.CounterMode=TIM_COUNTERMODE_UP;    //向上计数器
     TIM1_Handler.Init.Period=arr;                        //自动装载值
     TIM1_Handler.Init.ClockDivision=TIM_CLOCKDIVISION_DIV1;//时钟分频因子
     HAL_TIM_Base_Init(&TIM1_Handler);
     
-    HAL_TIM_Base_Start_IT(&TIM1_Handler); //使能定时器3和定时器3更新中断：TIM_IT_UPDATE   
+    HAL_TIM_Base_Start_IT(&TIM1_Handler); //使能定时器1和定时器1更新中断：TIM_IT_UPDATE   
 }
 //定时器底册驱动，开启时钟，设置中断优先级
 //此函数会被HAL_TIM_Base_Init()函数调用
+/**
+ * @brief HAL 定时器底层 MSP 初始化函数
+ * @param htim 指向定时器句柄
+ * @note 该函数在 HAL_TIM_Base_Init() 内部被调用
+ */
 void HAL_TIM_Base_MspInit(TIM_HandleTypeDef *htim)
 {
-    if(htim->Instance==TIM3)
+    if (htim->Instance == TIM3)
+    {
+        __HAL_RCC_TIM3_CLK_ENABLE();            // 使能 TIM3 时钟
+        HAL_NVIC_SetPriority(TIM3_IRQn, 1, 3);  // 设置 TIM3 中断优先级
+        HAL_NVIC_EnableIRQ(TIM3_IRQn);          // 开启 TIM3 中断
+    }
+	if(htim->Instance==TIM4)
 	{
-		__HAL_RCC_TIM3_CLK_ENABLE();            //使能TIM3时钟
-		HAL_NVIC_SetPriority(TIM3_IRQn,1,3);    //设置中断优先级，抢占优先级1，子优先级3
-		HAL_NVIC_EnableIRQ(TIM3_IRQn);          //开启ITM3中断   
+		__HAL_RCC_TIM4_CLK_ENABLE();            //使能TIM4时钟
+		HAL_NVIC_SetPriority(TIM4_IRQn,1,1);    //设置中断优先级
+		HAL_NVIC_EnableIRQ(TIM4_IRQn);          //开启ITM4中断   
 	}
-	    if(htim->Instance==TIM4)
+	if(htim->Instance==TIM2)
 	{
-		__HAL_RCC_TIM4_CLK_ENABLE();            //使能TIM3时钟
-		HAL_NVIC_SetPriority(TIM4_IRQn,1,1);    //设置中断优先级，抢占优先级1，子优先级3
-		HAL_NVIC_EnableIRQ(TIM4_IRQn);          //开启ITM3中断   
-	}
-		    if(htim->Instance==TIM2)
-	{
-		__HAL_RCC_TIM2_CLK_ENABLE();            //使能TIM3时钟
-		HAL_NVIC_SetPriority(TIM2_IRQn,1,2);    //设置中断优先级，抢占优先级1，子优先级3
-		HAL_NVIC_EnableIRQ(TIM2_IRQn);          //开启ITM3中断   
+		__HAL_RCC_TIM2_CLK_ENABLE();            //使能TIM2时钟
+		HAL_NVIC_SetPriority(TIM2_IRQn,1,2);    //设置中断优先级
+		HAL_NVIC_EnableIRQ(TIM2_IRQn);          //开启ITM2中断   
 	}
 	if(htim->Instance==TIM1)
 	{
-		__HAL_RCC_TIM1_CLK_ENABLE();            //使能TIM3时钟
-		HAL_NVIC_SetPriority(TIM1_UP_TIM10_IRQn,2,2);    //设置中断优先级，抢占优先级1，子优先级3
-		HAL_NVIC_EnableIRQ(TIM1_UP_TIM10_IRQn);          //开启ITM3中断   
+		__HAL_RCC_TIM1_CLK_ENABLE();            //使能TIM1时钟
+		HAL_NVIC_SetPriority(TIM1_UP_TIM10_IRQn,2,2);    //设置中断优先级
+		HAL_NVIC_EnableIRQ(TIM1_UP_TIM10_IRQn);          //开启ITM1中断   
 	}
 }
 double lon=0;
@@ -459,21 +504,35 @@ lat/=10000000.00000000;
 }
 
 //定时器3中断服务函数
+/**
+ * @brief TIM3 中断服务入口
+ */
 void TIM3_IRQHandler(void)
 {
     HAL_TIM_IRQHandler(&TIM3_Handler);
 }
+
+/**
+ * @brief TIM4 中断服务入口
+ */
 void TIM4_IRQHandler(void)
 {
     HAL_TIM_IRQHandler(&TIM4_Handler);
 }
+
+/**
+ * @brief TIM2 中断服务入口
+ */
 void TIM2_IRQHandler(void)
 {
     HAL_TIM_IRQHandler(&TIM2_Handler);
 }
-// TIM1中断服务函数
+
+/**
+ * @brief TIM1 更新中断服务入口
+ */
 void TIM1_UP_TIM10_IRQHandler(void) {
-  HAL_TIM_IRQHandler(&TIM1_Handler);
+    HAL_TIM_IRQHandler(&TIM1_Handler);
 }
 uint8_t ch_num=1;
 int32_t adc[8];
@@ -501,7 +560,12 @@ u16 alt16=0;
 extern uint32_t current_addr;
 double vdata[60]={0};
 int vcount=0;
-// 比较函数（用于qsort降序排序）
+/**
+ * @brief 比较两个 double 值，用于 qsort 降序排序
+ * @param a 指向第一个值
+ * @param b 指向第二个值
+ * @return 如果 a 大于 b 返回 -1，如果 a 小于 b 返回 1，否则返回 0
+ */
 int compare_desc(const void *a, const void *b) {
     double val1 = *(const double *)a;
     double val2 = *(const double *)b;
@@ -546,9 +610,14 @@ double find_fourth_largest(double vdata[60]) {
         return 0.0;
     }
 }
+
+/**
+ * @brief 保存计算得到的辐射值到持久存储，并打印数据计数
+ * @param v 要保存的辐射值
+ */
 void save_rad(double v)
 {
-			Time64_Struct t1;
+    Time64_Struct t1;
 			uint8_t result_buf[100];
 			uint8_t buf2[100];
 			char buf[100];
@@ -563,13 +632,18 @@ void save_rad(double v)
 			sprintf(buf, "g_datacount:%d\r\n",g);
 			Uart4send((uint8_t *)buf, strlen((char *)buf));
 }
-long int nowmulti[4]={1,42,21000,210000};
-long int multiup[3]={3855700,4128400,0};
-long int multidown[3]={69590,4492,0};
-int fmulti=0;
+long int nowmulti[4] = {1, 42, 21000, 210000};
+long int multiup[3] = {3855700, 4128400, 0};
+long int multidown[3] = {69590, 4492, 0};
+int fmulti = 0;
+
+/**
+ * @brief 根据当前 AD 值在多档位区间内切换档位，并设置通道选择
+ * @note 该函数目前未被主流程调用，保留为备用档位切换策略
+ */
 void getmulti()
 {
-	if(nowgear_idx==0)
+    if (nowgear_idx == 0)
 	{
 		if(nowad>multiup[0])
 		{
@@ -774,9 +848,13 @@ void updatedata()
 			//Uart4SendString("Valid #Q Command\r\n");
 
 }
+/**
+ * @brief 更新屏幕显示数据、计算显示单位并刷新滑块值
+ * @note 仅用于将当前测量结果显示到触摸屏界面
+ */
 void sendalldata()
 {        
-		//Uart4SendString("sendalldata\r\n");
+	    // Uart4SendString("sendalldata\r\n");
 		//	updatedata();
 							
 			AHT30_get_t_h(r);
@@ -931,10 +1009,13 @@ int bstatepulse=0;
 u8 fgear3=0;
 extern int nowpulsegain;
 
+/**
+ * @brief 更新脉冲模式下的显示与调试信息，并发送最大峰值计算结果
+ */
 void sendalldata2()
 { 
-	char buf[100] = {0};	
-	PCout(13)=0;
+    char buf[100] = {0};
+    PCout(13) = 0;
 	AHT30_get_t_h(r);
 	adcx=Get_Adc(ADC_CHANNEL_6);
 	//SetTextFloat(0,9,(float)lon,5,1);
@@ -1034,9 +1115,12 @@ int flagclick=0;
 	static u8 ccc[]={" \r\n"};
 u8 flagwake=1;
 
+/**
+ * @brief 从 FLASH 读取配置参数并初始化界面控件显示
+ */
 void readConfig()
 {
-			W25QXX_Read((u8*)coe,0,40);
+    W25QXX_Read((u8*)coe,0,40);
 			//W25QXX_Read((u8*)coe2,0,40);
 			
 			SetTextInt32(7,2,coe[4],0,0);
@@ -1182,17 +1266,27 @@ static double calc_real_voltage(double ad_raw)
     uint32_t total_gain = get_gain_multiple(current_gain) * current_pga;
     return ad_voltage / (double)total_gain;
 }
+/**
+ * @brief 计算未缩放的 ADS1256 电压值（只考虑 ADC 仪表放大器基准）
+ * @param ad_raw ADS1256 原始读数
+ * @return 对应的电压值（V）
+ */
 static double calc_voltage(double ad_raw)
 {
     // ADS1256基准电压2.5V，24位ADC（0x7FFFFF为满量程）
     double ad_voltage = (ad_raw / 0x7FFFFF) * 5.0f;  // 原始AD电压（未乘任何增益）
     return ad_voltage;
 }
+
+/**
+ * @brief 切换 PGA 增益并重新配置 ADS1256
+ * @param pga 目标 PGA 增益
+ */
 void change_pga(PgaGain pga)
 {
-	current_pga = pga;
-	if(PGA_GAIN_1==pga)
-	{
+    current_pga = pga;
+    if (PGA_GAIN_1 == pga)
+    {
 		ADS1256_CfgADC(ADS1256_GAIN_1, ADS1256_100SPS);
 	}
 	else	if(PGA_GAIN_16==pga)
@@ -1203,19 +1297,22 @@ void change_pga(PgaGain pga)
 // 加到你的全局变量区
 uint8_t  gear_cooldown_en   = 0;    // 档位冷却标志：1=冷却中 0=正常
 uint16_t gear_cooldown_cnt  = 0;    // 冷却计数器
-#define GEAR_COOL_DOWN_MS   2000   // 档位冷却时间 5000ms = 5秒
+#define GEAR_COOL_DOWN_MS   2000   // 档位冷却时间 ms
 #define TICK_MS             2      // 定时器节拍2ms
-#define COOL_DOWN_TICKS     (GEAR_COOL_DOWN_MS / TICK_MS)  // 自动计算2500次
+#define COOL_DOWN_TICKS     (GEAR_COOL_DOWN_MS / TICK_MS)  // 档位冷却所需的定时器节拍数
 /**
  * @brief 定时器2ms中断回调函数（核心逻辑）
  */
+/**
+ * @brief 2ms 定时器回调函数，用于档位/PGA检测、采集、计算和输出
+ */
 void Timer2ms_Callback(void)
 {
-    double ad_raw = 0.0;     // ADS1256原始读取值
-    double real_voltage = 0.0;  // 当前档位+PGA的真实电压
-    double real_voltage_raw = 0.0;
+    double ad_raw = 0.0;         // ADS1256 原始 AD 值
+    double real_voltage = 0.0;    // 当前档位+PGA 的实际电压
+    double real_voltage_raw = 0.0; // 未缩放的电压值
 
-    // ===================== 【档位冷却计时】 =====================
+    // ===================== 档位冷却计时 =====================
     if (gear_cooldown_en == 1)
     {
         gear_cooldown_cnt++;
@@ -1434,11 +1531,13 @@ int fclick2=0;
 extern volatile int g_display_ad1, g_display_ad2;
 extern volatile double g_display_r1, g_display_r2;
 extern volatile uint8_t g_display_update_flag;
+/**
+ * @brief HAL 定时器周期中断回调，分发 TIMER3/TIMER4/TIMER2/TIMER1 的周期任务
+ * @param htim 当前触发中断的定时器句柄
+ */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
-	
-	
-    if(htim==(&TIM3_Handler))
+    if (htim == &TIM3_Handler)
     {
 			if(f4g==1){
 				sleepcount++;

@@ -529,10 +529,12 @@ void Gear_Data_Print_One_Pair(uint8_t gear_idx, uint8_t pair_idx, double ad_val,
  */
 extern double mpulse;
 extern double mnormol;
+
+// 根据增益调整AD数值
 double Gear_Data_Get_Rad_pulse(int gain ,double target_ad)
 {
 	// ADS1256基准电压2.5V，24位ADC（0x7FFFFF为满量程）
-  double ad_voltage = (target_ad* 5.0f / 0x7FFFFF) ;  // 原始AD电压（未乘任何增益）/42.0
+    double ad_voltage = (target_ad* 5.0f / 0x7FFFFF) ;  // 原始AD电压（未乘任何增益）/42.0
 	if(gain==1)
 	{
 		ad_voltage=ad_voltage;
@@ -545,7 +547,7 @@ double Gear_Data_Get_Rad_pulse(int gain ,double target_ad)
 	{
 		ad_voltage=ad_voltage*42*500;
 	}
-  return ad_voltage*mpulse;//
+    return ad_voltage*mpulse;//
 
 }
 //double Gear_Data_Get_Rad_By_Linear_Interp(uint8_t gear_idx, double target_ad)
@@ -1151,6 +1153,7 @@ volatile int g_display_ad1, g_display_ad2;
 volatile double g_display_r1, g_display_r2;
 volatile uint8_t g_display_update_flag = 0;
 
+// 根据当前档位和目标AD值，通过线性插值或外推计算对应的辐射值
 double Gear_Data_Get_Rad_By_Linear_Interp(uint8_t gear_idx, double target_ad)
 {
     //Gear_Data_Sort_All_By_AD();

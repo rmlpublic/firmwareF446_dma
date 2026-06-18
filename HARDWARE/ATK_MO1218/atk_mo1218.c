@@ -44,7 +44,7 @@ uint8_t atk_mo1218_init(uint32_t baudrate)
 }
 
 /**
- * @brief       获取并更新ATK-MO1218模块数据
+ * @brief       获取并更新ATK-MO1218模块地理位置数据
  * @param       utc                  : UTC时间
  *              position             : 位置信息（经纬度扩大100000倍）
  *              altitude             : 海拔高度（扩大10倍），单位：米

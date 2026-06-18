@@ -1,0 +1,240 @@
+        return -1;  // 基数部分过长
+    }
+    strncpy(baseStr, input, baseLen);
+    baseStr[baseLen] = '\0';  // 添加结束符
+    
+    // 拆分指数部分（e之后）
+    char expStr[20];
+    strncpy(expStr, ePos + 1, sizeof(expStr) - 1);
+    expStr[sizeof(expStr) - 1] = '\0';  // 确保结束符
+    
+    // 转换为对应的类型
+    *base = atof(baseStr);       // 字符串转double
+    *exponent = atoi(expStr);    // 字符串转int
+    
+    return 0;  // 成功
+}
+// 将 32 位整数拆分为 4 字节数组，网络字节序（大端）
+// @param num 待拆分的32位数
+// @param bytes 输出4字节数组，按高字节到低字节存储
+void splitToBytesBitwise(uint32_t num, uint8_t bytes[4]) {
+    bytes[0] = (num >> 24) & 0xFF;  
+    bytes[1] = (num >> 16) & 0xFF;
+    bytes[2] = (num >> 8) & 0xFF;
+    bytes[3] = (num >> 0) & 0xFF;  
+}
+
+// 将 double 按内存字节顺序复制到字节数组
+// @param value 待转换的 double 值
+// @param byte_array 输出字节数组，需至少8字节长度
+void double_to_bytes_ptr(double value, u8 *byte_array) {
+    // 将double指针转换为uint8_t指针，然后逐个复制字节
+    uint8_t *ptr = (u8*)&value;
+    for(int i = 0; i < 8; i++) {
+        byte_array[i] = ptr[i];
+    }
+}
+
+// 构造并发送系数数据包，同时读取 Flash 中保存的 AD 数据
+// @param coe1 4 个 double 型系数数组
+void sendcoedef(double *coe1)
+{
+    sendcoe[0] = 0xfd;
+    sendcoe[1] = 0x11;
+    sendcoe[2] = 0x00;
+    sendcoe[3] = 0x20;
+    for(int i = 0; i < 4; i++) {
+        // 将每个系数按8字节写入报文数据区
+        double_to_bytes_ptr(coe[i], sendcoe + 4 + i * 8);
+    }
+
+					sendcoe[0x20+4]=0xff;
+//					HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendcoe,0x20+5,1000);	//发送接收到的数据
+//					while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
+					delay_ms(100);
+					
+					W25QXX_Read(sendAD,1000,405);
+					sendAD[0]=0xfd;
+//					HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendAD,405,1000);	//发送接收到的数据
+//					while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
+					delay_ms(100);
+//					CDC_Transmit_FS((uint8_t*)sendcoe,0x1c+5);
+					
+					
+}
+// 将 8 字节数组直接解释为 double 值（按本机字节顺序）
+// 注意：该实现依赖于本机的字节序，与网络字节序不一致
+double bytes_to_double_ptr(uint8_t *bytes) {
+    return *(double*)bytes;
+}
+
+// 用于多项式拟合的数据点缓存
+// xvalue/yvalue 存储输入输出坐标点
+double xvalue[25] = {0};
+double yvalue[25] = {0};
+extern int ftimer;
+static u8 sendsuccess[7] = {0xfd,0x0a,0x00,0x02,0x00,0xff,0xff};
+
+u16 testcount = 0;
+extern u8 flagpw;
+extern int nowdr;
+
+// 处理已接收完整协议帧的数据，分发不同功能码
+// 本函数依赖全局变量 USART_RX_BUF 与 freceive
+void process(void)
+{
+    if (freceive)
+    {
+        // 注意：USART_RX_BUF 已由 USART2_IRQHandler 按字节组装
+        // 帧结构假定为: 0xfc + cmd + len_hi + len_lo + data... + checksum
+
+        // 功能码位于第二个字节
+        u8 cmd = USART_RX_BUF[1];
+
+        if (cmd == 0x11)
+        {
+            // 请求发送当前系数与 Flash 中保存的 AD 数据
+            sendcoedef(coe);
+        }
+        else if (cmd == 0x12)
+        {
+            // 接收 11 组 (x, y) 数据点并进行三次多项式拟合
+            for (int i = 0; i < 11; i++)
+            {
+                double x = (USART_RX_BUF[4 + 8 * i] << 24)
+                         + (USART_RX_BUF[5 + 8 * i] << 16)
+                         + (USART_RX_BUF[6 + 8 * i] << 8)
+                         + (USART_RX_BUF[7 + 8 * i] << 0);
+                double y = (USART_RX_BUF[8 + 8 * i] << 24)
+                         + (USART_RX_BUF[9 + 8 * i] << 16)
+                         + (USART_RX_BUF[10 + 8 * i] << 8)
+                         + (USART_RX_BUF[11 + 8 * i] << 0);
+                xvalue[i] = x;
+                yvalue[i] = y;
+            }
+
+            int n = sizeof(xvalue) / sizeof(xvalue[0]);
+            int *output_indices;
+            int output_size = get_non_zero_indices((double *)xvalue, n, &output_indices);
+            if (output_size < 3)
+            {
+                // 有效采样点不足，无法拟合
+                return;
+            }
+
+            double xvalue2[output_size];
+            double yvalue2[output_size];
+            for (int i = 0; i < output_size; i++)
+            {
+                xvalue2[i] = xvalue[output_indices[i]];
+                yvalue2[i] = yvalue[output_indices[i]];
+            }
+
+            int degree = 3;                          // 拟合多项式阶数
+            double coeffs[10 + 1] = {0};             // 存储拟合系数
+            polynomialFit(output_size, xvalue2, yvalue2, degree, coeffs);
+            sendcoedef(coeffs);
+        }
+        else if (cmd == 0x13)
+        {
+            // 接收 4 个 double 系数并保存到当前系数、屏幕和 Flash
+            for (int i = 0; i < 4; i++)
+            {
+                coe[i] = bytes_to_double_ptr(USART_RX_BUF + 8 * i + 4);
+            }
+
+            SetTextFloat(10, 29, coe[0], 5, 1);
+            SetTextFloat(10, 30, coe[1], 5, 1);
+            SetTextFloat(10, 31, coe[2], 5, 1);
+            SetTextFloat(10, 32, coe[3], 5, 1);
+            PCout(0) = 1;
+            W25QXX_Write((u8*)coe, 0, 40);
+        }
+        else if (cmd == 0x14)
+        {
+            // 将整个数据帧写入 Flash，并通过 USB 发送回 PC
+            W25QXX_Write((u8*)USART_RX_BUF, 1000, 405);
+            CDC_Transmit_FS((uint8_t*)USART_RX_BUF, 405);
+            delay_ms(100);
+        }
+        else if (cmd == 0x15)
+        {
+            // 口令验证：提取 32 位数值并与当前密码进行比较
+            int num = USART_RX_BUF[4] * 256 * 256 * 256
+                    + USART_RX_BUF[5] * 256 * 256
+                    + USART_RX_BUF[6] * 256
+                    + USART_RX_BUF[7];
+            if (num == nowdr && flagpw == 1)
+            {
+                sendpw[5] = 1;
+            }
+            else
+            {
+                sendpw[5] = 0;
+            }
+        }
+
+        freceive = 0;
+        ftimer = 1;
+        startTimer();
+    }
+}
+				else if(USART_RX_BUF[1]==0x12)
+				{
+					for(int i=0;i<11;i++)
+					{
+						double x = (USART_RX_BUF[4+8*i]<<24)+(USART_RX_BUF[5+8*i]<<16)+(USART_RX_BUF[6+8*i]<<8)+(USART_RX_BUF[7+8*i]<<0);
+						double y = (USART_RX_BUF[8+8*i]<<24)+(USART_RX_BUF[9+8*i]<<16)+(USART_RX_BUF[10+8*i]<<8)+(USART_RX_BUF[11+8*i]<<0);
+						xvalue[i]=x;
+						yvalue[i]=y;
+//						USB_Printf("%d %f %f\r\n",i,x,y);
+//						delay_ms(100);
+					}
+					int n = sizeof(xvalue) / sizeof(xvalue[0]); 
+//					USB_Printf("%d\r\n",n);
+//						delay_ms(100);
+					int *output_indices;
+							int output_size;
+					output_size = get_non_zero_indices((double *)xvalue, n, &output_indices);
+								if(output_size<3){
+									return;
+								}
+							double xvalue2[output_size];
+							double yvalue2[output_size];
+								for(int i=0;i<output_size;i++)
+								{
+									//printf("nonzero:%d\r\n",output_indices[i]);
+									xvalue2[i]=xvalue[output_indices[i]];
+									yvalue2[i]=yvalue[output_indices[i]];
+//									USB_Printf("%d %f %f\r\n",i,xvalue2[i],yvalue2[i]);
+//									delay_ms(100);
+								}
+								
+							int degree = 3; // 拟合多项式的阶数
+							double coeffs[10 + 1] = {0}; // 存储拟合系数的数组
+							
+							for(int i=0;i<output_size;i++){
+								//printf("x%d:%f,y%d:%f\r\n",i,xvalue2[i],i,yvalue2[i]);
+							}
+							
+							// 进行多项式拟合
+							polynomialFit(output_size, xvalue2,yvalue2, degree, coeffs);
+							//USB_Printf("%f %f %f %f\r\n",coeffs[0],coeffs[1],coeffs[2],coeffs[3]);
+							sendcoedef(coeffs);
+				}
+				else if(USART_RX_BUF[1]==0x13)
+				{
+					
+//                    for (int i = 0; i < 4; i++) {
+//                        int exp=0;
+//                        if(USART_RX_BUF[10+i*7]==1){
+//                            exp = USART_RX_BUF[9+i*7]-5;
+//                        }else{
+//                            exp = -USART_RX_BUF[9+i*7]-5;
+//                        }
+//												//USB_Printf("%d\r\n",exp);
+//												delay_ms(100);
+//                        int i1 = (USART_RX_BUF[4 + i * 7] << 24) + (USART_RX_BUF[5 + i * 7] << 16) + (USART_RX_BUF[6 + i * 7] << 8) + (USART_RX_BUF[7 + i * 7]);
+//												
+//                        double coe1=0;
+//                        if(USART_RX_BUF[8+i*7]==1) {

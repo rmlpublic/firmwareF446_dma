@@ -81,7 +81,7 @@ static volatile double final_real_ad = 0.0;
 #define PGA_LOW_THRESHOLD     167772    // 真实电压≤0.1V时启用PGA×16（放大弱小信号）
 #define PGA_HIGH_THRESHOLD    4697619    // 真实电压≥2.8V时禁用PGA×16（防止信号饱和）
 #define WAIT_PGA_MS           10      // PGA切换后等待20ms（2ms/次，需10次）
-#define WAIT_GAIN_MS          250      // 档位切换后等待50ms（2ms/次，需25次）
+#define WAIT_GAIN_MS          250      // 档位切换后等待500ms（2ms/次，需250次）
 
 extern TIM_HandleTypeDef TIM3_Handler;      //定时器句柄 
 extern TIM_HandleTypeDef TIM4_Handler;

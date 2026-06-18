@@ -1,0 +1,14 @@
+// 构造并发送系数数据包，同时读取 Flash 中保存的 AD 数据\n// @param coe1 4 个 double 型系数数组\nvoid sendcoedef(double *coe1)\n{\n    sendcoe[0] = 0xfd;\n    sendcoe[1] = 0x11;\n    sendcoe[2] = 0x00;\n    sendcoe[3] = 0x20;\n    for (int i = 0; i < 4; i++) {\n        // 将每个系数按 8 字节写入报文数据区\n        double_to_bytes_ptr(coe1[i], sendcoe + 4 + i * 8);\n    }\n\n    sendcoe[0x20 + 4] = 0xff;\n//    HAL_UART_Transmit(&UART2_Handler, (uint8_t*)sendcoe, 0x20 + 5, 1000);    // 发送系数包\n//    while(__HAL_UART_GET_FLAG(&UART2_Handler, UART_FLAG_TC) != SET);\n    delay_ms(100);\n\n    W25QXX_Read(sendAD, 1000, 405);\n    sendAD[0] = 0xfd;\n//    HAL_UART_Transmit(&UART2_Handler, (uint8_t*)sendAD, 405, 1000);    // 发送 AD 数据包\n//    while(__HAL_UART_GET_FLAG(&UART2_Handler, UART_FLAG_TC) != SET);\n    delay_ms(100);\n//    CDC_Transmit_FS((uint8_t*)sendcoe, 0x1c + 5);\n}\nsendcoe[0x20+4]=0xff;
+//					HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendcoe,0x20+5,1000);	//发送接收到的数据
+//					while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
+					delay_ms(100);
+					
+					W25QXX_Read(sendAD,1000,405);
+					sendAD[0]=0xfd;
+//					HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendAD,405,1000);	//发送接收到的数据
+//					while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
+					delay_ms(100);
+//					CDC_Transmit_FS((uint8_t*)sendcoe,0x1c+5);
+					
+					
+}

@@ -238,6 +238,7 @@ uint8_t ADS1256_ReadChipID(void)
 	//printf("\r\nid:%d\r\n",id);
 	return (id >> 4);
 }
+//读取已经采集的ADC值，返回值为32位有符号数
 int32_t ADS1256_GetAdc(uint8_t _ch)
 {
 	int32_t iTemp;

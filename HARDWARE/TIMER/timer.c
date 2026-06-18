@@ -498,8 +498,8 @@ void analysisGPS(u8* buf,u32 len)
 	u8 Lat2 =  buf[74];
 	u8 Lat3 =  buf[75];
 	lat = (Lat3<<24)|(Lat2<<16)|(Lat1<<8)|Lat0;
-lat/=10000000.00000000;
-                lat = (float)(lat-(int)lat)*100/60.0000000+(int)lat;
+	lat/=10000000.00000000;
+    lat = (float)(lat-(int)lat)*100/60.0000000+(int)lat;
 	height=( buf[79]+(buf[80]<<8))/10;
 }
 
@@ -686,166 +686,111 @@ void updatedata()
 {
 	//IWDG_Feed(); 
 	updatecount++;
-					uint8_t ret;
-        atk_mo1218_time_t utc;
-        atk_mo1218_position_t position;
-        int16_t altitude;
-        uint16_t speed;
-        atk_mo1218_fix_info_t fix_info;
-        
-	      ret = atk_mo1218_update(&utc, &position, &altitude, &speed, &fix_info, NULL, NULL, 30);
-        if (ret == ATK_MO1218_EOK)
-        {
-					lon32=position.longitude.degree;
-					lat32=position.latitude.degree;
-					alt16=altitude;
-							lon=lon32 / 100000.00000;
-							lat=lat32 / 100000.00000;
-							height = alt16 / 10.0;
-				}
-//				for (int i = 0; i < 1; i++)
-//							{
-//								/* 从全局缓冲区读取采样结果。 采样结果是在中断服务程序中读取的。*/
-//								nowad = ADS1256_GetAdc(i);
-//								//nowad = 6227;
+	uint8_t ret;
+	atk_mo1218_time_t utc;
+	atk_mo1218_position_t position;
+	int16_t altitude;
+	uint16_t speed;
+	atk_mo1218_fix_info_t fix_info;
+	
+	// 获取 GPS 数据并计算经纬度、海拔等信息
+	ret = atk_mo1218_update(&utc, &position, &altitude, &speed, &fix_info, NULL, NULL, 30);
+	if (ret == ATK_MO1218_EOK)
+	{
+		lon32=position.longitude.degree;
+		lat32=position.latitude.degree;
+		alt16=altitude;
+		lon=lon32 / 100000.00000;
+		lat=lat32 / 100000.00000;
+		height = alt16 / 10.0;
+	}
+			
+	// 根据nowad值通过线性插值获取辐射数据
+	vv= Gear_Data_Get_Rad_By_Linear_Interp(current_gain-1, nowad);
+	vvv=vv;//*nowmulti[nowgear_idx];
+	if(vvv<0){
+		vvv=0;
+	}
+	vdata[vcount++]=vvv;
+	
+	
+	//vv=abs(vv);
 
-//							}
-				
-//				nowad = nowadsum/500;
-				//-0.2mv
-//				if(nowad>1017){
-//					nowad=nowad-1017;
-//				}else{
-//					nowad=0;
-//				}
-				
-				
-				 		vv  = 0;
-			
+	if(vcount>=60)
+	{
+		vcount=0;
+		double v= find_fourth_largest(vdata);
+		save_rad(v);
+	}
+	//判断是否ad大于阈值
+	if(vvv>coe[4]){
+		PCout(13)=1;
+	}else{
+		PCout(13)=0;
+	}
 
-//			write_double(nowad);
-//			double rd=read_double(current_addr-FLASH_START_ADDR-8);
-//			printf("nowad:%f,readad:%f\r\n",nowad,rd);
-			
-//			for(int i=0;i<4;i++){
-//				vv+=coe2[i]*pow(nowad,i);
-//			}
+	
+	u16 ii =0;
 
-			vv= Gear_Data_Get_Rad_By_Linear_Interp(current_gain-1, nowad);
-//			if(fmulti==0)
-//			{
-//				getmulti();
-//			}
-			
-			vvv=vv;//*nowmulti[nowgear_idx];
-//			char buf[100];
-//			sprintf(buf, "vv:%d %d %d\r\n",(int)(vvv),nowgear_idx,(int)vv);
-//			Uart4send((uint8_t *)buf, strlen((char *)buf));	
-			if(vvv<0){
-				vvv=0;
-			}
-			vdata[vcount++]=vvv;
-			
-			
-			//vv=abs(vv);
+	send4g[ii++]=0xfd;
+	send4g[ii++]=0x01;
+	send4g[ii++]=0x00;
+	send4g[ii++]=32;
 
-			if(vcount>=60)
-			{
-				vcount=0;
-				double v= find_fourth_largest(vdata);
-				save_rad(v);
-			}
-			//if(PAout(5)==1){
-//				if(nowad>pa5multi[1])
-//				{
-//					PAout(5)=0;
-//				}
-//				
-//			}else{
-//				vv= vv*pa5multi[0];
-//				
-//			}
-						//判断是否ad大于阈值
-			if(vvv>coe[4]){
-				PCout(13)=1;
-			}else{
-				PCout(13)=0;
-			}
+	double_to_bytes_ptr(vv, send4g+4);
+	ii=ii+8;
+	u32 ad32=nowad;
+	send4g[ii++]=ad32>>24;
+	send4g[ii++]=ad32>>16;
+	send4g[ii++]=ad32>>8;
+	send4g[ii++]=ad32;
+	
+	send4g[ii++]=adcx*4>>24;
+	send4g[ii++]=adcx*4>>16;
+	send4g[ii++]=adcx*4>>8;
+	send4g[ii++]=adcx*4;
+	
+	send4g[ii++]=lon32>>24;
+	send4g[ii++]=lon32>>16;
+	send4g[ii++]=lon32>>8;
+	send4g[ii++]=lon32;
+	
+	send4g[ii++]=lat32>>24;
+	send4g[ii++]=lat32>>16;
+	send4g[ii++]=lat32>>8;
+	send4g[ii++]=lat32;
 
-			
-			
-//			AHT30_get_t_h(r);
-//			adcx=Get_Adc(ADC_CHANNEL_6);
-			
-						u16 ii =0;
-		
-			send4g[ii++]=0xfd;
-			send4g[ii++]=0x01;
-			send4g[ii++]=0x00;
-			send4g[ii++]=32;
-//			uint64_t vvv=vv*1000;
-//			send4g[ii++]=vvv >> 56;
-//			send4g[ii++]=vvv >> 48;
-//			send4g[ii++]=vvv >> 40;
-//			send4g[ii++]=vvv >> 32;
-//			send4g[ii++]=vvv >> 24;
-//			send4g[ii++]=vvv >> 16;
-//			send4g[ii++]=vvv >> 8;
-//			send4g[ii++]=vvv;
-			double_to_bytes_ptr(vv, send4g+4);
-			ii=ii+8;
-			u32 ad32=nowad;
-			send4g[ii++]=ad32>>24;
-			send4g[ii++]=ad32>>16;
-			send4g[ii++]=ad32>>8;
-			send4g[ii++]=ad32;
-			
-			send4g[ii++]=adcx*4>>24;
-			send4g[ii++]=adcx*4>>16;
-			send4g[ii++]=adcx*4>>8;
-			send4g[ii++]=adcx*4;
-			
-			send4g[ii++]=lon32>>24;
-			send4g[ii++]=lon32>>16;
-			send4g[ii++]=lon32>>8;
-			send4g[ii++]=lon32;
-			
-			send4g[ii++]=lat32>>24;
-			send4g[ii++]=lat32>>16;
-			send4g[ii++]=lat32>>8;
-			send4g[ii++]=lat32;
-
-			send4g[ii++]=0;
-			send4g[ii++]=0;
-			send4g[ii++]=alt16>>8;
-			send4g[ii++]=alt16;
-			
-			send4g[ii++]=((unsigned int)(r[0]*10))/256;
-			send4g[ii++]=((unsigned int)(r[0]*10))%256;
-			send4g[ii++]=((unsigned int)(r[1]*10))/256;
-			send4g[ii++]=((unsigned int)(r[1]*10))%256;
-			
-			send4g[ii++]=0xfd;
-			if(f4g==1){
-				HAL_UART_Transmit(&UART2_Handler,(uint8_t*)send4g,37,100);	//发送接收到的数据
-				//HAL_UART_Transmit(&UART2_Handler,(uint8_t*)bbb,sizeof(bbb),1000);	//发送接收到的数据
-				while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-				//HAL_UART_Transmit_DMA(&UART2_Handler,send4g,37);
-				updatecount=0;
-			}else{
-				if(updatecount>=5){
-				HAL_UART_Transmit(&UART2_Handler,(uint8_t*)send4g,37,100);	//发送接收到的数据
-				while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-				//HAL_UART_Transmit_DMA(&UART2_Handler,send4g,37);
-				updatecount=0;
-				}
-			}
-			// 2. 发送字符串变量（推荐）
-//uint8_t send4g2[] = "4G Module Receive Data: ABC123\r\n";  // 末尾带\0，是标准C字符串
-//HAL_UART_Transmit(&UART2_Handler, send4g2, strlen(send4g2), 1000);  // strlen()自动忽略\0
-		//	delay_ms(10);
-			//Uart4send((uint8_t*)send4g,37);
-			//Uart4SendString("Valid #Q Command\r\n");
+	send4g[ii++]=0;
+	send4g[ii++]=0;
+	send4g[ii++]=alt16>>8;
+	send4g[ii++]=alt16;
+	
+	send4g[ii++]=((unsigned int)(r[0]*10))/256;
+	send4g[ii++]=((unsigned int)(r[0]*10))%256;
+	send4g[ii++]=((unsigned int)(r[1]*10))/256;
+	send4g[ii++]=((unsigned int)(r[1]*10))%256;
+	
+	send4g[ii++]=0xfd;
+	if(f4g==1){
+		HAL_UART_Transmit(&UART2_Handler,(uint8_t*)send4g,37,100);	//发送接收到的数据
+		//HAL_UART_Transmit(&UART2_Handler,(uint8_t*)bbb,sizeof(bbb),1000);	//发送接收到的数据
+		while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
+		//HAL_UART_Transmit_DMA(&UART2_Handler,send4g,37);
+		updatecount=0;
+	}else{
+		if(updatecount>=5){
+		HAL_UART_Transmit(&UART2_Handler,(uint8_t*)send4g,37,100);	//发送接收到的数据
+		while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
+		//HAL_UART_Transmit_DMA(&UART2_Handler,send4g,37);
+		updatecount=0;
+		}
+	}
+	// 2. 发送字符串变量（推荐）
+	//uint8_t send4g2[] = "4G Module Receive Data: ABC123\r\n";  // 末尾带\0，是标准C字符串
+	//HAL_UART_Transmit(&UART2_Handler, send4g2, strlen(send4g2), 1000);  // strlen()自动忽略\0
+	//	delay_ms(10);
+	//Uart4send((uint8_t*)send4g,37);
+	//Uart4SendString("Valid #Q Command\r\n");
 
 }
 /**
@@ -1121,82 +1066,43 @@ u8 flagwake=1;
 void readConfig()
 {
     W25QXX_Read((u8*)coe,0,40);
-			//W25QXX_Read((u8*)coe2,0,40);
-			
-			SetTextInt32(7,2,coe[4],0,0);
-			SetTextInt32(9,6,coe[4],0,0);					
-				W25QXX_Read(&g4now,ADDR_4G,8);
-				set4g(g4now);
+	//W25QXX_Read((u8*)coe2,0,40);
+	
+	SetTextInt32(7,2,coe[4],0,0);
+	SetTextInt32(9,6,coe[4],0,0);					
+	W25QXX_Read(&g4now,ADDR_4G,8);
+	set4g(g4now);
 
-						SetSelectorValue(3,1,g4now);
-;
-						
-			W25QXX_Read((u8*)&datacount,ADDR_COUNT,8);
-			W25QXX_Read((u8*)&mnormol,ADDR_MN,8);
-			W25QXX_Read((u8*)&mpulse,ADDR_MP,8);	
-			if(mnormol == 0xFFFFFFFFFFFFFFFF)  
-			{
-					// 空数据，未写入过
-					mnormol = 1; // 设置默认值
-			}
-			if(mpulse == 0xFFFFFFFFFFFFFFFF)  
-			{
-					// 空数据，未写入过
-					mpulse = 1; // 设置默认值
-			}
-			SetTextFloat(16,3,mnormol,3,0);
-			SetTextFloat(16,4,mpulse,3,0);
-//						W25QXX_Read((u8*)coe3,ADDR_COE2,32);
-//						W25QXX_Read((u8*)coe4,ADDR_COE3,32);
-//						W25QXX_Read((u8*)coe5,ADDR_COE4,32);
-						u8 index =1;
-						W25QXX_Read(&index,COE_INDEX,1);
-//						for(int i=0;i<4;i++)
-//						{
-//							if(index==1)
-//							{
-//								GPIO1=0;
-//								GPIO2=0;
-//								coe2[i]=coe[i];
-//							}
-//							else
-//								if(index==2)
-//							{
-//								GPIO1=0;
-//								GPIO2=1;
-//								coe2[i]=coe3[i];
-//							}
-//							else
-//								if(index==3)
-//							{
-//								GPIO1=1;
-//								GPIO2=0;
-//								coe2[i]=coe4[i];
-//							}
-//							else
-//								if(index==4)
-//							{
-//								GPIO1=1;
-//								GPIO2=1;
-//								coe2[i]=coe5[i];
-//							}
-//						}
-						SetTextFloat(10,29,coe2[0],10,1);
-						SetTextFloat(10,30,coe2[1],10,1);
-						SetTextFloat(10,31,coe2[2],10,1);
-						SetTextFloat(10,32,coe2[3],10,1);
-//		Gear_Data_All_Init_From_W25QXX(0);
-//		Gear_Data_Preprocess(0);
-//		Gear_Data_Preprocess(1);
-//		Gear_Data_Preprocess(2);
-//		fgear3=Gear_Data_Preprocess(3);
+	SetSelectorValue(3,1,g4now);
+				
+	W25QXX_Read((u8*)&datacount,ADDR_COUNT,8);
+	W25QXX_Read((u8*)&mnormol,ADDR_MN,8);
+	W25QXX_Read((u8*)&mpulse,ADDR_MP,8);	
+	if(mnormol == 0xFFFFFFFFFFFFFFFF)  
+	{
+		// 空数据，未写入过
+		mnormol = 1; // 设置默认值
+	}
+	if(mpulse == 0xFFFFFFFFFFFFFFFF)  
+	{
+		// 空数据，未写入过
+		mpulse = 1; // 设置默认值
+	}
+	SetTextFloat(16,3,mnormol,3,0);
+	SetTextFloat(16,4,mpulse,3,0);
+	u8 index =1;
+	W25QXX_Read(&index,COE_INDEX,1);
+
+	SetTextFloat(10,29,coe2[0],10,1);
+	SetTextFloat(10,30,coe2[1],10,1);
+	SetTextFloat(10,31,coe2[2],10,1);
+	SetTextFloat(10,32,coe2[3],10,1);
+
 }
 u16 nowadcount=0;
 extern uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];
 u16 pwcount=0;
 u16 countcd4051=0;
-
-
 
 /**
  * @brief 切换档位函数（需你根据硬件实现）
@@ -1219,19 +1125,10 @@ void change_gain(GainLevel gain)
 	}
 	else if(gain==GAIN_LEVEL_3)
 	{
-//		GPIO1=1;
-//		GPIO2=1;
-//		cd4051_change_channal(1);
 		GPIO1=1;
 		GPIO2=0;
 		cd4051_change_channal(0);
 	}
-//	else if(gain==GAIN_LEVEL_4)
-//	{
-//		GPIO1=1;
-//		GPIO2=1;
-//		cd4051_change_channal(0);
-//	}
 }
 
 
@@ -1302,8 +1199,6 @@ uint16_t gear_cooldown_cnt  = 0;    // 冷却计数器
 #define COOL_DOWN_TICKS     (GEAR_COOL_DOWN_MS / TICK_MS)  // 档位冷却所需的定时器节拍数
 /**
  * @brief 定时器2ms中断回调函数（核心逻辑）
- */
-/**
  * @brief 2ms 定时器回调函数，用于档位/PGA检测、采集、计算和输出
  */
 void Timer2ms_Callback(void)
@@ -1365,25 +1260,6 @@ void Timer2ms_Callback(void)
                 gear_cooldown_en = 1;
                 gear_cooldown_cnt = 0;
             }
-//            else if (current_gain == GAIN_LEVEL_3 && ad_raw >= GAIN3_UP_THRESHOLD) {
-//                current_gain = GAIN_LEVEL_4;
-//                change_gain(current_gain);
-//                wait_cnt = 0;
-//                work_state = STATE_WAIT_GAIN_STABLE;
-
-//                gear_cooldown_en = 1;
-//                gear_cooldown_cnt = 0;
-//            }
-//            // 3. 判断是否需要降档
-//            else if (current_gain == GAIN_LEVEL_4 && ad_raw <= GAIN4_DOWN_THRESHOLD) {
-//                current_gain = GAIN_LEVEL_3;
-//                change_gain(current_gain);
-//                wait_cnt = 0;
-//                work_state = STATE_WAIT_GAIN_STABLE;
-
-//                gear_cooldown_en = 1;
-//                gear_cooldown_cnt = 0;
-//            }
             else if (current_gain == GAIN_LEVEL_3 && ad_raw <= GAIN3_DOWN_THRESHOLD) {
                 current_gain = GAIN_LEVEL_2;
                 change_gain(current_gain);
@@ -1409,7 +1285,7 @@ void Timer2ms_Callback(void)
             break;
 
         case STATE_WAIT_GAIN_STABLE:
-            // 等待档位切换后50ms稳定
+            // 等待档位切换后500ms稳定
             wait_cnt++;
             if (wait_cnt >= WAIT_GAIN_MS) {
                 wait_cnt = 0;
@@ -1453,6 +1329,7 @@ void Timer2ms_Callback(void)
             break;
 
         case STATE_COLLECT_AVG:
+			// 每10个2ms采集一次，采集40次（约8秒）计数400后计算平均值			
             if(collect_cnt%10==0){
                 ad_raw = ADS1256_GetAdc(0);
                 if(current_pga==PGA_GAIN_16)
@@ -1489,12 +1366,8 @@ void Timer2ms_Callback(void)
             } else if(current_gain==GAIN_LEVEL_2) {
                 nowadpulse=nowad*42;
             } else if(current_gain==GAIN_LEVEL_3) {
-             //   nowadpulse=nowad*42*500;
-							nowadpulse=nowad*42*10;
+				nowadpulse=nowad*42*10;
             }
-//						else if(current_gain==GAIN_LEVEL_4) {
-//                nowadpulse=nowad*42*500*10;
-//            }
             updatedata();
             break;
 
@@ -1610,10 +1483,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 					//SetTextValue(14,4,"X21000");
 					SetTextValue(14,4,"X420");
 				}
-//				else if(current_gain==4)
-//				{
-//					SetTextValue(14,4,"X210000");
-//				}
+
 				//SetTextValue(14,3,"");
 			}else if(fflash==4){
 			}
@@ -1636,18 +1506,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
             
 					}
 				}
-//			if(nowscreen==0)
-//			{
-//				sendalldata();
-//			}
-//			else if(nowscreen==1)
-//			{
-//				SetTextInt32(1,23,nowad,1,1);
-//			}
-//			else if(nowscreen==12)
-//			{
-//				sendalldata2();
-//			}
+
 			if(fpw==1)
 			{
 				pwcount++;
@@ -1659,41 +1518,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 			}else{
 				pwcount=0;
 			}
-			
-//			//SetTextFloat(0,11,screencount,1,1);
-//				if(screencount==screenmax){
-//					//screencount=0;
-//					//PCout(0)=0;
-//				}
-//				if(flagclick==2&&flagwake==1){
-//					if(screencount==5){
-//						flagclick=0;
-//						readConfig();
-//						//sendalldata();
-//						Uart4SendString("TIM4_Handler\r\n");
-//						startTimer();
-//						initstate=0;
-
-//						
-//						clickcount=0;
-//						flagclick=0;
-//						initrtc();
-//					}
-//					screencount++;
-////					else if(clickcount>=310){	
-////						initrtc();
-////						
-////					}
-//						//SetTextValue(0,23,ccc);
-//		//				return;
-//		//			}
-//					 
-//					clickcount++;
-//				}else{
-//					flagclick=0;
-//				}
-				
-				
+	
 		}
 		else if(htim==(&TIM2_Handler)){
 			//IWDG_Feed(); 
@@ -1724,51 +1549,19 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 				fclick2=0;
 			}
 		}
-					if(flagwake)
-					{
-						countinit++;
-						if(finit){
-							
-							if(countinit>400)
-							{
-								initrtc();
-								Uart4SendString("TIM4_Handler 2\r\n");
-								finit=0;
-							}
-						}
-					}
-//				if(flagclick==0){
-//					if(HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_2)==0) {
-//						flagclick=1;
-//					}
-//				}
-//				else if(flagclick==1){
-//					  if(HAL_GPIO_ReadPin(GPIOC,GPIO_PIN_2)==0) {
-//							flagclick=2;
-//						}else{
-//							flagclick=0;
-//						}
-//						
-//						
-
-////					cd4051_change_channal((countcd4051++)%3);
-////					char buf[100] ;
-////					sprintf(buf, "cd4051_change_channal:%d\r\n", (countcd4051%3));
-////					Uart4send((uint8_t *)buf, strlen(buf));
-//					
-//				}
-//				else if(flagclick==2){
-//				//	if(clickcount==0){
-//						//SetTextValue(0,23,aaa);
-
-//					
-//						//PCout(0)=1;
-//						screencount=0;
-//						
-//						
-//				}	
-
-
+		if(flagwake)
+		{
+			countinit++;
+			if(finit){
+				
+				if(countinit>400)
+				{
+					initrtc();
+					Uart4SendString("TIM4_Handler 2\r\n");
+					finit=0;
+				}
+			}
+		}
 				
 		}
 		else if(htim==(&TIM1_Handler)){
@@ -1776,120 +1569,12 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 				
 				if(fpulse==0){
 					Timer2ms_Callback();
-//					double ad  = ADS1256_GetAdc(0);
-//					//double ad  =0;
-//					nowadsum+=ad;
-//					nowadcount++;
-//					if(nowadcount>=400)
-//					{
-//						nowad = nowadsum/400;
-//						nowadpulse=nowad;
-//						updatedata();
-
-//						nowadsum=0;
-//						nowadcount=0;
-//					}
-					
-					
-//					// 状态机核心逻辑
-//         switch(ad_state) {
-//            // 状态1：通道1等待稳定（初始/切回后）
-//            case STATE_CH1_WAIT_STABLE:
-//                cd4051_change_channal(1);  // 锁定通道1
-//                ad_stable_count++;
-//                if (ad_stable_count >= STABLE_COUNT) {
-//                    ad_stable_count = 0;
-//                    ad_timer_count = 0;     // 重置总计时
-//                    ad_buffer_index = 0;    // 重置缓冲区
-//                    ad_state = STATE_CH1_SAMPLING; // 进入通道1采样
-//                }
-//                break;
-
-//            // 状态2：通道1采样（核心判断逻辑）
-//            case STATE_CH1_SAMPLING:
-//                ad_timer_count++;
-//                
-//                // 每10ms读取一次AD值（匹配ADS1256的100sps）
-//                if (ad_timer_count % ADS_SAMPLE_INTERVAL == 0) {
-//                    int32_t ad_value = ADS1256_GetAdc(0);
-//                    ad_sample_buffer[ad_buffer_index++] = ad_value;
-//                    if (ad_buffer_index >= 40) ad_buffer_index = 0;
-
-//                    // 通道1值小于阈值，切换到通道2
-//                    if (ad_value < AD_TARGET_VALUE) {
-//                        ad_stable_count = 0;
-//                        ad_state = STATE_CH2_WAIT_STABLE; // 切通道2
-//                    }
-//                }
-
-//                // 1s周期到（未触发通道2切换），直接输出通道1的值
-//                if (ad_timer_count >= SAMPLE_TOTAL_COUNT) {
-//                    // 计算平均值赋值给nowad
-//                    nowad = calculate_average(ad_sample_buffer, 40);
-//                    // 重置状态，重新开始1s周期
-//                    ad_timer_count = 0;
-//                    ad_buffer_index = 0;
-//                    ad_stable_count = 0;
-//                    ad_state = STATE_CH1_WAIT_STABLE;
-//									updatedata();
-//                }
-//                break;
-
-//            // 状态3：通道2等待稳定
-//            case STATE_CH2_WAIT_STABLE:
-//                cd4051_change_channal(2);  // 切换到通道2
-//                ad_stable_count++;
-//                if (ad_stable_count >= STABLE_COUNT) {
-//                    ad_stable_count = 0;
-//                    ad_buffer_index = 0;    // 重置缓冲区
-//                    ad_state = STATE_CH2_SAMPLING; // 进入通道2采样
-//                }
-//                break;
-
-//            // 状态4：通道2采样（输出后强制切回通道1）
-//            case STATE_CH2_SAMPLING:
-//                ad_timer_count++; // 总计时继续（保证整体流程1s）
-//                
-//                // 每10ms读取一次AD值
-//                if (ad_timer_count % ADS_SAMPLE_INTERVAL == 0) {
-//                    int32_t ad_value = ADS1256_GetAdc(0);
-//                    ad_sample_buffer[ad_buffer_index++] = ad_value;
-//                    if (ad_buffer_index >= 40) ad_buffer_index = 0;
-//                }
-
-//                // 1s周期到，输出通道2的值（除以倍数）并强制切回通道1
-//                if (ad_timer_count >= SAMPLE_TOTAL_COUNT) {
-//                    // 计算平均值并除以通道2倍数，赋值给nowad
-//                    nowad = calculate_average(ad_sample_buffer, 40) / CHANNEL2_MULTIPLE;
-//                    // 重置状态，强制切回通道1
-//                    ad_timer_count = 0;
-//                    ad_buffer_index = 0;
-//                    ad_stable_count = 0;
-//                    ad_state = STATE_CH1_WAIT_STABLE; // 切回通道1
-//									updatedata();
-//                }
-//                break;
-
-//            default:
-//                ad_state = STATE_CH1_WAIT_STABLE; // 异常复位
-//                break;
-//        }
 				 
 				}else{
 					if(countpulse++%20==0){
 						double ad  = ADS1256_GetAdc(0);
 						nowad=ad;
-//						if(current_pga==PGA_GAIN_16)
-//						{
-//							nowad/=16;
-//						}
-	//					double add = 0;
-	//					if(fgear3==2){
-	//						add=Gear_Data_Get_Rad_By_Linear_Interp(0, nowad);
-	//					}else{
-	//						add=Gear_Data_Get_Rad_By_Linear_Interp(3, nowad);
-						
-							
+
 						update_ad_max_three(nowad);
 					}
 				}

@@ -1,4 +1,4 @@
-#include "usart.h"
+ï»¿#include "usart.h"
 #include "delay.h"
 #include "atk_mo1218.h"
 #include "cmd_queue.h"
@@ -8,49 +8,49 @@
 #include "math.h"
 #include "stm32f4xx_hal_uart.h"
 #include <stdio.h>
-#include <stdlib.h> // ÓÃÓÚ strtod
-#include <string.h> // ÓÃÓÚ strchr
+#include <stdlib.h> // ç”¨äº strtod
+#include <string.h> // ç”¨äº strchr
 #include "w25qxx.h"
 #include "screen.h"
 ////////////////////////////////////////////////////////////////////////////////// 	 
-//Èç¹ûÊ¹ÓÃos,Ôò°üÀ¨ÏÂÃæµÄÍ·ÎÄ¼ş¼´¿É.
+//å¦‚æœä½¿ç”¨os,åˆ™åŒ…æ‹¬ä¸‹é¢çš„å¤´æ–‡ä»¶å³å¯.
 #if SYSTEM_SUPPORT_OS
-#include "includes.h"					//os Ê¹ÓÃ	  
+#include "includes.h"					//os ä½¿ç”¨	  
 #endif
 //////////////////////////////////////////////////////////////////////////////////	 
-//±¾³ÌĞòÖ»¹©Ñ§Ï°Ê¹ÓÃ£¬Î´¾­×÷ÕßĞí¿É£¬²»µÃÓÃÓÚÆäËüÈÎºÎÓÃÍ¾
-//ALIENTEK STM32F429¿ª·¢°å
-//´®¿Ú1³õÊ¼»¯		   
-//ÕıµãÔ­×Ó@ALIENTEK
-//¼¼ÊõÂÛÌ³:www.openedv.com
-//ĞŞ¸ÄÈÕÆÚ:2015/9/7
-//°æ±¾£ºV1.5
-//°æÈ¨ËùÓĞ£¬µÁ°æ±Ø¾¿¡£
-//Copyright(C) ¹ãÖİÊĞĞÇÒíµç×Ó¿Æ¼¼ÓĞÏŞ¹«Ë¾ 2009-2019
+//æœ¬ç¨‹åºåªä¾›å­¦ä¹ ä½¿ç”¨ï¼Œæœªç»ä½œè€…è®¸å¯ï¼Œä¸å¾—ç”¨äºå…¶å®ƒä»»ä½•ç”¨é€”
+//ALIENTEK STM32F429å¼€å‘æ¿
+//ä¸²å£1åˆå§‹åŒ–		   
+//æ­£ç‚¹åŸå­@ALIENTEK
+//æŠ€æœ¯è®ºå›:www.openedv.com
+//ä¿®æ”¹æ—¥æœŸ:2015/9/7
+//ç‰ˆæœ¬ï¼šV1.5
+//ç‰ˆæƒæ‰€æœ‰ï¼Œç›—ç‰ˆå¿…ç©¶ã€‚
+//Copyright(C) å¹¿å·å¸‚æ˜Ÿç¿¼ç”µå­ç§‘æŠ€æœ‰é™å…¬å¸ 2009-2019
 //All rights reserved
 //********************************************************************************
-//V1.0ĞŞ¸ÄËµÃ÷ 
+//V1.0ä¿®æ”¹è¯´æ˜ 
 ////////////////////////////////////////////////////////////////////////////////// 	  
-//¼ÓÈëÒÔÏÂ´úÂë,Ö§³Öprintfº¯Êı,¶ø²»ĞèÒªÑ¡Ôñuse MicroLIB	  
+//åŠ å…¥ä»¥ä¸‹ä»£ç ,æ”¯æŒprintfå‡½æ•°,è€Œä¸éœ€è¦é€‰æ‹©use MicroLIB	  
 //#define PUTCHAR_PROTOTYPE int fputc(int ch, FILE *f)	
 #if 1
 #pragma import(__use_no_semihosting)             
-//±ê×¼¿âĞèÒªµÄÖ§³Öº¯Êı                 
+//æ ‡å‡†åº“éœ€è¦çš„æ”¯æŒå‡½æ•°                 
 struct __FILE 
 { 
 	int handle; 
 }; 
 
 FILE __stdout;       
-//¶¨Òå_sys_exit()ÒÔ±ÜÃâÊ¹ÓÃ°ëÖ÷»úÄ£Ê½    
+//å®šä¹‰_sys_exit()ä»¥é¿å…ä½¿ç”¨åŠä¸»æœºæ¨¡å¼    
 void _sys_exit(int x) 
 { 
 	x = x; 
 } 
-//ÖØ¶¨Òåfputcº¯Êı 
+//é‡å®šä¹‰fputcå‡½æ•° 
 int fputc(int ch, FILE *f)
 { 	
-	while((USART2->SR&0X40)==0);//Ñ­»··¢ËÍ,Ö±µ½·¢ËÍÍê±Ï   
+	while((USART2->SR&0X40)==0);//å¾ªç¯å‘é€,ç›´åˆ°å‘é€å®Œæ¯•   
 	USART2->DR = (u8) ch;    
 //CDC_Transmit_FS(ch,1);  
 	return ch;
@@ -58,114 +58,116 @@ int fputc(int ch, FILE *f)
 #endif
 
 
-#if EN_USART1_RX   //Èç¹ûÊ¹ÄÜÁË½ÓÊÕ
-//´®¿Ú1ÖĞ¶Ï·şÎñ³ÌĞò
-//×¢Òâ,¶ÁÈ¡USARTx->SRÄÜ±ÜÃâÄªÃûÆäÃîµÄ´íÎó   	
-u8 USART_RX_BUF[500];     //½ÓÊÕ»º³å,×î´óUSART_REC_LEN¸ö×Ö½Ú.
+#if EN_USART1_RX   //å¦‚æœä½¿èƒ½äº†æ¥æ”¶
+// ä¸²å£1 æ¥æ”¶ç¼“å†²åŒºï¼šç”¨äºå­˜å‚¨æ¥è‡ª USART2/USART1 çš„å¸§æ•°æ®
+//æ³¨æ„,è¯»å–USARTx->SRèƒ½é¿å…è«åå…¶å¦™çš„é”™è¯¯
+u8 USART_RX_BUF[500];     //æ¥æ”¶ç¼“å†²,æœ€å¤§USART_REC_LENä¸ªå­—èŠ‚.
 u8 USART_RX_BUF2[500];
-//½ÓÊÕ×´Ì¬
-//bit15£¬	½ÓÊÕÍê³É±êÖ¾
-//bit14£¬	½ÓÊÕµ½0x0d
-//bit13~0£¬	½ÓÊÕµ½µÄÓĞĞ§×Ö½ÚÊıÄ¿
-u16 USART_RX_STA=0;       //½ÓÊÕ×´Ì¬±ê¼Ç	
+// æ¥æ”¶çŠ¶æ€æ ‡å¿—ä½å®šä¹‰ï¼š
+// bit15ï¼šæ¥æ”¶å®Œæˆæ ‡å¿—
+// bit14ï¼šæ¥æ”¶åˆ° 0x0d
+// bit13~0ï¼šæ¥æ”¶åˆ°çš„æœ‰æ•ˆå­—èŠ‚æ•°ç›®
+u16 USART_RX_STA = 0;       //æ¥æ”¶çŠ¶æ€æ ‡è®°
 
-u8 aRxBuffer[RXBUFFERSIZE];//HAL¿âÊ¹ÓÃµÄ´®¿Ú½ÓÊÕ»º³å
-UART_HandleTypeDef UART1_Handler; //UART¾ä±ú
-UART_HandleTypeDef UART2_Handler; //UART¾ä±ú
+// HAL åº“ä¸²å£æ¥æ”¶ç¼“å†²åŒºä¸å¥æŸ„
+u8 aRxBuffer[RXBUFFERSIZE]; // HAL åº“ä½¿ç”¨çš„ä¸²å£æ¥æ”¶ç¼“å†²
+UART_HandleTypeDef UART1_Handler; // UART1 å¥æŸ„
+UART_HandleTypeDef UART2_Handler; // UART2 å¥æŸ„
 
-
-//³õÊ¼»¯IO ´®¿Ú1 
-//bound:²¨ÌØÂÊ
+// åˆå§‹åŒ–ä¸²å£1
+// @param bound æ³¢ç‰¹ç‡
 void uart_init(u32 bound)
-{	
-	//UART ³õÊ¼»¯ÉèÖÃ
-	UART1_Handler.Instance=USART1;					    //USART1
-	UART1_Handler.Init.BaudRate=bound;				    //²¨ÌØÂÊ
-	UART1_Handler.Init.WordLength=UART_WORDLENGTH_8B;   //×Ö³¤Îª8Î»Êı¾İ¸ñÊ½
-	UART1_Handler.Init.StopBits=UART_STOPBITS_1;	    //Ò»¸öÍ£Ö¹Î»
-	UART1_Handler.Init.Parity=UART_PARITY_NONE;		    //ÎŞÆæÅ¼Ğ£ÑéÎ»
-	UART1_Handler.Init.HwFlowCtl=UART_HWCONTROL_NONE;   //ÎŞÓ²¼şÁ÷¿Ø
-	UART1_Handler.Init.Mode=UART_MODE_TX_RX;		    //ÊÕ·¢Ä£Ê½
-	HAL_UART_Init(&UART1_Handler);					    //HAL_UART_Init()»áÊ¹ÄÜUART1
+{
+    // UART åˆå§‹åŒ–è®¾ç½®
+    UART1_Handler.Instance = USART1;					    //USART1
+	UART1_Handler.Init.BaudRate=bound;				    //æ³¢ç‰¹ç‡
+	UART1_Handler.Init.WordLength=UART_WORDLENGTH_8B;   //å­—é•¿ä¸º8ä½æ•°æ®æ ¼å¼
+	UART1_Handler.Init.StopBits=UART_STOPBITS_1;	    //ä¸€ä¸ªåœæ­¢ä½
+	UART1_Handler.Init.Parity=UART_PARITY_NONE;		    //æ— å¥‡å¶æ ¡éªŒä½
+	UART1_Handler.Init.HwFlowCtl=UART_HWCONTROL_NONE;   //æ— ç¡¬ä»¶æµæ§
+	UART1_Handler.Init.Mode=UART_MODE_TX_RX;		    //æ”¶å‘æ¨¡å¼
+	HAL_UART_Init(&UART1_Handler);					    //HAL_UART_Init()ä¼šä½¿èƒ½UART1
 	
-	HAL_UART_Receive_IT(&UART1_Handler, (u8 *)aRxBuffer, RXBUFFERSIZE);//¸Ãº¯Êı»á¿ªÆô½ÓÊÕÖĞ¶Ï£º±êÖ¾Î»UART_IT_RXNE£¬²¢ÇÒÉèÖÃ½ÓÊÕ»º³åÒÔ¼°½ÓÊÕ»º³å½ÓÊÕ×î´óÊı¾İÁ¿
+	HAL_UART_Receive_IT(&UART1_Handler, (u8 *)aRxBuffer, RXBUFFERSIZE);//è¯¥å‡½æ•°ä¼šå¼€å¯æ¥æ”¶ä¸­æ–­ï¼šæ ‡å¿—ä½UART_IT_RXNEï¼Œå¹¶ä¸”è®¾ç½®æ¥æ”¶ç¼“å†²ä»¥åŠæ¥æ”¶ç¼“å†²æ¥æ”¶æœ€å¤§æ•°æ®é‡
   
 }
+// åˆå§‹åŒ–ä¸²å£2
+// @param bound æ³¢ç‰¹ç‡
 void uart2_init(u32 bound)
-{	
-	//UART ³õÊ¼»¯ÉèÖÃ
-	UART2_Handler.Instance=USART2;					    //USART1
-	UART2_Handler.Init.BaudRate=bound;				    //²¨ÌØÂÊ
-	UART2_Handler.Init.WordLength=UART_WORDLENGTH_8B;   //×Ö³¤Îª8Î»Êı¾İ¸ñÊ½
-	UART2_Handler.Init.StopBits=UART_STOPBITS_1;	    //Ò»¸öÍ£Ö¹Î»
-	UART2_Handler.Init.Parity=UART_PARITY_NONE;		    //ÎŞÆæÅ¼Ğ£ÑéÎ»
-	UART2_Handler.Init.HwFlowCtl=UART_HWCONTROL_NONE;   //ÎŞÓ²¼şÁ÷¿Ø
-	UART2_Handler.Init.Mode=UART_MODE_TX_RX;		    //ÊÕ·¢Ä£Ê½
+{
+    // UART åˆå§‹åŒ–è®¾ç½®
+    UART2_Handler.Instance = USART2;					    //USART2
+	UART2_Handler.Init.BaudRate=bound;				    //æ³¢ç‰¹ç‡
+	UART2_Handler.Init.WordLength=UART_WORDLENGTH_8B;   //å­—é•¿ä¸º8ä½æ•°æ®æ ¼å¼
+	UART2_Handler.Init.StopBits=UART_STOPBITS_1;	    //ä¸€ä¸ªåœæ­¢ä½
+	UART2_Handler.Init.Parity=UART_PARITY_NONE;		    //æ— å¥‡å¶æ ¡éªŒä½
+	UART2_Handler.Init.HwFlowCtl=UART_HWCONTROL_NONE;   //æ— ç¡¬ä»¶æµæ§
+	UART2_Handler.Init.Mode=UART_MODE_TX_RX;		    //æ”¶å‘æ¨¡å¼
 
-	HAL_UART_Init(&UART2_Handler);					    //HAL_UART_Init()»áÊ¹ÄÜUART1
+	HAL_UART_Init(&UART2_Handler);					    //HAL_UART_Init()ä¼šä½¿èƒ½UART2
 	
-	//HAL_UART_Receive_IT(&UART1_Handler, (u8 *)aRxBuffer, RXBUFFERSIZE);//¸Ãº¯Êı»á¿ªÆô½ÓÊÕÖĞ¶Ï£º±êÖ¾Î»UART_IT_RXNE£¬²¢ÇÒÉèÖÃ½ÓÊÕ»º³åÒÔ¼°½ÓÊÕ»º³å½ÓÊÕ×î´óÊı¾İÁ¿
+	//HAL_UART_Receive_IT(&UART1_Handler, (u8 *)aRxBuffer, RXBUFFERSIZE);//è¯¥å‡½æ•°ä¼šå¼€å¯æ¥æ”¶ä¸­æ–­ï¼šæ ‡å¿—ä½UART_IT_RXNEï¼Œå¹¶ä¸”è®¾ç½®æ¥æ”¶ç¼“å†²ä»¥åŠæ¥æ”¶ç¼“å†²æ¥æ”¶æœ€å¤§æ•°æ®é‡
   
 }
-//UARTµ×²ã³õÊ¼»¯£¬Ê±ÖÓÊ¹ÄÜ£¬Òı½ÅÅäÖÃ£¬ÖĞ¶ÏÅäÖÃ
-//´Ëº¯Êı»á±»HAL_UART_Init()µ÷ÓÃ
-//huart:´®¿Ú¾ä±ú
+//UARTåº•å±‚åˆå§‹åŒ–ï¼Œæ—¶é’Ÿä½¿èƒ½ï¼Œå¼•è„šé…ç½®ï¼Œä¸­æ–­é…ç½®
+//æ­¤å‡½æ•°ä¼šè¢«HAL_UART_Init()è°ƒç”¨
+//huart:ä¸²å£å¥æŸ„
 
 void HAL_UART_MspInit(UART_HandleTypeDef *huart)
 {
-    //GPIO¶Ë¿ÚÉèÖÃ
+    //GPIOç«¯å£è®¾ç½®
 	GPIO_InitTypeDef GPIO_Initure;
 	GPIO_InitTypeDef gpio_init_struct;
-	if(huart->Instance==USART1)//Èç¹ûÊÇ´®¿Ú1£¬½øĞĞ´®¿Ú1 MSP³õÊ¼»¯
+	if(huart->Instance==USART1)//å¦‚æœæ˜¯ä¸²å£1ï¼Œè¿›è¡Œä¸²å£1 MSPåˆå§‹åŒ–
 	{
-		__HAL_RCC_GPIOA_CLK_ENABLE();			//Ê¹ÄÜGPIOAÊ±ÖÓ
-		__HAL_RCC_USART1_CLK_ENABLE();			//Ê¹ÄÜUSART1Ê±ÖÓ
+		__HAL_RCC_GPIOA_CLK_ENABLE();			//ä½¿èƒ½GPIOAæ—¶é’Ÿ
+		__HAL_RCC_USART1_CLK_ENABLE();			//ä½¿èƒ½USART1æ—¶é’Ÿ
 	
 		GPIO_Initure.Pin=GPIO_PIN_9;			//PA9
-		GPIO_Initure.Mode=GPIO_MODE_AF_PP;		//¸´ÓÃÍÆÍìÊä³ö
-		GPIO_Initure.Pull=GPIO_PULLUP;			//ÉÏÀ­
-		GPIO_Initure.Speed=GPIO_SPEED_FAST;		//¸ßËÙ
-		GPIO_Initure.Alternate=GPIO_AF7_USART1;	//¸´ÓÃÎªUSART1
-		HAL_GPIO_Init(GPIOA,&GPIO_Initure);	   	//³õÊ¼»¯PA9
+		GPIO_Initure.Mode=GPIO_MODE_AF_PP;		//å¤ç”¨æ¨æŒ½è¾“å‡º
+		GPIO_Initure.Pull=GPIO_PULLUP;			//ä¸Šæ‹‰
+		GPIO_Initure.Speed=GPIO_SPEED_FAST;		//é«˜é€Ÿ
+		GPIO_Initure.Alternate=GPIO_AF7_USART1;	//å¤ç”¨ä¸ºUSART1
+		HAL_GPIO_Init(GPIOA,&GPIO_Initure);	   	//åˆå§‹åŒ–PA9
 
 		GPIO_Initure.Pin=GPIO_PIN_10;			//PA10
-		HAL_GPIO_Init(GPIOA,&GPIO_Initure);	   	//³õÊ¼»¯PA10
+		HAL_GPIO_Init(GPIOA,&GPIO_Initure);	   	//åˆå§‹åŒ–PA10
 		__HAL_UART_DISABLE_IT(huart,UART_IT_TC);
 
-		__HAL_UART_ENABLE_IT(huart,UART_IT_RXNE);		//¿ªÆô½ÓÊÕÖĞ¶Ï
-		HAL_NVIC_EnableIRQ(USART1_IRQn);		//Ê¹ÄÜUSART1ÖĞ¶ÏÍ¨µÀ
-		HAL_NVIC_SetPriority(USART1_IRQn,1,2);	//ÇÀÕ¼ÓÅÏÈ¼¶3£¬×ÓÓÅÏÈ¼¶3
+		__HAL_UART_ENABLE_IT(huart,UART_IT_RXNE);		//å¼€å¯æ¥æ”¶ä¸­æ–­
+		HAL_NVIC_EnableIRQ(USART1_IRQn);		//ä½¿èƒ½USART1ä¸­æ–­é€šé“
+		HAL_NVIC_SetPriority(USART1_IRQn,1,2);	//æŠ¢å ä¼˜å…ˆçº§3ï¼Œå­ä¼˜å…ˆçº§3
 		HAL_UART_Receive_IT(&UART1_Handler, (u8 *)aRxBuffer, 1);
 
 	}
-    else if (huart->Instance == ATK_MO1218_UART_INTERFACE)                  /* Èç¹ûÊÇATK-MO1218 UART */
+    else if (huart->Instance == ATK_MO1218_UART_INTERFACE)                  /* å¦‚æœæ˜¯ATK-MO1218 UART */
     {
-        ATK_MO1218_UART_TX_GPIO_CLK_ENABLE();                               /* Ê¹ÄÜUART TXÒı½ÅÊ±ÖÓ */
-        ATK_MO1218_UART_RX_GPIO_CLK_ENABLE();                               /* Ê¹ÄÜUART RXÒı½ÅÊ±ÖÓ */
-        ATK_MO1218_UART_CLK_ENABLE();                                       /* Ê¹ÄÜUARTÊ±ÖÓ */
+        ATK_MO1218_UART_TX_GPIO_CLK_ENABLE();                               /* ä½¿èƒ½UART TXå¼•è„šæ—¶é’Ÿ */
+        ATK_MO1218_UART_RX_GPIO_CLK_ENABLE();                               /* ä½¿èƒ½UART RXå¼•è„šæ—¶é’Ÿ */
+        ATK_MO1218_UART_CLK_ENABLE();                                       /* ä½¿èƒ½UARTæ—¶é’Ÿ */
         
-        gpio_init_struct.Pin        = ATK_MO1218_UART_TX_GPIO_PIN;          /* UART TXÒı½Å */
-        gpio_init_struct.Mode       = GPIO_MODE_AF_PP;                      /* ¸´ÓÃÍÆÍìÊä³ö */
-        gpio_init_struct.Pull       = GPIO_NOPULL;                          /* ÎŞÉÏÏÂÀ­ */
-        gpio_init_struct.Speed      = GPIO_SPEED_FREQ_HIGH;                 /* ¸ßËÙ */
-        gpio_init_struct.Alternate  = ATK_MO1218_UART_TX_GPIO_AF;           /* ¸´ÓÃÎªUSART3 */
-        HAL_GPIO_Init(ATK_MO1218_UART_TX_GPIO_PORT, &gpio_init_struct);     /* ³õÊ¼»¯UART TXÒı½Å */
+        gpio_init_struct.Pin        = ATK_MO1218_UART_TX_GPIO_PIN;          /* UART TXå¼•è„š */
+        gpio_init_struct.Mode       = GPIO_MODE_AF_PP;                      /* å¤ç”¨æ¨æŒ½è¾“å‡º */
+        gpio_init_struct.Pull       = GPIO_NOPULL;                          /* æ— ä¸Šä¸‹æ‹‰ */
+        gpio_init_struct.Speed      = GPIO_SPEED_FREQ_HIGH;                 /* é«˜é€Ÿ */
+        gpio_init_struct.Alternate  = ATK_MO1218_UART_TX_GPIO_AF;           /* å¤ç”¨ä¸ºUSART3 */
+        HAL_GPIO_Init(ATK_MO1218_UART_TX_GPIO_PORT, &gpio_init_struct);     /* åˆå§‹åŒ–UART TXå¼•è„š */
         
-        gpio_init_struct.Pin        = ATK_MO1218_UART_RX_GPIO_PIN;          /* UART RXÒı½Å */
-        gpio_init_struct.Mode       = GPIO_MODE_AF_PP;                      /* ¸´ÓÃÍÆÍìÊä³ö */
-        gpio_init_struct.Pull       = GPIO_NOPULL;                          /* ÎŞÉÏÏÂÀ­ */
-        gpio_init_struct.Speed      = GPIO_SPEED_FREQ_HIGH;                 /* ¸ßËÙ */
-        gpio_init_struct.Alternate  = ATK_MO1218_UART_RX_GPIO_AF;           /* ¸´ÓÃÎªUSART3 */
-        HAL_GPIO_Init(ATK_MO1218_UART_RX_GPIO_PORT, &gpio_init_struct);     /* ³õÊ¼»¯UART RXÒı½Å */
+        gpio_init_struct.Pin        = ATK_MO1218_UART_RX_GPIO_PIN;          /* UART RXå¼•è„š */
+        gpio_init_struct.Mode       = GPIO_MODE_AF_PP;                      /* å¤ç”¨æ¨æŒ½è¾“å‡º */
+        gpio_init_struct.Pull       = GPIO_NOPULL;                          /* æ— ä¸Šä¸‹æ‹‰ */
+        gpio_init_struct.Speed      = GPIO_SPEED_FREQ_HIGH;                 /* é«˜é€Ÿ */
+        gpio_init_struct.Alternate  = ATK_MO1218_UART_RX_GPIO_AF;           /* å¤ç”¨ä¸ºUSART3 */
+        HAL_GPIO_Init(ATK_MO1218_UART_RX_GPIO_PORT, &gpio_init_struct);     /* åˆå§‹åŒ–UART RXå¼•è„š */
         
-        HAL_NVIC_SetPriority(ATK_MO1218_UART_IRQn, 0, 0);                   /* ÇÀÕ¼ÓÅÏÈ¼¶0£¬×ÓÓÅÏÈ¼¶0 */
-        HAL_NVIC_EnableIRQ(ATK_MO1218_UART_IRQn);                           /* Ê¹ÄÜUARTÖĞ¶ÏÍ¨µÀ */
+        HAL_NVIC_SetPriority(ATK_MO1218_UART_IRQn, 0, 0);                   /* æŠ¢å ä¼˜å…ˆçº§0ï¼Œå­ä¼˜å…ˆçº§0 */
+        HAL_NVIC_EnableIRQ(ATK_MO1218_UART_IRQn);                           /* ä½¿èƒ½UARTä¸­æ–­é€šé“ */
         
-        __HAL_UART_ENABLE_IT(huart, UART_IT_RXNE);                          /* Ê¹ÄÜUART½ÓÊÕÖĞ¶Ï */
-        __HAL_UART_ENABLE_IT(huart, UART_IT_IDLE);                          /* Ê¹ÄÜUART×ÜÏß¿ÕÏĞÖĞ¶Ï */
+        __HAL_UART_ENABLE_IT(huart, UART_IT_RXNE);                          /* ä½¿èƒ½UARTæ¥æ”¶ä¸­æ–­ */
+        __HAL_UART_ENABLE_IT(huart, UART_IT_IDLE);                          /* ä½¿èƒ½UARTæ€»çº¿ç©ºé—²ä¸­æ–­ */
     }
 			GPIO_InitTypeDef GPIO_InitStruct = {0};
-		if(huart->Instance==UART4)//Èç¹ûÊÇ´®¿Ú1£¬½øĞĞ´®¿Ú1 MSP³õÊ¼»¯
+		if(huart->Instance==UART4)//å¦‚æœæ˜¯ä¸²å£1ï¼Œè¿›è¡Œä¸²å£1 MSPåˆå§‹åŒ–
 	{
     __HAL_RCC_UART4_CLK_ENABLE();
 
@@ -179,56 +181,56 @@ void HAL_UART_MspInit(UART_HandleTypeDef *huart)
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 				__HAL_UART_DISABLE_IT(huart,UART_IT_TC);
 
-		__HAL_UART_ENABLE_IT(huart,UART_IT_RXNE);		//¿ªÆô½ÓÊÕÖĞ¶Ï
-		HAL_NVIC_EnableIRQ(UART4_IRQn);				//Ê¹ÄÜUSART1ÖĞ¶ÏÍ¨µÀ
-		HAL_NVIC_SetPriority(UART4_IRQn,0,3);			//ÇÀÕ¼ÓÅÏÈ¼¶3£¬×ÓÓÅÏÈ¼¶3
+		__HAL_UART_ENABLE_IT(huart,UART_IT_RXNE);		//å¼€å¯æ¥æ”¶ä¸­æ–­
+		HAL_NVIC_EnableIRQ(UART4_IRQn);				//ä½¿èƒ½USART1ä¸­æ–­é€šé“
+		HAL_NVIC_SetPriority(UART4_IRQn,0,3);			//æŠ¢å ä¼˜å…ˆçº§3ï¼Œå­ä¼˜å…ˆçº§3
 	
 	}
-		if(huart->Instance==USART2)//Èç¹ûÊÇ´®¿Ú1£¬½øĞĞ´®¿Ú1 MSP³õÊ¼»¯
+		if(huart->Instance==USART2)//å¦‚æœæ˜¯ä¸²å£1ï¼Œè¿›è¡Œä¸²å£1 MSPåˆå§‹åŒ–
 	{
-		__HAL_RCC_GPIOA_CLK_ENABLE();			//Ê¹ÄÜGPIOAÊ±ÖÓ
-		__HAL_RCC_USART2_CLK_ENABLE();			//Ê¹ÄÜUSART1Ê±ÖÓ
+		__HAL_RCC_GPIOA_CLK_ENABLE();			//ä½¿èƒ½GPIOAæ—¶é’Ÿ
+		__HAL_RCC_USART2_CLK_ENABLE();			//ä½¿èƒ½USART1æ—¶é’Ÿ
 	
 		GPIO_Initure.Pin=GPIO_PIN_2;			//PA9
-		GPIO_Initure.Mode=GPIO_MODE_AF_PP;		//¸´ÓÃÍÆÍìÊä³ö
-		GPIO_Initure.Pull=GPIO_PULLUP;			//ÉÏÀ­
-		GPIO_Initure.Speed=GPIO_SPEED_FAST;		//¸ßËÙ
-		GPIO_Initure.Alternate=GPIO_AF7_USART2;	//¸´ÓÃÎªUSART1
-		HAL_GPIO_Init(GPIOA,&GPIO_Initure);	   	//³õÊ¼»¯PA9
+		GPIO_Initure.Mode=GPIO_MODE_AF_PP;		//å¤ç”¨æ¨æŒ½è¾“å‡º
+		GPIO_Initure.Pull=GPIO_PULLUP;			//ä¸Šæ‹‰
+		GPIO_Initure.Speed=GPIO_SPEED_FAST;		//é«˜é€Ÿ
+		GPIO_Initure.Alternate=GPIO_AF7_USART2;	//å¤ç”¨ä¸ºUSART1
+		HAL_GPIO_Init(GPIOA,&GPIO_Initure);	   	//åˆå§‹åŒ–PA9
 
 		GPIO_Initure.Pin=GPIO_PIN_3;			//PA10
-		HAL_GPIO_Init(GPIOA,&GPIO_Initure);	   	//³õÊ¼»¯PA10
+		HAL_GPIO_Init(GPIOA,&GPIO_Initure);	   	//åˆå§‹åŒ–PA10
 		__HAL_UART_DISABLE_IT(huart,UART_IT_TC);
 
-		__HAL_UART_ENABLE_IT(huart,UART_IT_RXNE);		//¿ªÆô½ÓÊÕÖĞ¶Ï
-		HAL_NVIC_EnableIRQ(USART2_IRQn);		//Ê¹ÄÜUSART1ÖĞ¶ÏÍ¨µÀ
-		HAL_NVIC_SetPriority(USART2_IRQn,3,3);	//ÇÀÕ¼ÓÅÏÈ¼¶3£¬×ÓÓÅÏÈ¼¶3
+		__HAL_UART_ENABLE_IT(huart,UART_IT_RXNE);		//å¼€å¯æ¥æ”¶ä¸­æ–­
+		HAL_NVIC_EnableIRQ(USART2_IRQn);		//ä½¿èƒ½USART1ä¸­æ–­é€šé“
+		HAL_NVIC_SetPriority(USART2_IRQn,3,3);	//æŠ¢å ä¼˜å…ˆçº§3ï¼Œå­ä¼˜å…ˆçº§3
 
 	}
 }
 
 
  
-////´®¿Ú1ÖĞ¶Ï·şÎñ³ÌĞò
+////ä¸²å£1ä¸­æ–­æœåŠ¡ç¨‹åº
 //void USART1_IRQHandler(void)                	
 //{ 
 //	static u8 Res2;
-//		if((__HAL_UART_GET_FLAG(&UART1_Handler,UART_FLAG_RXNE)!=RESET))  //½ÓÊÕÖĞ¶Ï(½ÓÊÕµ½µÄÊı¾İ±ØĞëÊÇ0x0d 0x0a½áÎ²)
+//		if((__HAL_UART_GET_FLAG(&UART1_Handler,UART_FLAG_RXNE)!=RESET))  //æ¥æ”¶ä¸­æ–­(æ¥æ”¶åˆ°çš„æ•°æ®å¿…é¡»æ˜¯0x0d 0x0aç»“å°¾)
 //	{
 //		
 
 //        HAL_UART_Receive(&UART1_Handler,&Res2,1,1000);
 //				queue_push(Res2);
 
-//					u16 size = queue_find_cmd(cmd_buffer,CMD_MAX_SIZE);                              //´Ó»º³åÇøÖĞ»ñÈ¡Ò»ÌõÖ¸Áî         
+//					u16 size = queue_find_cmd(cmd_buffer,CMD_MAX_SIZE);                              //ä»ç¼“å†²åŒºä¸­è·å–ä¸€æ¡æŒ‡ä»¤         
 
-//        if(size>0&&cmd_buffer[1]!=0x07)                                              //½ÓÊÕµ½Ö¸Áî £¬¼°ÅĞ¶ÏÊÇ·ñÎª¿ª»úÌáÊ¾
+//        if(size>0&&cmd_buffer[1]!=0x07)                                              //æ¥æ”¶åˆ°æŒ‡ä»¤ ï¼ŒåŠåˆ¤æ–­æ˜¯å¦ä¸ºå¼€æœºæç¤º
 //        {     
 //						//printf("size:%d\r\n",size);
 //						//HAL_NVIC_DisableIRQ(USART1_IRQn);
-//            ProcessMessage2(cmd_buffer, size);                             //Ö¸Áî´¦Àí  
+//            ProcessMessage2(cmd_buffer, size);                             //æŒ‡ä»¤å¤„ç†  
 //						//HAL_NVIC_EnableIRQ(USART1_IRQn);
-//						//HAL_UART_Transmit(&UART2_Handler,(uint8_t*)cmd_buffer,size,1000);	//·¢ËÍ½ÓÊÕµ½µÄÊı¾İ
+//						//HAL_UART_Transmit(&UART2_Handler,(uint8_t*)cmd_buffer,size,1000);	//å‘é€æ¥æ”¶åˆ°çš„æ•°æ®
 //						//while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
 //        } 
 // 		 
@@ -236,69 +238,69 @@ void HAL_UART_MspInit(UART_HandleTypeDef *huart)
 //	HAL_UART_IRQHandler(&UART1_Handler);	
 ////	u32 timeout=0;
 ////	u32 maxDelay=0x1FFFF;
-////#if SYSTEM_SUPPORT_OS	 	//Ê¹ÓÃOS
+////#if SYSTEM_SUPPORT_OS	 	//ä½¿ç”¨OS
 ////	OSIntEnter();    
 ////#endif
 ////	
-////	HAL_UART_IRQHandler(&UART1_Handler);	//µ÷ÓÃHAL¿âÖĞ¶Ï´¦Àí¹«ÓÃº¯Êı
+////	HAL_UART_IRQHandler(&UART1_Handler);	//è°ƒç”¨HALåº“ä¸­æ–­å¤„ç†å…¬ç”¨å‡½æ•°
 ////	
 ////	timeout=0;
-////    while (HAL_UART_GetState(&UART1_Handler) != HAL_UART_STATE_READY)//µÈ´ı¾ÍĞ÷
+////    while (HAL_UART_GetState(&UART1_Handler) != HAL_UART_STATE_READY)//ç­‰å¾…å°±ç»ª
 ////	{
-////	 timeout++;////³¬Ê±´¦Àí
+////	 timeout++;////è¶…æ—¶å¤„ç†
 ////     if(timeout>maxDelay) break;		
 ////	}
 ////     
 ////	timeout=0;
-////	while(HAL_UART_Receive_IT(&UART1_Handler, (u8 *)aRxBuffer, RXBUFFERSIZE) != HAL_OK)//Ò»´Î´¦ÀíÍê³ÉÖ®ºó£¬ÖØĞÂ¿ªÆôÖĞ¶Ï²¢ÉèÖÃRxXferCountÎª1
+////	while(HAL_UART_Receive_IT(&UART1_Handler, (u8 *)aRxBuffer, RXBUFFERSIZE) != HAL_OK)//ä¸€æ¬¡å¤„ç†å®Œæˆä¹‹åï¼Œé‡æ–°å¼€å¯ä¸­æ–­å¹¶è®¾ç½®RxXferCountä¸º1
 ////	{
-////	 timeout++; //³¬Ê±´¦Àí
+////	 timeout++; //è¶…æ—¶å¤„ç†
 ////	 if(timeout>maxDelay) break;	
 ////	}
-////#if SYSTEM_SUPPORT_OS	 	//Ê¹ÓÃOS
+////#if SYSTEM_SUPPORT_OS	 	//ä½¿ç”¨OS
 ////	OSIntExit();  											 
 ////#endif
 //}
-// È«¾Ö±äÁ¿¶¨Òå
+// å…¨å±€å˜é‡å®šä¹‰
 uint8_t uart1_rx_byte;
 uint32_t uart1_error_count = 0;
 
-// ´®¿Ú1ÖĞ¶Ï·şÎñ³ÌĞò
+// USART1 ä¸­æ–­å¤„ç†å‡½æ•°ï¼šæ£€æŸ¥é”™è¯¯æ ‡å¿—å¹¶äº¤ç”± HAL å¤„ç† RX å®Œæˆäº‹ä»¶
 void USART1_IRQHandler(void)                
 {
-    // 1. ÓÅÏÈ´¦ÀíËùÓĞ´íÎó±êÖ¾£¨±ØĞë·ÅÔÚ×îÇ°Ãæ£©
+    // 1. ä¼˜å…ˆå¤„ç†æ‰€æœ‰é”™è¯¯æ ‡å¿—ï¼ˆå¿…é¡»æ”¾åœ¨æœ€å‰é¢ï¼‰
     if (__HAL_UART_GET_FLAG(&UART1_Handler, UART_FLAG_ORE) ||
         __HAL_UART_GET_FLAG(&UART1_Handler, UART_FLAG_FE) ||
         __HAL_UART_GET_FLAG(&UART1_Handler, UART_FLAG_PE) ||
         __HAL_UART_GET_FLAG(&UART1_Handler, UART_FLAG_NE))
     {
-        // Çå³ıËùÓĞ´íÎó±êÖ¾
+        // æ¸…é™¤æ‰€æœ‰é”™è¯¯æ ‡å¿—
         __HAL_UART_CLEAR_OREFLAG(&UART1_Handler);
         __HAL_UART_CLEAR_FEFLAG(&UART1_Handler);
         __HAL_UART_CLEAR_PEFLAG(&UART1_Handler);
         __HAL_UART_CLEAR_NEFLAG(&UART1_Handler);
         
-        // ¼ÇÂ¼´íÎó´ÎÊı
+        // è®°å½•é”™è¯¯æ¬¡æ•°
         uart1_error_count++;
         
-        // ÖØĞÂÆô¶¯½ÓÊÕ
+        // é‡æ–°å¯åŠ¨æ¥æ”¶
         HAL_UART_Receive_IT(&UART1_Handler, &uart1_rx_byte, 1);
         
-        // ´íÎó´¦ÀíÍê³É£¬Ö±½Ó·µ»Ø
+        // é”™è¯¯å¤„ç†å®Œæˆï¼Œç›´æ¥è¿”å›
         return;
     }
     
-    // 2. µ÷ÓÃHAL¿âÖĞ¶Ï´¦Àíº¯Êı£¨»á×Ô¶¯Çå³ıRXNE±êÖ¾£©
+    // 2. è°ƒç”¨HALåº“ä¸­æ–­å¤„ç†å‡½æ•°ï¼ˆä¼šè‡ªåŠ¨æ¸…é™¤RXNEæ ‡å¿—ï¼‰
     HAL_UART_IRQHandler(&UART1_Handler);
 }
 
-// ´®¿Ú½ÓÊÕÍê³É»Øµ÷º¯Êı
+// ä¸²å£æ¥æ”¶å®Œæˆå›è°ƒå‡½æ•°
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
     if (huart == &UART1_Handler)
     {
 			__HAL_UART_DISABLE_IT(&UART1_Handler, UART_IT_RXNE);
-        // Ö»×öÒ»¼şÊÂ£º½«½ÓÊÕµ½µÄ×Ö½Ú´æÈë¶ÓÁĞ
+        // åªåšä¸€ä»¶äº‹ï¼šå°†æ¥æ”¶åˆ°çš„å­—èŠ‚å­˜å…¥é˜Ÿåˆ—
         queue_push(uart1_rx_byte);
 				u16 size = queue_find_cmd(cmd_buffer, CMD_MAX_SIZE);
 
@@ -306,175 +308,227 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
         {
             ProcessMessage2(cmd_buffer, size);
         }
-        // Á¢¼´ÖØĞÂÆô¶¯ÏÂÒ»´Î½ÓÊÕ£¨¹Ø¼ü£¡£©
+        // ç«‹å³é‡æ–°å¯åŠ¨ä¸‹ä¸€æ¬¡æ¥æ”¶ï¼ˆå…³é”®ï¼ï¼‰
         HAL_UART_Receive_IT(&UART1_Handler, &uart1_rx_byte, 1);
     }
 }
-u16 state=0;
-static u16 lencount=0;
-u8 freceive=0;
+
+// USART å‘½ä»¤è§£æçŠ¶æ€æœºåŠæ¥æ”¶æ•°æ®ç›¸å…³çŠ¶æ€å˜é‡
+// state: ä¸²å£å¸§è§£æçŠ¶æ€æœºå½“å‰çŠ¶æ€
+u16 state = 0;
+// lencount: å½“å‰å·²æ¥æ”¶å…¥ç¼“å†²åŒºçš„å­—èŠ‚æ•°
+static u16 lencount = 0;
+// freceive: å½“ä¸€ä¸ªå®Œæ•´å¸§å·²æ¥æ”¶å®Œæˆåç”±ä¸­æ–­ç½®ä½
+u8 freceive = 0;
+// _data_len/_data_cnt: å½“å‰å¸§çš„æœ‰æ•ˆæ•°æ®é•¿åº¦å’Œå·²æ¥æ”¶è®¡æ•°
 u16 _data_len = 0;
 u16 _data_cnt = 0;
+
+// å…±äº«ç³»æ•°æ•°ç»„ï¼Œå¤–éƒ¨ä»£ç å¯èƒ½ä¼šè¯»å†™è¯¥å€¼
 extern double coe[5];
+
+// å‘é€ç¼“å†²åŒºï¼šç³»æ•°åŒ…ã€AD æ•°æ®åŒ…ã€å¯†ç æ ¡éªŒåº”ç­”åŒ…
 static u8 sendcoe[100];
 static u8 sendAD[405];
-static u8 sendpw[7]={0xfd,0x15,0x00,0x02,0x00,0x00,0xff};
+static u8 sendpw[7] = {0xfd,0x15,0x00,0x02,0x00,0x00,0xff};
+
+// å°†æµ®ç‚¹æ•°è½¬æ¢ä¸ºç§‘å­¦è®¡æ•°æ³•å­—ç¬¦ä¸²è¡¨ç¤º
+// @param number è¦è½¬æ¢çš„æµ®ç‚¹å€¼
+// @param buffer è¾“å‡ºå­—ç¬¦ä¸²ç¼“å†²åŒº
+// @param bufferSize ç¼“å†²åŒºå¤§å°ï¼Œé˜²æ­¢å†™æº¢å‡º
 void convertToScientificNotation(float number, char* buffer, int bufferSize) {
-    // Ê¹ÓÃ "%e" ¸ñÊ½·û×ª»»Îª¿ÆÑ§¼ÆÊı·¨
-    snprintf(buffer, bufferSize, "%.15e", number); // ±£Áô6Î»Ğ¡Êı
+    // ä½¿ç”¨ "%e" æ ¼å¼ç¬¦è½¬æ¢ä¸ºç§‘å­¦è®¡æ•°æ³•
+    snprintf(buffer, bufferSize, "%.15e", number); // ä¿ç•™15ä½æœ‰æ•ˆæ•°å­—
 }
 
+// å°†ç§‘å­¦è®°æ•°æ³•å­—ç¬¦ä¸²æ‹†åˆ†ä¸ºå°¾æ•°å’ŒæŒ‡æ•°éƒ¨åˆ†
+// sciStr å½¢å¦‚ 1.234500e+06
+// mantissa è¿”å›å°¾æ•°ï¼Œexponent è¿”å›æŒ‡æ•°å€¼
 void splitScientificNotation(const char* sciStr, float* mantissa, int* exponent) {
     char* endPtr;
-    *mantissa = (float)strtod(sciStr, &endPtr); // ½âÎöÎ²Êı
+    *mantissa = (float)strtod(sciStr, &endPtr); // è§£æå°¾æ•°
 
-    // ¼ì²éÊ£Óà²¿·ÖÊÇ·ñÎªÖ¸Êı
+    // æ£€æŸ¥å‰©ä½™éƒ¨åˆ†æ˜¯å¦ä¸ºæŒ‡æ•°
     if (*endPtr == 'e' || *endPtr == 'E') {
-        *exponent = (int)strtol(endPtr + 1, NULL, 10); // ½âÎöÖ¸Êı
+        *exponent = (int)strtol(endPtr + 1, NULL, 10); // è§£ææŒ‡æ•°
     } else {
-        *exponent = 0; // ÎŞÖ¸Êı²¿·Ö
+        *exponent = 0; // æ— æŒ‡æ•°éƒ¨åˆ†
     }
 }
+// å°†å¸¦æœ‰æŒ‡æ•°å½¢å¼çš„å­—ç¬¦ä¸²æ‹†åˆ†ä¸ºåŸºæ•°å’ŒæŒ‡æ•°ï¼Œæ”¯æŒå½¢å¦‚ 1.23e+04
+// @param input è¾“å…¥å­—ç¬¦ä¸²
+// @param base è¾“å‡ºåŸºæ•°éƒ¨åˆ†
+// @param exponent è¾“å‡ºæŒ‡æ•°å€¼
+// @return 0 æˆåŠŸï¼Œ-1 å¤±è´¥
 int splitAndConvertExponential(const char* input, double* base, int* exponent) {
     if (input == NULL || base == NULL || exponent == NULL) {
-        return -1;  // ÊäÈë²ÎÊıÎŞĞ§
+        return -1;  // è¾“å…¥å‚æ•°æ— æ•ˆ
     }
     
-    // ²éÕÒ'e'µÄÎ»ÖÃ
+    // æŸ¥æ‰¾ 'e' çš„ä½ç½®
     const char* ePos = strchr(input, 'e');
     if (ePos == NULL) {
-        // Ã»ÓĞ'e'£¬Õû¸ö×Ö·û´®×÷Îª»ùÊı£¬Ö¸ÊıÎª0
+        // æ²¡æœ‰ 'e'ï¼Œæ•´ä¸ªå­—ç¬¦ä¸²ä½œä¸ºåŸºæ•°ï¼ŒæŒ‡æ•°ä¸º0
         *base = atof(input);
         *exponent = 0;
         return 0;
     }
     
-    // ²ğ·Ö»ùÊı²¿·Ö£¨eÖ®Ç°£©
+    // æ‹†åˆ†åŸºæ•°éƒ¨åˆ†ï¼ˆeä¹‹å‰ï¼‰
     char baseStr[50];
     size_t baseLen = ePos - input;
     if (baseLen >= sizeof(baseStr)) {
-        return -1;  // »ùÊı²¿·Ö¹ı³¤
+        return -1;  // åŸºæ•°éƒ¨åˆ†è¿‡é•¿
     }
     strncpy(baseStr, input, baseLen);
-    baseStr[baseLen] = '\0';  // Ìí¼Ó½áÊø·û
+    baseStr[baseLen] = '\0';  // æ·»åŠ ç»“æŸç¬¦
     
-    // ²ğ·ÖÖ¸Êı²¿·Ö£¨eÖ®ºó£©
+    // æ‹†åˆ†æŒ‡æ•°éƒ¨åˆ†ï¼ˆeä¹‹åï¼‰
     char expStr[20];
     strncpy(expStr, ePos + 1, sizeof(expStr) - 1);
-    expStr[sizeof(expStr) - 1] = '\0';  // È·±£½áÊø·û
+    expStr[sizeof(expStr) - 1] = '\0';  // ç¡®ä¿ç»“æŸç¬¦
     
-    // ×ª»»Îª¶ÔÓ¦µÄÀàĞÍ
-    *base = atof(baseStr);       // ×Ö·û´®×ªdouble
-    *exponent = atoi(expStr);    // ×Ö·û´®×ªint
+    // è½¬æ¢ä¸ºå¯¹åº”çš„ç±»å‹
+    *base = atof(baseStr);       // å­—ç¬¦ä¸²è½¬double
+    *exponent = atoi(expStr);    // å­—ç¬¦ä¸²è½¬int
     
-    return 0;  // ³É¹¦
+    return 0;  // æˆåŠŸ
 }
+// å°† 32 ä½æ•´æ•°æ‹†åˆ†ä¸º 4 å­—èŠ‚æ•°ç»„ï¼Œç½‘ç»œå­—èŠ‚åºï¼ˆå¤§ç«¯ï¼‰
+// @param num å¾…æ‹†åˆ†çš„32ä½æ•°
+// @param bytes è¾“å‡º4å­—èŠ‚æ•°ç»„ï¼ŒæŒ‰é«˜å­—èŠ‚åˆ°ä½å­—èŠ‚å­˜å‚¨
 void splitToBytesBitwise(uint32_t num, uint8_t bytes[4]) {
-    bytes[0] = (num >> 24)  & 0xFF;  
-    bytes[1] = (num >> 16)  & 0xFF;
+    bytes[0] = (num >> 24) & 0xFF;  
+    bytes[1] = (num >> 16) & 0xFF;
     bytes[2] = (num >> 8) & 0xFF;
     bytes[3] = (num >> 0) & 0xFF;  
 }
+
+// å°† double æŒ‰å†…å­˜å­—èŠ‚é¡ºåºå¤åˆ¶åˆ°å­—èŠ‚æ•°ç»„
+// @param value å¾…è½¬æ¢çš„ double å€¼
+// @param byte_array è¾“å‡ºå­—èŠ‚æ•°ç»„ï¼Œéœ€è‡³å°‘8å­—èŠ‚é•¿åº¦
 void double_to_bytes_ptr(double value, u8 *byte_array) {
-    // ½«doubleÖ¸Õë×ª»»Îªuint8_tÖ¸Õë£¬È»ºóÖğ¸ö¸´ÖÆ×Ö½Ú
+    // å°†doubleæŒ‡é’ˆè½¬æ¢ä¸ºuint8_tæŒ‡é’ˆï¼Œç„¶åé€ä¸ªå¤åˆ¶å­—èŠ‚
     uint8_t *ptr = (u8*)&value;
     for(int i = 0; i < 8; i++) {
         byte_array[i] = ptr[i];
     }
 }
 
+// æ„é€ å¹¶å‘é€ç³»æ•°æ•°æ®åŒ…ï¼ŒåŒæ—¶è¯»å– Flash ä¸­ä¿å­˜çš„ AD æ•°æ®\n// @param coe1 4 ä¸ª double å‹ç³»æ•°æ•°ç»„\n
 void sendcoedef(double *coe1)
 {
-		sendcoe[0]=0xfd;
-		sendcoe[1]=0x11;
-		sendcoe[2]=0x00;
-		sendcoe[3]=0x20;
-					for(int i=0;i<4;i++){
-						//sendcoe[4+i*8]=coe[i];
-						double_to_bytes_ptr(coe[i], sendcoe+4+i*8);
-					}
+	sendcoe[0]=0xfd;
+	sendcoe[1]=0x11;
+	sendcoe[2]=0x00;
+	sendcoe[3]=0x20;
+	for(int i=0;i<4;i++){
+		//sendcoe[4+i*8]=coe[i];
+		double_to_bytes_ptr(coe[i], sendcoe+4+i*8);
+	}
 
-					sendcoe[0x20+4]=0xff;
-//					HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendcoe,0x20+5,1000);	//·¢ËÍ½ÓÊÕµ½µÄÊı¾İ
-//					while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-					delay_ms(100);
-					
-					W25QXX_Read(sendAD,1000,405);
-					sendAD[0]=0xfd;
-//					HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendAD,405,1000);	//·¢ËÍ½ÓÊÕµ½µÄÊı¾İ
-//					while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-					delay_ms(100);
-//					CDC_Transmit_FS((uint8_t*)sendcoe,0x1c+5);
-					
-					
+	sendcoe[0x20+4]=0xff;
+//	HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendcoe,0x20+5,1000);	//å‘é€æ¥æ”¶åˆ°çš„æ•°æ®
+//	while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
+	delay_ms(100);
+	
+	W25QXX_Read(sendAD,1000,405);
+	sendAD[0]=0xfd;
+//	HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendAD,405,1000);	//å‘é€æ¥æ”¶åˆ°çš„æ•°æ®
+//	while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
+	delay_ms(100);
+//	CDC_Transmit_FS((uint8_t*)sendcoe,0x1c+5);
+				
+				
 }
+// å°† 8 å­—èŠ‚æ•°ç»„ç›´æ¥è§£é‡Šä¸º double å€¼ï¼ˆæŒ‰æœ¬æœºå­—èŠ‚é¡ºåºï¼‰
+// æ³¨æ„ï¼šè¯¥å®ç°ä¾èµ–äºæœ¬æœºçš„å­—èŠ‚åºï¼Œä¸ç½‘ç»œå­—èŠ‚åºä¸ä¸€è‡´
 double bytes_to_double_ptr(uint8_t *bytes) {
-    // È·±£ÊäÈëÊÇ8×Ö½ÚÊı×é
     return *(double*)bytes;
 }
-double xvalue[25]={0};
-double yvalue[25]={0};
+
+// ç”¨äºå¤šé¡¹å¼æ‹Ÿåˆçš„æ•°æ®ç‚¹ç¼“å­˜
+// xvalue/yvalue å­˜å‚¨è¾“å…¥è¾“å‡ºåæ ‡ç‚¹
+double xvalue[25] = {0};
+double yvalue[25] = {0};
 extern int ftimer;
-static u8 sendsuccess[7]={0xfd,0x0a,0x00,0x02,0x00,0xff,0xff};
-	u16 testcount=0;
+static u8 sendsuccess[7] = {0xfd,0x0a,0x00,0x02,0x00,0xff,0xff};
+
+u16 testcount = 0;
 extern u8 flagpw;
 extern int nowdr;
+
+// å¤„ç†å·²æ¥æ”¶å®Œæ•´åè®®å¸§çš„æ•°æ®ï¼Œåˆ†å‘ä¸åŒåŠŸèƒ½ç 
+// æœ¬å‡½æ•°ä¾èµ–å…¨å±€å˜é‡ USART_RX_BUF ä¸ freceive
 void process(void)
 {
-		if(freceive)
-			{
+    if (freceive)
+    {
+        // æ³¨æ„ï¼šUSART_RX_BUF å·²ç”± USART2_IRQHandler æŒ‰å­—èŠ‚ç»„è£…
+        // å¸§ç»“æ„å‡å®šä¸º: 0xfc + cmd + len_hi + len_lo + data... + checksum
 
-				if(USART_RX_BUF[1]==0x11)
-				{
-						sendcoedef(coe);
-						
-				}
-				else if(USART_RX_BUF[1]==0x12)
-				{
-					for(int i=0;i<11;i++)
-					{
-						double x = (USART_RX_BUF[4+8*i]<<24)+(USART_RX_BUF[5+8*i]<<16)+(USART_RX_BUF[6+8*i]<<8)+(USART_RX_BUF[7+8*i]<<0);
-						double y = (USART_RX_BUF[8+8*i]<<24)+(USART_RX_BUF[9+8*i]<<16)+(USART_RX_BUF[10+8*i]<<8)+(USART_RX_BUF[11+8*i]<<0);
-						xvalue[i]=x;
-						yvalue[i]=y;
-//						USB_Printf("%d %f %f\r\n",i,x,y);
-//						delay_ms(100);
-					}
-					int n = sizeof(xvalue) / sizeof(xvalue[0]); 
-//					USB_Printf("%d\r\n",n);
-//						delay_ms(100);
-					int *output_indices;
-							int output_size;
-					output_size = get_non_zero_indices((double *)xvalue, n, &output_indices);
-								if(output_size<3){
-									return;
-								}
-							double xvalue2[output_size];
-							double yvalue2[output_size];
-								for(int i=0;i<output_size;i++)
-								{
-									//printf("nonzero:%d\r\n",output_indices[i]);
-									xvalue2[i]=xvalue[output_indices[i]];
-									yvalue2[i]=yvalue[output_indices[i]];
-//									USB_Printf("%d %f %f\r\n",i,xvalue2[i],yvalue2[i]);
-//									delay_ms(100);
-								}
-								
-							int degree = 3; // ÄâºÏ¶àÏîÊ½µÄ½×Êı
-							double coeffs[10 + 1] = {0}; // ´æ´¢ÄâºÏÏµÊıµÄÊı×é
+        // åŠŸèƒ½ç ä½äºç¬¬äºŒä¸ªå­—èŠ‚
+        u8 cmd = USART_RX_BUF[1];
+
+        if (cmd == 0x11)
+        {
+            // è¯·æ±‚å‘é€å½“å‰ç³»æ•°ä¸ Flash ä¸­ä¿å­˜çš„ AD æ•°æ®
+            sendcoedef(coe);
+        }
+        else if (cmd == 0x12)
+        {
+            // æ¥æ”¶ 11 ç»„ (x, y) æ•°æ®ç‚¹å¹¶è¿›è¡Œä¸‰æ¬¡å¤šé¡¹å¼æ‹Ÿåˆ
+            for (int i = 0; i < 11; i++)
+            {
+                double x = (USART_RX_BUF[4 + 8 * i] << 24)
+                         + (USART_RX_BUF[5 + 8 * i] << 16)
+                         + (USART_RX_BUF[6 + 8 * i] << 8)
+                         + (USART_RX_BUF[7 + 8 * i] << 0);
+                double y = (USART_RX_BUF[8 + 8 * i] << 24)
+                         + (USART_RX_BUF[9 + 8 * i] << 16)
+                         + (USART_RX_BUF[10 + 8 * i] << 8)
+                         + (USART_RX_BUF[11 + 8 * i] << 0);
+                xvalue[i] = x;
+                yvalue[i] = y;
+//				USB_Printf("%d %f %f\r\n",i,x,y);
+//				delay_ms(100);
+            }
+
+            int n = sizeof(xvalue) / sizeof(xvalue[0]);
+//			USB_Printf("%d\r\n",n);
+//			delay_ms(100);
+            int *output_indices;
+            int output_size = get_non_zero_indices((double *)xvalue, n, &output_indices);
+            if (output_size < 3)
+            {
+                // æœ‰æ•ˆé‡‡æ ·ç‚¹ä¸è¶³ï¼Œæ— æ³•æ‹Ÿåˆ
+                return;
+            }
+
+            double xvalue2[output_size];
+            double yvalue2[output_size];
+            for (int i = 0; i < output_size; i++)
+            {
+                //printf("nonzero:%d\r\n",output_indices[i]);
+				xvalue2[i] = xvalue[output_indices[i]];
+                yvalue2[i] = yvalue[output_indices[i]];
+//				USB_Printf("%d %f %f\r\n",i,xvalue2[i],yvalue2[i]);
+//				delay_ms(100);
+            }
+
+            int degree = 3;                          // æ‹Ÿåˆå¤šé¡¹å¼é˜¶æ•°
+            double coeffs[10 + 1] = {0};             // å­˜å‚¨æ‹Ÿåˆç³»æ•°
 							
-							for(int i=0;i<output_size;i++){
-								//printf("x%d:%f,y%d:%f\r\n",i,xvalue2[i],i,yvalue2[i]);
-							}
-							
-							// ½øĞĞ¶àÏîÊ½ÄâºÏ
-							polynomialFit(output_size, xvalue2,yvalue2, degree, coeffs);
-							//USB_Printf("%f %f %f %f\r\n",coeffs[0],coeffs[1],coeffs[2],coeffs[3]);
-							sendcoedef(coeffs);
-				}
-				else if(USART_RX_BUF[1]==0x13)
-				{
-					
+			/*
+			for(int i=0;i<output_size;i++){
+				printf("x%d:%f,y%d:%f\r\n",i,xvalue2[i],i,yvalue2[i]);
+			}
+			*/
+            polynomialFit(output_size, xvalue2, yvalue2, degree, coeffs);
+            sendcoedef(coeffs);
+        }
+        else if (cmd == 0x13)
+        {
 //                    for (int i = 0; i < 4; i++) {
 //                        int exp=0;
 //                        if(USART_RX_BUF[10+i*7]==1){
@@ -482,8 +536,8 @@ void process(void)
 //                        }else{
 //                            exp = -USART_RX_BUF[9+i*7]-5;
 //                        }
-//												//USB_Printf("%d\r\n",exp);
-//												delay_ms(100);
+//						//USB_Printf("%d\r\n",exp);
+//						delay_ms(100);
 //                        int i1 = (USART_RX_BUF[4 + i * 7] << 24) + (USART_RX_BUF[5 + i * 7] << 16) + (USART_RX_BUF[6 + i * 7] << 8) + (USART_RX_BUF[7 + i * 7]);
 //												
 //                        double coe1=0;
@@ -492,93 +546,95 @@ void process(void)
 //                        }else{
 //                            coe1 = -i1 ;
 //                        }
-//												//USB_Printf("%.10f\r\n",coe1);
+//						//USB_Printf("%.10f\r\n",coe1);
 //                        coe[i]=coe1*pow(10,exp);
-//												//USB_Printf("%.20f\r\n",coe[i]);
-//												//delay_ms(100);
+//						//USB_Printf("%.20f\r\n",coe[i]);
+//						//delay_ms(100);
 //                    }
 
-										for (int i = 0; i < 4; i++) {
-											coe[i]=bytes_to_double_ptr(USART_RX_BUF+8*i+4);
-										}
-//										CDC_Transmit_FS((uint8_t*)USART_RX_BUF,37);
-//										delay_ms(100);
-										SetTextFloat(10,29,coe[0],5,1);
-										SetTextFloat(10,30,coe[1],5,1);
-										SetTextFloat(10,31,coe[2],5,1);
-										SetTextFloat(10,32,coe[3],5,1);
-										
-//										screencount=0;
-										PCout(0)=1;
-									
-										W25QXX_Write((u8*)coe,0,40);
-										//W25QXX_Write((u8*)USART_RX_BUF+4,0,32);
-										
-//										HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendsuccess,7,1000);	//·¢ËÍ½ÓÊÕµ½µÄÊı¾İ
-//										while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-//										delay_ms(100);
-//										HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendsuccess,7,1000);	//·¢ËÍ½ÓÊÕµ½µÄÊı¾İ
-//										while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-                    //WriteUserFlash(0,40,(unsigned char *) coe);
-										//CDC_Transmit_FS((uint8_t*)coe,40);
-										//delay_ms(100);
-										//ReadUserFlash(0,40);
-					
-				}
-				else if(USART_RX_BUF[1]==0x14)
-				{
-						W25QXX_Write((u8*)USART_RX_BUF,1000,405);
-						CDC_Transmit_FS((uint8_t*)USART_RX_BUF,405);
-						delay_ms(100);
-				}
-				else if(USART_RX_BUF[1]==0x15)
-				{
-					int num = USART_RX_BUF[4]*256*256*256+USART_RX_BUF[5]*256*256+USART_RX_BUF[6]*256+USART_RX_BUF[7];
-					
-					if(num == nowdr&&flagpw==1){
-						sendpw[5]=1;
-//						HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendpw,7,1000);	//·¢ËÍ½ÓÊÕµ½µÄÊı¾İ
-//						while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-					}else{
-						sendpw[5]=0;
-//						HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendpw,7,1000);	//·¢ËÍ½ÓÊÕµ½µÄÊı¾İ
-//						while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-					}
-				}
-			freceive=0;
-				ftimer=1;
-			startTimer();
-			}
+            // æ¥æ”¶ 4 ä¸ª double ç³»æ•°å¹¶ä¿å­˜åˆ°å½“å‰ç³»æ•°ã€å±å¹•å’Œ Flash ???å“ªé‡Œæ¥çš„ä¿¡æ¯???
+            for (int i = 0; i < 4; i++)
+            {
+                coe[i] = bytes_to_double_ptr(USART_RX_BUF + 8 * i + 4);
+            }
+//CDC_Transmit_FS((uint8_t*)USART_RX_BUF,37);
+//delay_ms(100);
+
+            SetTextFloat(10, 29, coe[0], 5, 1);
+            SetTextFloat(10, 30, coe[1], 5, 1);
+            SetTextFloat(10, 31, coe[2], 5, 1);
+            SetTextFloat(10, 32, coe[3], 5, 1);
+
+			//pscreencount=0;
+            PCout(0) = 1;
+            W25QXX_Write((u8*)coe, 0, 40);
+			//W25QXX_Write((u8*)USART_RX_BUF+4,0,32);			
+			//HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendsuccess,7,1000);	//å‘é€æ¥æ”¶åˆ°çš„æ•°æ®
+			//while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
+			//delay_ms(100);
+			//HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendsuccess,7,1000);	//å‘é€æ¥æ”¶åˆ°çš„æ•°æ®
+			//while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
+			//WriteUserFlash(0,40,(unsigned char *) coe);
+			//CDC_Transmit_FS((uint8_t*)coe,40);
+			//delay_ms(100);
+			//ReadUserFlash(0,40);
+        }
+        else if (cmd == 0x14)
+        {
+            // å°†æ•´ä¸ªæ•°æ®å¸§å†™å…¥ Flashï¼Œå¹¶é€šè¿‡ USB å‘é€å› PC
+            W25QXX_Write((u8*)USART_RX_BUF, 1000, 405);
+            CDC_Transmit_FS((uint8_t*)USART_RX_BUF, 405);
+            delay_ms(100);
+        }
+        else if (cmd == 0x15)
+        {
+            // å£ä»¤éªŒè¯ï¼šæå– 32 ä½æ•°å€¼å¹¶ä¸å½“å‰å¯†ç è¿›è¡Œæ¯”è¾ƒ
+            int num = USART_RX_BUF[4] * 256 * 256 * 256
+                    + USART_RX_BUF[5] * 256 * 256
+                    + USART_RX_BUF[6] * 256
+                    + USART_RX_BUF[7];
+            if (num == nowdr && flagpw == 1)
+            {
+                sendpw[5] = 1;
+            }
+            else
+            {
+                sendpw[5] = 0;
+            }
+        }
+
+        freceive = 0;
+        ftimer = 1;
+        startTimer();
+    }
 }
+
+// è§£æä¸²å£åè®®å¸§çš„å­—èŠ‚æµçŠ¶æ€æœºï¼Œå°†æ•°æ®ç»„è£…åˆ° USART_RX_BUF2
 void DT_Commad_Receive_Prepare(u8 data)
 {
-	
-    /* Êı¾İ³¤¶È *//* Êı¾İÊı×éÏÂ±ê */
-    
-		
-    /* ½ÓÊÕ×´Ì¬ */
+    /* æ¥æ”¶çŠ¶æ€ */
     static u8 state = 0;
 
-    /* Ö¡Í·1  Ò»¸öÊı¾İÖ¡ÖĞµÚÒ»¸öÊı¾İ²¢ÇÒÅĞ¶ÏÊÇ·ñÓëºê¶¨ÒåÖ¡Í·1ÏàµÈ*/        
+    /* å¸§å¤´1ï¼šæ¥æ”¶ç¬¬ä¸€ä¸ªå­—èŠ‚å¹¶åˆ¤æ–­æ˜¯å¦ä¸º 0xFC */        
     if(state==0&&data==0xfc)
     {
         state=1;
         USART_RX_BUF2[0]=data;
     }
-    /* ¹¦ÄÜ×Ö */
+    /* åŠŸèƒ½å­— */
     else if(state==1&&data<0xFF)
     {
         state=2;
         USART_RX_BUF2[1]=data;	
     }
-    /* ³¤¶È1 */
+    /* é•¿åº¦1 */
     else if(state==2&&data<0xFF)
     {
         state = 3;
         USART_RX_BUF2[2]=data;
 		_data_len=(u16)data << 8;
     }
-	/* ³¤¶È2 */
+	/* é•¿åº¦2 */
     else if(state==3&&data<0xFF)
     {
         state = 4;
@@ -586,7 +642,7 @@ void DT_Commad_Receive_Prepare(u8 data)
         _data_len = _data_len|(u16)(data);
         _data_cnt = 0;
     }
-    /* ½ÓÊÕÊı¾İ×é*/
+    /* æ¥æ”¶æ•°æ®ç»„*/
     else if(state==4&&_data_len>0)
     {
         _data_len--;
@@ -594,24 +650,26 @@ void DT_Commad_Receive_Prepare(u8 data)
         if(_data_len==0)
         state = 5;
     }
-    /* Ğ£ÑéÀÛ¼ÓºÍ */
+    /* æ ¡éªŒç´¯åŠ å’Œ */
     else if(state==5)
     {
         state = 0;
         USART_RX_BUF2[4+_data_cnt]=data;
         freceive=1;
     }
-    /* ÈôÓĞ´íÎóÖØĞÂµÈ´ı½ÓÊÕÖ¡Í· */
+    /* è‹¥æœ‰é”™è¯¯é‡æ–°ç­‰å¾…æ¥æ”¶å¸§å¤´ */
     else
         state = 0;
 }
-static u8 sendsuccess2[7]={0xfd,0x0a,0x00,0x02,0x00,0xff,0xff};
+// UART2 åº”ç­”æ•°æ®åŒ…æ¨¡æ¿ï¼Œç”¨äºç¡®è®¤å·²ç»æ¥æ”¶åˆ°å¹¶å¤„ç†å®Œæ•°æ®å¸§
+static u8 sendsuccess2[7] = {0xfd,0x0a,0x00,0x02,0x00,0xff,0xff};
 
+// USART2 ä¸­æ–­æœåŠ¡ç¨‹åºï¼šæŒ‰å­—èŠ‚è§£æä¸²å£å¸§å¹¶åœ¨å¸§å®Œæ•´åè°ƒç”¨ process()
 void USART2_IRQHandler(void)
 {
     static u8 res;
     
-    if(__HAL_UART_GET_FLAG(&UART2_Handler, UART_FLAG_RXNE) != RESET)
+    if (__HAL_UART_GET_FLAG(&UART2_Handler, UART_FLAG_RXNE) != RESET)
     {
         HAL_UART_Receive(&UART2_Handler, &res, 1, 1000);
 			
@@ -658,7 +716,7 @@ void USART2_IRQHandler(void)
 					//HAL_NVIC_EnableIRQ(USART1_IRQn);
 					lencount=0;
 					state=0;
-					HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendsuccess2,7,1000);	//·¢ËÍ½ÓÊÕµ½µÄÊı¾İ
+					HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendsuccess2,7,1000);	//å‘é€æ¥æ”¶åˆ°çš„æ•°æ®
 					while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
 					
 			
@@ -668,29 +726,29 @@ void USART2_IRQHandler(void)
     HAL_UART_IRQHandler(&UART2_Handler);
 }
 
-//´®¿Ú1ÖĞ¶Ï·şÎñ³ÌĞò
+//ä¸²å£1ä¸­æ–­æœåŠ¡ç¨‹åº
 //void USART2_IRQHandler(void)                	
 //{ 
 //	
-//		if((__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_RXNE)!=RESET))  //½ÓÊÕÖĞ¶Ï(½ÓÊÕµ½µÄÊı¾İ±ØĞëÊÇ0x0d 0x0a½áÎ²)
+//		if((__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_RXNE)!=RESET))  //æ¥æ”¶ä¸­æ–­(æ¥æ”¶åˆ°çš„æ•°æ®å¿…é¡»æ˜¯0x0d 0x0aç»“å°¾)
 //	{
 //        HAL_UART_Receive(&UART2_Handler,&res,1,1000);
 //		//DT_Commad_Receive_Prepare(res);
-// 		 		if((USART_RX_STA&0x8000)==0)//½ÓÊÕÎ´Íê³É
+// 		 		if((USART_RX_STA&0x8000)==0)//æ¥æ”¶æœªå®Œæˆ
 //		{
-//			if(USART_RX_STA&0x4000)//½ÓÊÕµ½ÁË0x0d
+//			if(USART_RX_STA&0x4000)//æ¥æ”¶åˆ°äº†0x0d
 //			{
-//				if(res!=0x0a)USART_RX_STA=0;//½ÓÊÕ´íÎó,ÖØĞÂ¿ªÊ¼
-//				else USART_RX_STA|=0x8000;	//½ÓÊÕÍê³ÉÁË 
+//				if(res!=0x0a)USART_RX_STA=0;//æ¥æ”¶é”™è¯¯,é‡æ–°å¼€å§‹
+//				else USART_RX_STA|=0x8000;	//æ¥æ”¶å®Œæˆäº† 
 //			}
-//			else //»¹Ã»ÊÕµ½0X0D
+//			else //è¿˜æ²¡æ”¶åˆ°0X0D
 //			{	
 //				if(res==0x0d)USART_RX_STA|=0x4000;
 //				else
 //				{
 //					USART_RX_BUF[USART_RX_STA&0X3FFF]=res ;
 //					USART_RX_STA++;
-//					if(USART_RX_STA>(USART_REC_LEN-1))USART_RX_STA=0;//½ÓÊÕÊı¾İ´íÎó,ÖØĞÂ¿ªÊ¼½ÓÊÕ	  
+//					if(USART_RX_STA>(USART_REC_LEN-1))USART_RX_STA=0;//æ¥æ”¶æ•°æ®é”™è¯¯,é‡æ–°å¼€å§‹æ¥æ”¶	  
 //				}		 
 //			}
 //		}
@@ -705,51 +763,52 @@ void USART2_IRQHandler(void)
 
 void  SendChar(u8 t)
 {
-					HAL_UART_Transmit(&UART1_Handler,&t,1,1000);	//·¢ËÍ½ÓÊÕµ½µÄÊı¾İ
+					HAL_UART_Transmit(&UART1_Handler,&t,1,1000);	//å‘é€æ¥æ”¶åˆ°çš„æ•°æ®
 				while(__HAL_UART_GET_FLAG(&UART1_Handler,UART_FLAG_TC)!=SET);	
 //	HAL_UART_Transmit_DMA(&UART1_Handler,&t,1);
 }
-/*ÏÂÃæ´úÂëÎÒÃÇÖ±½Ó°ÑÖĞ¶Ï¿ØÖÆÂß¼­Ğ´ÔÚÖĞ¶Ï·şÎñº¯ÊıÄÚ²¿¡£
- ËµÃ÷£º²ÉÓÃHAL¿â´¦ÀíÂß¼­£¬Ğ§ÂÊ²»¸ß¡£*/
+/*ä¸‹é¢ä»£ç æˆ‘ä»¬ç›´æ¥æŠŠä¸­æ–­æ§åˆ¶é€»è¾‘å†™åœ¨ä¸­æ–­æœåŠ¡å‡½æ•°å†…éƒ¨ã€‚
+ è¯´æ˜ï¼šé‡‡ç”¨HALåº“å¤„ç†é€»è¾‘ï¼Œæ•ˆç‡ä¸é«˜ã€‚*/
 /*
 
 
-//´®¿Ú1ÖĞ¶Ï·şÎñ³ÌĞò
+//ä¸²å£1ä¸­æ–­æœåŠ¡ç¨‹åº
 void USART1_IRQHandler(void)                	
 { 
 	u8 Res;
-#if SYSTEM_SUPPORT_OS	 	//Ê¹ÓÃOS
+#if SYSTEM_SUPPORT_OS	 	//ä½¿ç”¨OS
 	OSIntEnter();    
 #endif
-	if((__HAL_UART_GET_FLAG(&UART1_Handler,UART_FLAG_RXNE)!=RESET))  //½ÓÊÕÖĞ¶Ï(½ÓÊÕµ½µÄÊı¾İ±ØĞëÊÇ0x0d 0x0a½áÎ²)
+	if((__HAL_UART_GET_FLAG(&UART1_Handler,UART_FLAG_RXNE)!=RESET))  //æ¥æ”¶ä¸­æ–­(æ¥æ”¶åˆ°çš„æ•°æ®å¿…é¡»æ˜¯0x0d 0x0aç»“å°¾)
 	{
         HAL_UART_Receive(&UART1_Handler,&Res,1,1000); 
-		if((USART_RX_STA&0x8000)==0)//½ÓÊÕÎ´Íê³É
+		if((USART_RX_STA&0x8000)==0)//æ¥æ”¶æœªå®Œæˆ
 		{
-			if(USART_RX_STA&0x4000)//½ÓÊÕµ½ÁË0x0d
+			if(USART_RX_STA&0x4000)//æ¥æ”¶åˆ°äº†0x0d
 			{
-				if(Res!=0x0a)USART_RX_STA=0;//½ÓÊÕ´íÎó,ÖØĞÂ¿ªÊ¼
-				else USART_RX_STA|=0x8000;	//½ÓÊÕÍê³ÉÁË 
+				if(Res!=0x0a)USART_RX_STA=0;//æ¥æ”¶é”™è¯¯,é‡æ–°å¼€å§‹
+				else USART_RX_STA|=0x8000;	//æ¥æ”¶å®Œæˆäº† 
 			}
-			else //»¹Ã»ÊÕµ½0X0D
+			else //è¿˜æ²¡æ”¶åˆ°0X0D
 			{	
 				if(Res==0x0d)USART_RX_STA|=0x4000;
 				else
 				{
 					USART_RX_BUF[USART_RX_STA&0X3FFF]=Res ;
 					USART_RX_STA++;
-					if(USART_RX_STA>(USART_REC_LEN-1))USART_RX_STA=0;//½ÓÊÕÊı¾İ´íÎó,ÖØĞÂ¿ªÊ¼½ÓÊÕ	  
+					if(USART_RX_STA>(USART_REC_LEN-1))USART_RX_STA=0;//æ¥æ”¶æ•°æ®é”™è¯¯,é‡æ–°å¼€å§‹æ¥æ”¶	  
 				}		 
 			}
 		}   		 
 	}
 	HAL_UART_IRQHandler(&UART1_Handler);	
-#if SYSTEM_SUPPORT_OS	 	//Ê¹ÓÃOS
+#if SYSTEM_SUPPORT_OS	 	//ä½¿ç”¨OS
 	OSIntExit();  											 
 #endif
 } 
 #endif	
 */
+
 
 
 

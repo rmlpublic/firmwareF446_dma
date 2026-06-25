@@ -29,3 +29,13 @@ APB1 高级外设总线1
 		目前使用：？
 
 UART1和2分别用来做啥？
+分5个刻度范围，每个刻度范围再给一个数做调整，这个值叫刻度值，刻度值一般从0.1到10,正常是接近1的一个数，测量数据经查表后再乘相应刻度区间的刻度值得到最后测量值
+
+ADC数据路径：
+	ADC数据形成时通过中断回调调用void ADS1256_ISR(void)，将数据写入g_tADS1256.AdcNow[0]
+	2ms定时回调函数中处理g_tADS1256.AdcNow[0]里面的数据
+GPIO_PIN_3：ADC中断引脚
+GPIO1/2配合cd4051channal(0/1)选择增益：GPIO1=0;GPIO2=0;cd4051_change_channal(1);
+double Gear_Data_Get_Rad_By_Linear_Interp(uint8_t gear_idx, double target_ad) ：用于插值
+
+

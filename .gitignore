@@ -1,0 +1,18 @@
+# 忽略所有 .obj 文件
+*.obj
+
+# 通常一起忽略的其他编译中间文件
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.idb
+
+# 忽略 Debug/Release 输出目录
+Debug/
+Release/
+x64/
+x86/
+obj/
+OBJ/

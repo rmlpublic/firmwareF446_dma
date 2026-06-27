@@ -63,6 +63,7 @@ extern u16 W25QXX_TYPE;					//定义W25QXX芯片型号
 //#define DOUBLE_SIZE      8
 
 
+//FLASH数据存储结构：
 #define ADDR_COE 0
 #define ADDR_PA5 40
 #define ADDR_4G 48

@@ -1,0 +1,6 @@
+{
+        // 当前目录所有文件默认以GBK打开、新建文件默认保存为GBK
+    "files.encoding": "gb18030",
+    // 自动猜测已有文件编码，兼容少量UTF-8文件
+    "files.autoGuessEncoding": true
+}

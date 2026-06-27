@@ -1305,66 +1305,75 @@ void changeadstate()
 				cd4051_change_channal(1);
 			}
 }
-void processSet(uint8_t **tokens,u16 len)
+void processSet(uint8_t **tokens, u16 len)
 {
 	u16 id = tokens[1][0];
 	u16 index = tokens[3][0];
-	if(id!=nowid)
+	if (id != nowid)
 	{
 		return;
 	}
-//	if(fpw==0)
-//	{
-//		Uart4SendString("#R 1 p Please Enter Password!!! \r\n");
-//		return;
-//	}
-	
-		u16 type = tokens[2][0];
-	if (type=='0')
+	//	if(fpw==0)
+	//	{
+	//		Uart4SendString("#R 1 p Please Enter Password!!! \r\n");
+	//		return;
+	//	}
+
+	u16 type = tokens[2][0];
+	if (type == '0')
 	{
 		Uart4SendString("set 0!!!");
 	}
-		else if(type=='1')
+	else if (type == '1')
 	{
-		fmulti=strToInt( tokens[3]);
-		if(fmulti==0){
-			if(nowgear_idx==0){
-				GPIO1=0;
-				GPIO2=0;
+		fmulti = strToInt(tokens[3]);
+		if (fmulti == 0)
+		{
+			if (nowgear_idx == 0)
+			{
+				GPIO1 = 0;
+				GPIO2 = 0;
 			}
-			else if(nowgear_idx==1){
-				GPIO1=1;
-				GPIO2=0;
+			else if (nowgear_idx == 1)
+			{
+				GPIO1 = 1;
+				GPIO2 = 0;
 			}
-			else if(nowgear_idx==2){
-				GPIO1=1;
-				GPIO2=1;
+			else if (nowgear_idx == 2)
+			{
+				GPIO1 = 1;
+				GPIO2 = 1;
 			}
-		}else{
-			int m =strToInt( tokens[4]);
-			if(m==0){
-				GPIO1=0;
-				GPIO2=0;
+		}
+		else
+		{
+			int m = strToInt(tokens[4]);
+			if (m == 0)
+			{
+				GPIO1 = 0;
+				GPIO2 = 0;
 			}
-			else if(m==1){
-				GPIO1=1;
-				GPIO2=0;
+			else if (m == 1)
+			{
+				GPIO1 = 1;
+				GPIO2 = 0;
 			}
-			else if(m==2){
-				GPIO1=1;
-				GPIO2=1;
+			else if (m == 2)
+			{
+				GPIO1 = 1;
+				GPIO2 = 1;
 			}
 		}
 	}
-		else if(type=='2')
+	else if (type == '2')
 	{
-		if(len>=7)
+		if (len >= 7)
 		{
-			coe[0]=strToFloat(tokens[3]);
-			coe[1]=strToFloat(tokens[4]);
-			coe[2]=strToFloat(tokens[5]);
-			coe[3]=strToFloat(tokens[6]);
-			W25QXX_Write((u8*)coe,ADDR_COE,40);
+			coe[0] = strToFloat(tokens[3]);
+			coe[1] = strToFloat(tokens[4]);
+			coe[2] = strToFloat(tokens[5]);
+			coe[3] = strToFloat(tokens[6]);
+			W25QXX_Write((u8 *)coe, ADDR_COE, 40);
 			Uart4SendString("#R %d s Write successful!!! \r\n");
 		}
 		else
@@ -1372,170 +1381,164 @@ void processSet(uint8_t **tokens,u16 len)
 			Uart4SendString("#R %d t There is too little data. \r\n");
 		}
 	}
-		else if(type=='3')
+	else if (type == '3')
 	{
-//		u8 adcoe = 0;
-//u8 g4state=0;
-//double timet=0;
-//double gate1=0;;
-//double gatemulti=0;
-//double buzzer = 0;
-		adcoe =strToFloat(tokens[3]);
+		//		u8 adcoe = 0;
+		// u8 g4state=0;
+		// double timet=0;
+		// double gate1=0;;
+		// double gatemulti=0;
+		// double buzzer = 0;
+		adcoe = strToFloat(tokens[3]);
 	}
-		else if(type=='4')
+	else if (type == '4')
 	{
-		g4now =strToInt(tokens[3]);
+		g4now = strToInt(tokens[3]);
 		set4g(g4now);
-		//W25QXX_Read(&g4now,ADDR_4G,8);
-		W25QXX_Write(&g4now,ADDR_4G,8);
+		// W25QXX_Read(&g4now,ADDR_4G,8);
+		W25QXX_Write(&g4now, ADDR_4G, 8);
 	}
-		else if(type=='5')
+	else if (type == '5')
 	{
 		uint16_t year;
-    uint8_t month, day, hour, min, sec, week;
+		uint8_t month, day, hour, min, sec, week;
 		char dateBuf[16], timeBuf[16];
-		    // 2. 解析日期（yyyy/MM/dd）
-    sscanf(tokens[3], "%hu/%hhu/%hhu", &year, &month, &day);
+		// 2. 解析日期（yyyy/MM/dd）
+		sscanf(tokens[3], "%hu/%hhu/%hhu", &year, &month, &day);
 
-    // 3. 解析时间（hh:mm:ss）
-    sscanf(tokens[4], "%hhu:%hhu:%hhu", &hour, &min, &sec);
-		    // 5. 直接调用 RTC 设置函数
-				
-    RTC_Set_Time(hour, min, sec, RTC_HOURFORMAT_24);
-		week=RTC_GetWeekFromDate(year,month,day);
-    RTC_Set_Date(year % 100, month, day, week);  // year 取后两位（STM32 要求）
-		HAL_RTC_GetTime(&RTC_Handler,&RTC_TimeStruct,RTC_FORMAT_BIN);
-		HAL_RTC_GetDate(&RTC_Handler,&RTC_DateStruct,RTC_FORMAT_BIN);
-		WriteRTC(hour_to_cmd6(RTC_DateStruct.Year),hour_to_cmd6(RTC_DateStruct.Month),hour_to_cmd6(RTC_DateStruct.WeekDay),hour_to_cmd6(RTC_DateStruct.Date),hour_to_cmd6(RTC_TimeStruct.Hours),hour_to_cmd6(RTC_TimeStruct.Minutes),hour_to_cmd6(RTC_TimeStruct.Seconds));
+		// 3. 解析时间（hh:mm:ss）
+		sscanf(tokens[4], "%hhu:%hhu:%hhu", &hour, &min, &sec);
+		// 5. 直接调用 RTC 设置函数
+
+		RTC_Set_Time(hour, min, sec, RTC_HOURFORMAT_24);
+		week = RTC_GetWeekFromDate(year, month, day);
+		RTC_Set_Date(year % 100, month, day, week); // year 取后两位（STM32 要求）
+		HAL_RTC_GetTime(&RTC_Handler, &RTC_TimeStruct, RTC_FORMAT_BIN);
+		HAL_RTC_GetDate(&RTC_Handler, &RTC_DateStruct, RTC_FORMAT_BIN);
+		WriteRTC(hour_to_cmd6(RTC_DateStruct.Year), hour_to_cmd6(RTC_DateStruct.Month), hour_to_cmd6(RTC_DateStruct.WeekDay), hour_to_cmd6(RTC_DateStruct.Date), hour_to_cmd6(RTC_TimeStruct.Hours), hour_to_cmd6(RTC_TimeStruct.Minutes), hour_to_cmd6(RTC_TimeStruct.Seconds));
 	}
-		else if(type=='6')
+	else if (type == '6')
 	{
-		gate1=strToFloat(tokens[3]);
-		gatemulti=strToFloat(tokens[4]);
+		gate1 = strToFloat(tokens[3]);
+		gatemulti = strToFloat(tokens[4]);
 	}
-	//设置蜂鸣器阈值
-		else if(type=='7')
+	// 设置蜂鸣器阈值
+	else if (type == '7')
 	{
-		coe[4]=strToFloat(tokens[3]);
-		W25QXX_Write((u8*)coe,ADDR_COE,40);
-		
+		coe[4] = strToFloat(tokens[3]);
+		W25QXX_Write((u8 *)coe, ADDR_COE, 40);
 	}
-		else if(type=='8')
+	else if (type == '8')
 	{
-		if(index=='1')
+		if (index == '1')
 		{
-			coe[0]=strToFloat(tokens[3+1]);
-			coe[1]=strToFloat(tokens[4+1]);
-			coe[2]=strToFloat(tokens[5+1]);
-			coe[3]=strToFloat(tokens[6+1]);
+			coe[0] = strToFloat(tokens[3 + 1]);
+			coe[1] = strToFloat(tokens[4 + 1]);
+			coe[2] = strToFloat(tokens[5 + 1]);
+			coe[3] = strToFloat(tokens[6 + 1]);
 			rstart1 = strToFloat(tokens[8]);
 			rend1 = strToFloat(tokens[9]);
-			W25QXX_Write((u8*)coe,ADDR_COE,40);
-			W25QXX_Write((u8*)&rstart1,ADDR_COE_START,8);
-			W25QXX_Write((u8*)&rend1,ADDR_COE_END,8);
+			W25QXX_Write((u8 *)coe, ADDR_COE, 40);
+			W25QXX_Write((u8 *)&rstart1, ADDR_COE_START, 8);
+			W25QXX_Write((u8 *)&rend1, ADDR_COE_END, 8);
 		}
-		else if(index=='2')
+		else if (index == '2')
 		{
-			coe3[0]=strToFloat(tokens[3+1]);
-			coe3[1]=strToFloat(tokens[4+1]);
-			coe3[2]=strToFloat(tokens[5+1]);
-			coe3[3]=strToFloat(tokens[6+1]);
+			coe3[0] = strToFloat(tokens[3 + 1]);
+			coe3[1] = strToFloat(tokens[4 + 1]);
+			coe3[2] = strToFloat(tokens[5 + 1]);
+			coe3[3] = strToFloat(tokens[6 + 1]);
 			rstart2 = strToFloat(tokens[8]);
 			rend2 = strToFloat(tokens[9]);
-			//W25QXX_Write((u8*)coe3,ADDR_COE2,32);
-			//W25QXX_Write((u8*)&rstart2,ADDR_COE2_START,8);
-			W25QXX_Write((u8*)&rend2,ADDR_COE2_END,8);
-			//W25QXX_Write((u8*)coe,ADDR_COE,40);
+			// W25QXX_Write((u8*)coe3,ADDR_COE2,32);
+			// W25QXX_Write((u8*)&rstart2,ADDR_COE2_START,8);
+			W25QXX_Write((u8 *)&rend2, ADDR_COE2_END, 8);
+			// W25QXX_Write((u8*)coe,ADDR_COE,40);
 		}
-		else if(index=='3')
+		else if (index == '3')
 		{
-			coe4[0]=strToFloat(tokens[3+1]);
-			coe4[1]=strToFloat(tokens[4+1]);
-			coe4[2]=strToFloat(tokens[5+1]);
-			coe4[3]=strToFloat(tokens[6+1]);
+			coe4[0] = strToFloat(tokens[3 + 1]);
+			coe4[1] = strToFloat(tokens[4 + 1]);
+			coe4[2] = strToFloat(tokens[5 + 1]);
+			coe4[3] = strToFloat(tokens[6 + 1]);
 			rstart3 = strToFloat(tokens[8]);
 			rend3 = strToFloat(tokens[9]);
-			W25QXX_Write((u8*)coe4,ADDR_COE3,32);
-			W25QXX_Write((u8*)&rstart3,ADDR_COE3_START,8);
-			W25QXX_Write((u8*)&rend3,ADDR_COE3_END,8);
-			//W25QXX_Write((u8*)coe,ADDR_COE,40);
+			W25QXX_Write((u8 *)coe4, ADDR_COE3, 32);
+			W25QXX_Write((u8 *)&rstart3, ADDR_COE3_START, 8);
+			W25QXX_Write((u8 *)&rend3, ADDR_COE3_END, 8);
+			// W25QXX_Write((u8*)coe,ADDR_COE,40);
 		}
-		else if(index=='4')
+		else if (index == '4')
 		{
-			coe5[0]=strToFloat(tokens[3+1]);
-			coe5[1]=strToFloat(tokens[4+1]);
-			coe5[2]=strToFloat(tokens[5+1]);
-			coe5[3]=strToFloat(tokens[6+1]);
+			coe5[0] = strToFloat(tokens[3 + 1]);
+			coe5[1] = strToFloat(tokens[4 + 1]);
+			coe5[2] = strToFloat(tokens[5 + 1]);
+			coe5[3] = strToFloat(tokens[6 + 1]);
 			rstart4 = strToFloat(tokens[8]);
 			rend4 = strToFloat(tokens[9]);
-			W25QXX_Write((u8*)coe5,ADDR_COE4,32);
-			W25QXX_Write((u8*)&rstart4,ADDR_COE4_START,8);
-			W25QXX_Write((u8*)&rend4,ADDR_COE4_END,8);
-			//W25QXX_Write((u8*)coe,ADDR_COE,40);
+			W25QXX_Write((u8 *)coe5, ADDR_COE4, 32);
+			W25QXX_Write((u8 *)&rstart4, ADDR_COE4_START, 8);
+			W25QXX_Write((u8 *)&rend4, ADDR_COE4_END, 8);
+			// W25QXX_Write((u8*)coe,ADDR_COE,40);
 		}
-		
 	}
-		else if(type=='9')
+	else if (type == '9')
 	{
 		u8 index = strToFloat(tokens[3]);
-		W25QXX_Write((u8*)&index,COE_INDEX,8);
-		for(int i=0;i<4;i++)
+		W25QXX_Write((u8 *)&index, COE_INDEX, 8);
+		for (int i = 0; i < 4; i++)
 		{
-			if(index==1)
+			if (index == 1)
 			{
-				GPIO1=0;
-				GPIO2=0;
-				coe2[i]=coe[i];
+				GPIO1 = 0;
+				GPIO2 = 0;
+				coe2[i] = coe[i];
 			}
-			else
-				if(index==2)
+			else if (index == 2)
 			{
-				GPIO1=0;
-				GPIO2=1;
-				coe2[i]=coe3[i];
+				GPIO1 = 0;
+				GPIO2 = 1;
+				coe2[i] = coe3[i];
 			}
-			else
-				if(index==3)
+			else if (index == 3)
 			{
-				GPIO1=1;
-				GPIO2=0;
-				coe2[i]=coe4[i];
+				GPIO1 = 1;
+				GPIO2 = 0;
+				coe2[i] = coe4[i];
 			}
-			else
-				if(index==4)
+			else if (index == 4)
 			{
-				GPIO1=1;
-				GPIO2=1;
-				coe2[i]=coe5[i];
+				GPIO1 = 1;
+				GPIO2 = 1;
+				coe2[i] = coe5[i];
 			}
 		}
 	}
-	else if(type=='a')
+	else if (type == 'a')
 	{
 		datacount_clear();
 		datacount_update();
-		g_datacount=0;
+		g_datacount = 0;
 	}
-	else if(type=='g')
+	else if (type == 'g')
 	{
-		nowgear_idx=strToInt(tokens[3]);
+		nowgear_idx = strToInt(tokens[3]);
 	}
-	else if(type=='b')
+	else if (type == 'b')
 	{
 		nowshowadmode = strToInt(tokens[3]);
 		nowgain = strToInt(tokens[4]);
 		changeadstate();
 	}
-	else if(type=='c')
+	else if (type == 'c')
 	{
-		mnormol=strToFloat(tokens[3]);
-		mpulse=strToFloat(tokens[4]);
-		W25QXX_Write((u8*)&mnormol,ADDR_MN,8);
-		W25QXX_Write((u8*)&mpulse,ADDR_MP,8);
+		mnormol = strToFloat(tokens[3]);
+		mpulse = strToFloat(tokens[4]);
+		W25QXX_Write((u8 *)&mnormol, ADDR_MN, 8);
+		W25QXX_Write((u8 *)&mpulse, ADDR_MP, 8);
 	}
 	Uart4SendString("#R s Write successful!!! \r\n");
 }
-
 
 // 每个月的天数（非闰年）
 static const uint8_t month_days[] = {31,28,31,30,31,30,31,31,30,31,30,31};

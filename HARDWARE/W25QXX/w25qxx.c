@@ -21,7 +21,7 @@ uint32_t current_addr=FLASH_START_ADDR;
 //All rights reserved									  
 ////////////////////////////////////////////////////////////////////////////////// 	
 
-u16 W25QXX_TYPE=W25Q256;	//默认是W25Q256
+u16 W25QXX_TYPE=W25Q256;	//默认是W25Q256//电路上是：W25Q128JVSIQ，初始化时会自动读取芯片ID，如果是W25Q128则会修改为W25Q128
 
 //4Kbytes为一个Sector
 //16个扇区为1个Block

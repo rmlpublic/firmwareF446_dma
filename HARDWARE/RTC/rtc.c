@@ -1,3 +1,5 @@
+///RTC实时时钟驱动代码
+
 #include "rtc.h"
 #include "delay.h"
 

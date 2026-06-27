@@ -1,3 +1,5 @@
+/// W25QXX FLASH´æ´¢Çý¶¯´úÂë
+
 #include "w25qxx.h"
 #include "spi.h"
 #include "delay.h"

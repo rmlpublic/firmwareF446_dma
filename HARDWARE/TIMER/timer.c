@@ -1,3 +1,5 @@
+/// 定时器中断驱动代码
+
 #include "timer.h"
 #include "hmi_driver.h"
 #include "ads1256.h"

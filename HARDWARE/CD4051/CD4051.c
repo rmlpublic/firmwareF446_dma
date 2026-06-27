@@ -1,3 +1,5 @@
+///cd4051增益控制芯片处理模块
+
 #include "CD4051.h"
 
 void cd4051_init(void)

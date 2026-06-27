@@ -1,3 +1,5 @@
+///RS485Ч§ЖЏДњТы
+
 #include "usart.h"
 #include "delay.h"
 #include "atk_mo1218.h"

@@ -1,3 +1,5 @@
+/// AD值到辐射值数据转换模块
+
 #include "w25qxx.h"
 #include "stdint.h"
 #include "string.h"
@@ -5,6 +7,7 @@
 #include "stdio.h"  
 #include "value.h"
 #include "delay.h"
+
 // 定义每档的单组数据结构（AD值、对应辐射值，均为double类型，每个占8字节）
 
 // 宏定义：辅助常量

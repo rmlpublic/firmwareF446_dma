@@ -1,5 +1,5 @@
-#include "dma.h"
-#include "usart.h"
+///DMA驱动代码	  
+
 //////////////////////////////////////////////////////////////////////////////////	 
 //本程序只供学习使用，未经作者许可，不得用于其它任何用途
 //ALIENTEK STM32F407开发板
@@ -12,6 +12,8 @@
 //Copyright(C) 广州市星翼电子科技有限公司 2014-2024
 //All rights reserved									  
 ////////////////////////////////////////////////////////////////////////////////// 	
+#include "dma.h"
+#include "usart.h"
 
 DMA_HandleTypeDef  UART1TxDMA_Handler;      //DMA句柄
 DMA_HandleTypeDef  UART4TxDMA_Handler; 

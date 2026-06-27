@@ -1,3 +1,5 @@
+/// ADS1256 24ŒªADC–æ∆¨¥¶¿Ì
+
 #include "ads1256.h"
 #include "stm32f4xx_hal_gpio.h"
 #include "spi.h"

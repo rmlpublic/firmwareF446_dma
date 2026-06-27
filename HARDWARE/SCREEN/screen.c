@@ -1,3 +1,5 @@
+///´®¿ÚÆÁÇı¶¯´úÂë
+
 #include "screen.h"
 #include "hmi_driver.h"
 #include "exti.h"

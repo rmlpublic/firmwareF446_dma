@@ -1,9 +1,13 @@
+/// 外部中断处理
+
 #include "exti.h"
 #include "delay.h"
 #include "ads1256.h"
 #include "rtc.h"
 #include "hmi_driver.h"
 #include "timer.h"
+
+
 //////////////////////////////////////////////////////////////////////////////////	 
 //本程序只供学习使用，未经作者许可，不得用于其它任何用途
 //ALIENTEK STM32F429开发板

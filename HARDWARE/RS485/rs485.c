@@ -71,7 +71,7 @@ void MX_UART4_Init(void)
 	/* USER CODE END UART4_Init 2 */
 }
 /**
- * @brief 发送C风格字符串（以'\0'结尾）
+ * @brief 往串口4(rs485)发送C风格字符串（以'\0'结尾）
  * @param str: 待发送的字符串（非空）
  */
 void Uart4SendString(const char *str)
@@ -86,7 +86,9 @@ void Uart4SendString(const char *str)
 	// 类型转换：char* -> uint8_t*，并调用发送函数
 	Uart4send((uint8_t *)str, len);
 }
-
+/// @brief 往串口4(rs485)发送数据
+/// @param data 数据
+/// @param len 数据长度
 void Uart4send(uint8_t *data, int len)
 {
 	PBout(2) = 1;
@@ -200,11 +202,7 @@ u16 len485 = 0;
 u8 step485 = 0;
 static u8 res485[1024];
 u8 now485 = 0;
-void process485()
-{
-	// print_char_array_as_hex(res485, len485+5, 1, 1);
-	Uart4send(res485, len485 + 5);
-}
+/*
 void receive485(u8 res)
 {
 	if (step485 == 0)
@@ -238,11 +236,12 @@ void receive485(u8 res)
 		if (now485 >= len485 + 5)
 		{
 			step485 = 0;
-			process485();
+			Uart4send(res485, len485 + 5);
 			now485 = 0;
 		}
 	}
 }
+*/
 
 // 分割字符串并返回子字符串数量
 // uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS]) {

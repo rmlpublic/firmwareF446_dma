@@ -200,9 +200,9 @@ float strToFloat(uint8_t *str)
 
 u16 len485 = 0;
 u8 step485 = 0;
-static u8 res485[1024];
 u8 now485 = 0;
 /*
+static u8 res485[1024];
 void receive485(u8 res)
 {
 	if (step485 == 0)

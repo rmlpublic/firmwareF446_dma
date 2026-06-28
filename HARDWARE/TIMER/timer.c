@@ -861,9 +861,6 @@ void sendalldata()
 
 	AHT30_get_t_h(r);
 	adcx = Get_Adc(ADC_CHANNEL_6);
-	// SetTextInt32(1,23,nowad,1,1);
-	// SetTextInt32(1,23,nowad,1,1);
-	// SetTextInt32(2,1,nowad,1,1);
 	SetTextFloat(0, 9, (float)lon, 5, 1);
 	SetTextFloat(0, 10, (float)lat, 5, 1);
 	// SetTextFloat(0,8,(float)height,1,1);
@@ -908,53 +905,11 @@ void sendalldata()
 	int slider = vv2 * 100 / mmax;
 	SetSliderValue(0, 7, slider);
 	SetTextFloat(0, 21, vv2, 3, 1);
-	// SetTextFloat(1,25,vv2,3,1);
-	// SetTextFloat(2,21,vv2,3,1);
-	//			int mmax = 1000;
-	//			if(vv2>=100){
-	//				mmax=1000;
-	//			}
-	//			else if(vv2>=30){
-	//				mmax=100;
-	//			}
-	//
-	//			else if(vv2>=10){
-	//				mmax=30;
-	//			}
-	//			else if(vv2>=1){
-	//				mmax=10;
-	//			}else{
-	//				mmax=1;
-	//			}
-	//			SetTextInt32(0,17,mmax,1,1);
-
-	//			int slider = vv2*100/mmax;
-	//			if(slider<0){
-	//				slider=0;
-	//			}
-	//			if(slider>200){
-	//				slider=200;
-	//			}
-	//			SetSliderValue(0,7,slider);
-
 	SetTextFloat(0, 11, r[0], 1, 1);
 	SetTextFloat(0, 12, r[1], 1, 0);
 
 	double add = adcx * 4 / 1000.000;
 	SetTextFloat(0, 19, add, 3, 1);
-
-	//			Time64_Struct t1;
-	//			uint8_t result_buf[100];
-	//			uint8_t buf2[100];
-	//				HAL_RTC_GetTime(&RTC_Handler,&RTC_TimeStruct,RTC_FORMAT_BIN);
-	//				HAL_RTC_GetDate(&RTC_Handler,&RTC_DateStruct,RTC_FORMAT_BIN);
-	//			sprintf((char*)result_buf,"%04d/%02d/%02d %02d:%02d:%02d",RTC_DateStruct.Year+2000,RTC_DateStruct.Month,RTC_DateStruct.Date,RTC_TimeStruct.Hours,RTC_TimeStruct.Minutes,RTC_TimeStruct.Seconds);
-	//			uint8_t tt1 = Time64_ParseString(result_buf,&t1);
-	//			uint64_t time641 = Time64_StructToUint64(&t1);
-
-	//			write_data(vv,time641);
-	//			datacount_update();
-	// SetTextInt32(0,19,adcx*4,1,1);
 }
 // 定义保存最大三个AD值的数组，初始化为0
 static double ad_max_three[3] = {0};

@@ -475,7 +475,8 @@ extern int nowdr;
 
 // 处理已接收完整协议帧的数据，分发不同功能码
 // 本函数依赖全局变量 USART_RX_BUF 与 freceive
-void process(void)
+// USART2_IRQHandler 中断服务程序在接收到完整帧后会设置 freceive 标志，并调用 process() 进行处理
+void processUSART2(void)
 {
     if (freceive)
     {
@@ -670,7 +671,8 @@ void DT_Commad_Receive_Prepare(u8 data)
 // UART2 应答数据包模板，用于确认已经接收到并处理完数据帧
 static u8 sendsuccess2[7] = {0xfd, 0x0a, 0x00, 0x02, 0x00, 0xff, 0xff};
 
-// USART2 中断服务程序：按字节解析串口帧并在帧完整后调用 process()
+// USART2 4G模块通信 中断服务程序：按字节解析串口帧并在帧完整后调用 process()
+// 暂未用
 void USART2_IRQHandler(void)
 {
     static u8 res;
@@ -717,7 +719,7 @@ void USART2_IRQHandler(void)
         {
             freceive = 1;
             // HAL_NVIC_DisableIRQ(USART1_IRQn);
-            process();
+            processUSART2();
             // HAL_NVIC_EnableIRQ(USART1_IRQn);
             lencount = 0;
             state = 0;
@@ -729,35 +731,7 @@ void USART2_IRQHandler(void)
     HAL_UART_IRQHandler(&UART2_Handler);
 }
 
-// 串口1中断服务程序
-// void USART2_IRQHandler(void)
-//{
-//
-//		if((__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_RXNE)!=RESET))  //接收中断(接收到的数据必须是0x0d 0x0a结尾)
-//	{
-//         HAL_UART_Receive(&UART2_Handler,&res,1,1000);
-//		//DT_Commad_Receive_Prepare(res);
-//  		 		if((USART_RX_STA&0x8000)==0)//接收未完成
-//		{
-//			if(USART_RX_STA&0x4000)//接收到了0x0d
-//			{
-//				if(res!=0x0a)USART_RX_STA=0;//接收错误,重新开始
-//				else USART_RX_STA|=0x8000;	//接收完成了
-//			}
-//			else //还没收到0X0D
-//			{
-//				if(res==0x0d)USART_RX_STA|=0x4000;
-//				else
-//				{
-//					USART_RX_BUF[USART_RX_STA&0X3FFF]=res ;
-//					USART_RX_STA++;
-//					if(USART_RX_STA>(USART_REC_LEN-1))USART_RX_STA=0;//接收数据错误,重新开始接收
-//				}
-//			}
-//		}
-//	}
-//	HAL_UART_IRQHandler(&UART2_Handler);
-// }
+
 
 #endif
 

@@ -26,9 +26,17 @@ extern u8  USART2_RX_BUF[USART_REC_LEN];
 extern u8  USART_TX_BUF[USART_MAX_SEND_LEN];
 extern u16 USART_RX_STA;         		//接收状态标记	
 extern u16 USART2_RX_STA; 
-extern UART_HandleTypeDef UART1_Handler; //UART句柄
-extern UART_HandleTypeDef UART2_Handler; //UART句柄
-extern UART_HandleTypeDef UART4_Handler; //UART句柄
+
+/////串口功能分配：
+/// UART1: 用于连接串口屏幕
+/// UART2：用于 ATK-MO1218 4G模块通信  ATKD43
+/// UART3: 未用
+/// UART4: 用于 RS485 通信，连接上位机，在rs485.c里面使用中断接收数据
+/// UART5: 未用
+/// UART6: 用于GPS模块, ???暂未处理
+extern UART_HandleTypeDef UART1_Handler; //UART1句柄 用于连接串口屏幕
+extern UART_HandleTypeDef UART2_Handler; //UART2句柄 用于连接4G模块
+extern UART_HandleTypeDef UART4_Handler; //UART4句柄 用于连接RS485通信
 
 #define RXBUFFERSIZE   1 //缓存大小
 extern u8 aRxBuffer[RXBUFFERSIZE];//HAL库USART接收Buffer

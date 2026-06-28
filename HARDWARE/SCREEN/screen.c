@@ -12,12 +12,12 @@
 double coe[5] = {0, 0.0001, 0, 0, 65535};
 double coe2[4] = {0, 0.0001, 0, 0};
 double coe3[4] = {0, 0.0001, 0, 0};
+double coe4[4] = {0, 0.0001, 0, 0};
+double coe5[4] = {0, 0.0001, 0, 0};
 double rstart1, rend1 = 0;
 double rstart2, rend2 = 0;
 double rstart3, rend3 = 0;
 double rstart4, rend4 = 0;
-double coe4[4] = {0, 0.0001, 0, 0};
-double coe5[4] = {0, 0.0001, 0, 0};
 double mnormol = 1.0;
 double mpulse = 1.0;
 double pa5multi[2] = {10, 0xfffff};

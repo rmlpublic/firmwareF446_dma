@@ -133,10 +133,28 @@ extern u32 nowadpulse;
 /// @brief 处理按钮弹起事件，根据屏幕ID和控件ID执行相应的操作
 /// @param scid 屏幕ID，用于区分不同的屏幕界面
 /// @param cid 控件ID，用于区分不同的按钮或控件
+/*
+0	主界面.tft
+1	设置.tft
+2	AD放大.tft
+3	4G设置.tft
+4	时间设置.tft
+5	随机码.tft
+6	启动界面.tft 
+7	蜂鸣设置.tft 
+8	运放.tft
+9	Screen9.tft
+10	档位设置.tft 
+11	Screen11.tft 
+12	Screen12.tft 
+13	Screen13.tft 
+14	Screen14.tft 
+15	Screen15.tft 
+16	Screen16.tft
+*/
 void pbclicked(int scid, int cid)
 {
-
-	if (scid == 0)
+	if (scid == 0)// 主界面
 	{
 		ftimer = 0;
 		if (cid == 1)
@@ -168,7 +186,7 @@ void pbclicked(int scid, int cid)
 			SetScreen(9);
 		}
 	}
-	else if (scid == 1)
+	else if (scid == 1)// 设置界面
 	{
 
 		if (cid == 2)
@@ -222,8 +240,7 @@ void pbclicked(int scid, int cid)
 			SetScreen(16);
 		}
 	}
-
-	else if (scid == 2)
+	else if (scid == 2)// AD放大界面
 	{
 		if (cid == 33)
 		{
@@ -241,7 +258,7 @@ void pbclicked(int scid, int cid)
 			SetScreen(1);
 		}
 	}
-	else if (scid == 3)
+	else if (scid == 3)// 4G设置界面
 	{
 		if (cid == 33)
 		{
@@ -259,7 +276,7 @@ void pbclicked(int scid, int cid)
 			SetScreen(1);
 		}
 	}
-	else if (scid == 4)
+	else if (scid == 4)// 时间设置界面
 	{
 		if (cid == 33)
 		{
@@ -282,7 +299,7 @@ void pbclicked(int scid, int cid)
 			SetScreen(1);
 		}
 	}
-	else if (scid == 5)
+	else if (scid == 5)// 随机码界面
 	{
 		if (cid == 33)
 		{
@@ -300,7 +317,7 @@ void pbclicked(int scid, int cid)
 			ftimer = 0;
 		}
 	}
-	else if (scid == 7)
+	else if (scid == 7)// 蜂鸣设置界面
 	{
 		if (cid == 33)
 		{
@@ -328,77 +345,7 @@ void pbclicked(int scid, int cid)
 			SetScreen(1);
 		}
 	}
-	else if (scid == 13)
-	{
-		if (cid == 21)
-		{
-			Gear_Data_All_Init_From_W25QXX(0);
-			readpage(nowpage, nowgaintx);
-		}
-		else if (cid == 22)
-		{
-			savegear();
-			datacount_clear();
-			datacount_update();
-			g_datacount = 0;
-		}
-		else if (cid == 16)
-		{
-			downpage();
-		}
-		else if (cid == 17)
-		{
-			uppage();
-		}
-		else if (cid == 18)
-		{
-			fflash = 2;
-			SetScreen(1);
-		}
-		else if (cid == 19)
-		{
-			SetScreen(15);
-		}
-		else if (cid == 24)
-		{
-			cleargain();
-		}
-	}
-	else if (scid == 15)
-	{
-		if (cid == 5)
-		{
-			SetScreen(13);
-			readpage(nowpage, nowgaintx);
-		}
-		else if (cid == 1)
-		{
-			nowgaintx = 1;
-			SetTextValue(15, 6, "1");
-			SetTextValue(13, 20, "1");
-		}
-		else if (cid == 2)
-		{
-			nowgaintx = 2;
-			SetTextValue(15, 6, "2");
-			SetTextValue(13, 20, "2");
-		}
-		else if (cid == 3)
-		{
-			nowgaintx = 3;
-			SetTextValue(15, 6, "3");
-			SetTextValue(13, 20, "3");
-		}
-	}
-	else if (scid == 14)
-	{
-		if (cid == 5)
-		{
-			fflash = 1;
-			SetScreen(1);
-		}
-	}
-	else if (scid == 8)
+	else if (scid == 8)// 运放界面
 	{
 		if (cid == 33)
 		{
@@ -411,7 +358,7 @@ void pbclicked(int scid, int cid)
 			ftimer = 0;
 		}
 	}
-	else if (scid == 9)
+	else if (scid == 9)// Screen9界面
 	{
 		if (cid == 33)
 		{
@@ -436,7 +383,7 @@ void pbclicked(int scid, int cid)
 		//			SetTextValue(9,4," ");
 		//		}
 	}
-	else if (scid == 10)
+	else if (scid == 10)// 档位设置界面
 	{
 		if (cid == 4)
 		{
@@ -557,7 +504,7 @@ void pbclicked(int scid, int cid)
 			GPIO2 = 1;
 		}
 	}
-	else if (scid == 11)
+	else if (scid == 11)// Screen11界面
 	{
 		if (cid == 33)
 		{
@@ -579,7 +526,7 @@ void pbclicked(int scid, int cid)
 			// WriteUserFlash(0,40,(unsigned char *) coe);
 		}
 	}
-	else if (scid == 12)
+	else if (scid == 12)// Screen12界面
 	{
 
 		clar_ad_max_three();
@@ -625,7 +572,77 @@ void pbclicked(int scid, int cid)
 			SetTextValue(12, 17, "档3");
 		}
 	}
-	else if (scid == 16)
+	else if (scid == 13)// Screen13界面
+	{
+		if (cid == 21)
+		{
+			Gear_Data_All_Init_From_W25QXX(0);
+			readpage(nowpage, nowgaintx);
+		}
+		else if (cid == 22)
+		{
+			savegear();
+			datacount_clear();
+			datacount_update();
+			g_datacount = 0;
+		}
+		else if (cid == 16)
+		{
+			downpage();
+		}
+		else if (cid == 17)
+		{
+			uppage();
+		}
+		else if (cid == 18)
+		{
+			fflash = 2;
+			SetScreen(1);
+		}
+		else if (cid == 19)
+		{
+			SetScreen(15);
+		}
+		else if (cid == 24)
+		{
+			cleargain();
+		}
+	}
+	else if (scid == 14)// Screen14界面
+	{
+		if (cid == 5)
+		{
+			fflash = 1;
+			SetScreen(1);
+		}
+	}
+	else if (scid == 15)// Screen15界面
+	{
+		if (cid == 5)
+		{
+			SetScreen(13);
+			readpage(nowpage, nowgaintx);
+		}
+		else if (cid == 1)
+		{
+			nowgaintx = 1;
+			SetTextValue(15, 6, "1");
+			SetTextValue(13, 20, "1");
+		}
+		else if (cid == 2)
+		{
+			nowgaintx = 2;
+			SetTextValue(15, 6, "2");
+			SetTextValue(13, 20, "2");
+		}
+		else if (cid == 3)
+		{
+			nowgaintx = 3;
+			SetTextValue(15, 6, "3");
+			SetTextValue(13, 20, "3");
+		}
+	}
+	else if (scid == 16)// Screen16界面
 	{
 		if (cid == 5)
 		{
@@ -928,7 +945,7 @@ void getSelector(u16 screen_id, u16 control_id, u8 v)
 	}
 }
 u8 timerinit = 0;
-
+/// @brief 处理UART1 串口屏幕接收到的消息，根据消息内容执行相应的操作
 void ProcessMessageUart1(uint8 *cmd, int size)
 {
 

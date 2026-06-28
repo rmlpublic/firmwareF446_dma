@@ -130,6 +130,9 @@ void downpage()
 	readpage(nowpage, nowgaintx);
 }
 extern u32 nowadpulse;
+/// @brief 处理按钮弹起事件，根据屏幕ID和控件ID执行相应的操作
+/// @param scid 屏幕ID，用于区分不同的屏幕界面
+/// @param cid 控件ID，用于区分不同的按钮或控件
 void pbclicked(int scid, int cid)
 {
 

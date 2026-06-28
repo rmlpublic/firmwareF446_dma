@@ -1,4 +1,4 @@
-/// 内部ADC？ADC驱动代码
+/// 内置ADC驱动代码
 
 #include "adc.h"
 #include "delay.h"

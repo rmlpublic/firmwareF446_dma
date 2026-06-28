@@ -103,18 +103,6 @@ int main(void)
 
 	ADS1256_CfgADC(ADS1256_GAIN_1, ADS1256_100SPS);
 
-	//	g_tADS1256.ScanMode = 0;
-	//	/* 开始扫描前, 清零结果缓冲区 */
-	//	{
-	//		uint8_t i;
-
-	//		g_tADS1256.Channel = 0;
-
-	//		for (i = 0; i < 8; i++)
-	//		{
-	//			g_tADS1256.AdcNow[i] = 0;
-	//		}
-	//	}
 	EXTI_Init();
 	MY_ADC_Init();
 	qsize size = 0;

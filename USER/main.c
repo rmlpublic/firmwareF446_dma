@@ -160,6 +160,7 @@ int main(void)
 	TIM2_Init(1000 - 1, 8400 - 1);
 	TIM1_Init(200 - 1, 1680 - 1);
 
+	//外部增益关闭
 	GPIO1 = 0;
 	GPIO2 = 0;
 	// sprintf(buf, "#R 1 Gear_Data_Preprocess %d %d %d %d\r\n", r1,r2,r3,r4);

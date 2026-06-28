@@ -25,7 +25,7 @@ double pa5multi2[2] = {10, 0xfffff};
 int count = 0;
 int ftimer = 1;
 
-int fpulse = 0;
+int fpulse = 0; /// 脉冲模式标志
 volatile int fflash = 1;
 int nowscreen = 0;
 

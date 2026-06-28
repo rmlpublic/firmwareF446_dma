@@ -853,7 +853,7 @@ void updatedata()
 /**
  * @brief 更新屏幕显示数据、计算显示单位并刷新滑块值
  * @note 仅用于将当前测量结果显示到触摸屏界面
- * timer4中断调用此函数，频率约为1Hz
+ * timer4中断和串口屏定时处理里面 调用此函数
  */
 void sendalldata()
 {
@@ -964,6 +964,7 @@ extern int nowpulsegain;
 
 /**
  * @brief 更新脉冲模式下的显示与调试信息，并发送最大峰值计算结果
+ * HAL_TIM_PeriodElapsedCallback() 中断中调用此函数
  */
 void sendalldata2()
 {
@@ -1443,6 +1444,7 @@ extern volatile double g_display_r1, g_display_r2;
 extern volatile uint8_t g_display_update_flag;
 /**
  * @brief HAL 定时器周期中断回调，分发 TIMER3/TIMER4/TIMER2/TIMER1 的周期任务
+ * 定时到时 HAL 库会自动调用这个函数
  * @param htim 当前触发中断的定时器句柄
  */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)

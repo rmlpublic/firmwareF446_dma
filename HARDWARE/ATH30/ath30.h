@@ -12,3 +12,4 @@ u8 AHT30_Read_Data(u8 *data, u8 len);
 u8 AHT30_get_t_h(float*r);
 u8 AHT30_get_t_h_1(u8*r);
 #endif
+

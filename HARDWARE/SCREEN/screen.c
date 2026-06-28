@@ -141,7 +141,7 @@ void pbclicked(int scid, int cid)
 		ftimer = 0;
 		if (cid == 1)
 		{
-			change_gain(1);
+			change_gain(GAIN_LEVEL_1);
 			SetScreen(12);
 
 			GPIO1 = 0;
@@ -608,19 +608,19 @@ void pbclicked(int scid, int cid)
 		}
 		else if (cid == 14)
 		{
-			change_gain(1);
+			change_gain(GAIN_LEVEL_1);
 			nowpulsegain = 1;
 			SetTextValue(12, 17, "档1");
 		}
 		else if (cid == 15)
 		{
-			change_gain(2);
+			change_gain(GAIN_LEVEL_2);
 			nowpulsegain = 2;
 			SetTextValue(12, 17, "档2");
 		}
 		else if (cid == 16)
 		{
-			change_gain(3);
+			change_gain(GAIN_LEVEL_3);
 			nowpulsegain = 3;
 			SetTextValue(12, 17, "档3");
 		}
@@ -929,7 +929,7 @@ void getSelector(u16 screen_id, u16 control_id, u8 v)
 }
 u8 timerinit = 0;
 
-void ProcessMessage2(uint8 *cmd, int size)
+void ProcessMessageUart1(uint8 *cmd, int size)
 {
 
 	if (cmd[1] == 0xb1)
@@ -975,7 +975,7 @@ void ProcessMessage2(uint8 *cmd, int size)
 				// print_char_array_as_hex(str, size-13, 1, 1);
 				// double vv = strtod(str,str[size-14]);
 				double v = string_to_double(str, size - 13);
-				int length = sizeof(str) / sizeof(str[0]);
+				//int length = sizeof(str) / sizeof(str[0]);
 				// printf("screen_id:%d,control_id:%d,v:%f,size:%d",screen_id,control_id,v,length);
 				// printf("\r\n");
 				// print_char_array_as_hex(cmd, size, 1, 1);
@@ -995,7 +995,7 @@ void ProcessMessage2(uint8 *cmd, int size)
 
 		//		HAL_UART_Transmit(&UART2_Handler,(uint8_t*)cmd,size,1000);	//发送接收到的数据
 		//		while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-		u8 tbuf[40];
+		//u8 tbuf[40];
 		__HAL_RTC_WRITEPROTECTION_DISABLE(&RTC_Handler);
 		// sprintf((char*)tbuf,"Time:%02d:%02d:%02d",cmd[6],cmd[7],cmd[8]);
 		// HAL_UART_Transmit(&UART2_Handler,(uint8_t*)tbuf,40,1000);	//发送接收到的数据

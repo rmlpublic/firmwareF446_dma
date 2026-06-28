@@ -391,7 +391,7 @@ extern double pa5multi[2];
 void processGear(uint8_t **tokens, u16 len)
 {
 	u16 id = tokens[1][0];
-	char buf[100];
+	//char buf[100];
 	if (id != nowid)
 	{
 		return;
@@ -633,8 +633,8 @@ void sendDataTime(int i)
 {
 	char buf[100];
 	char buf2[100];
-	Time64_Struct t3;
-	Time64_Struct t4;
+	//Time64_Struct t3;
+	//Time64_Struct t4;
 	double data22;
 	int64_t time22;
 	Time64_Struct time_out;
@@ -651,8 +651,8 @@ void sendDataTimeMulti(int i, int m)
 {
 	char buf[100];
 	char buf2[100];
-	Time64_Struct t3;
-	Time64_Struct t4;
+	//Time64_Struct t3;
+	//Time64_Struct t4;
 	double data22;
 	int64_t time22;
 	Time64_Struct time_out;
@@ -668,13 +668,13 @@ u8 fquery = 0;
 
 void queryAll(void)
 {
-	char buf[100];
-	char buf2[100];
-	Time64_Struct t3;
-	Time64_Struct t4;
-	double data22;
-	int64_t time22;
-	Time64_Struct time_out;
+	//char buf[100];
+	//char buf2[100];
+	//Time64_Struct t3;
+	//Time64_Struct t4;
+	//double data22;
+	//int64_t time22;
+	//Time64_Struct time_out;
 
 	// 核心逻辑：按时间顺序遍历所有有效数据索引
 	if (g_datacount <= MAX_DATA_COUNT)
@@ -830,9 +830,9 @@ extern uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];
 void queryAfter(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount)
 {
 	char buf[100];
-	Time64_Struct time_out;
-	double data22;
-	int64_t time22;
+	//Time64_Struct time_out;
+	//double data22;
+	//int64_t time22;
 
 	// 1. 获取指定时间对应的起始数据索引
 	int start_idx = findborder((uint8_t **)tokens, tokenCount, 3, 4);
@@ -950,10 +950,10 @@ void queryAfter(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount)
 // void queryInterval(uint8_t *date1,uint8_t *time1,uint8_t *date2,uint8_t *time2)
 void queryInterval(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount)
 {
-	char buf[100];
-	char buf2[100];
-	Time64_Struct t3;
-	Time64_Struct t4;
+	//char buf[100];
+	//char buf2[100];
+	//Time64_Struct t3;
+	//Time64_Struct t4;
 	int start = findborder((uint8_t **)tokens, tokenCount, 3, 4);
 	int end = 0;
 	if (tokenCount > 7)
@@ -968,9 +968,9 @@ void queryInterval(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount)
 	// int start =0;
 	// int end =0;
 	clearTokens((uint8_t **)tokens);
-	double data22;
-	int64_t time22;
-	Time64_Struct time_out;
+	//double data22;
+	//int64_t time22;
+	//Time64_Struct time_out;
 
 	if (start < end)
 	{
@@ -1302,7 +1302,7 @@ void processQuery(uint8_t **tokens, u16 len)
 		u32 pp = strToInt(tokens[3]);
 		if (pp == 135246)
 		{
-			sprintf(buf, "#R %d %d %d %s \r\n", nowid - 0x30, 'p' - 0x30, nowdr);
+			sprintf(buf, "#R %d %d %d %s \r\n", nowid - 0x30, 'p' - 0x30, nowdr,"");
 			Uart4send((uint8_t *)buf, strlen((char *)buf));
 		}
 	}
@@ -1482,7 +1482,7 @@ void processSet(uint8_t **tokens, u16 len)
 	{
 		uint16_t year;
 		uint8_t month, day, hour, min, sec, week;
-		char dateBuf[16], timeBuf[16];
+		//char dateBuf[16], timeBuf[16];
 		// 2. 解析日期（yyyy/MM/dd）
 		sscanf(tokens[3], "%hu/%hhu/%hhu", &year, &month, &day);
 
@@ -1730,7 +1730,7 @@ void corrected_loop(int times, int32_t sp, Time64_Struct *initial_time2)
 extern u16 adcx;
 void processTest(uint8_t **tokens, u16 len)
 {
-	u16 id = tokens[1][0];
+	//u16 id = tokens[1][0];
 	u16 type = tokens[2][0];
 
 	Time64_Struct time;
@@ -1741,7 +1741,7 @@ void processTest(uint8_t **tokens, u16 len)
 
 	// sprintf(buf, "#T %d %d\r\n",id,type);
 	// Uart4send((uint8_t *)buf, strlen((char *)buf));
-	int size = 20;
+	//int size = 20;
 	Time64_Struct time2 = {2025, 10, 25, 10, 15, 30};
 	if (type == '0')
 	{
@@ -1828,7 +1828,7 @@ void processTest(uint8_t **tokens, u16 len)
 		{
 			Time64_Struct t1;
 			uint8_t result_buf[100];
-			uint8_t buf2[100];
+			//uint8_t buf2[100];
 			HAL_RTC_GetTime(&RTC_Handler, &RTC_TimeStruct, RTC_FORMAT_BIN);
 			HAL_RTC_GetDate(&RTC_Handler, &RTC_DateStruct, RTC_FORMAT_BIN);
 			sprintf((char *)result_buf, "%04d/%02d/%02d %02d:%02d:%02d", RTC_DateStruct.Year + 2000, RTC_DateStruct.Month, RTC_DateStruct.Date, RTC_TimeStruct.Hours, RTC_TimeStruct.Minutes, RTC_TimeStruct.Seconds);
@@ -1856,7 +1856,7 @@ void processTest(uint8_t **tokens, u16 len)
 	{
 		Time64_Struct t1;
 		uint8_t result_buf[100];
-		uint8_t buf2[100];
+		//uint8_t buf2[100];
 		HAL_RTC_GetTime(&RTC_Handler, &RTC_TimeStruct, RTC_FORMAT_BIN);
 		HAL_RTC_GetDate(&RTC_Handler, &RTC_DateStruct, RTC_FORMAT_BIN);
 		sprintf((char *)result_buf, "%04d/%02d/%02d %02d:%02d:%02d", RTC_DateStruct.Year + 2000, RTC_DateStruct.Month, RTC_DateStruct.Date, RTC_TimeStruct.Hours, RTC_TimeStruct.Minutes, RTC_TimeStruct.Seconds);
@@ -1895,7 +1895,7 @@ void processTest(uint8_t **tokens, u16 len)
 int receive485_2(uint8_t **tokens, u16 len)
 {
 
-	u16 type = 0;
+	//u16 type = 0;
 	if (tokens[0][0] == '#')
 	{
 

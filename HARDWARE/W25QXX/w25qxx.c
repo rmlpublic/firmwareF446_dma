@@ -540,7 +540,7 @@ uint8_t  write_data(double data, uint64_t time) {
     // 3. 若有数据，擦除当前数据所在的扇区（4KB）
     if (check_ret == 1U) {
         uint32_t data_secpos = current_data_addr / 4096;  // 数据所在扇区索引
-        uint32_t data_sec_addr = data_secpos * 4096;       // 数据所在扇区起始地址
+        ///uint32_t data_sec_addr = data_secpos * 4096;       // 数据所在扇区起始地址
         W25QXX_Erase_Sector(data_secpos);  // 擦除数据扇区（已修正地址参数）
         Uart4SendString("目标地址已有数据，擦除扇区\n");
 			//delay_ms(500);
@@ -549,7 +549,7 @@ uint8_t  write_data(double data, uint64_t time) {
     W25QXX_Write((uint8_t*)&time, current_data_addr, DOUBLE_SIZE);  // 0~7字节：时间
     W25QXX_Write((uint8_t*)&data, current_data_addr + DOUBLE_SIZE, DOUBLE_SIZE);  // 8~15字节：数据
 
-
+	return 0;
 }
 uint8_t  write_data_count(double data, uint64_t time, uint64_t count) {
 		
@@ -568,7 +568,7 @@ uint8_t  write_data_count(double data, uint64_t time, uint64_t count) {
     // 3. 若有数据，擦除当前数据所在的扇区（4KB）
     if (check_ret == 1U) {
         uint32_t data_secpos = current_data_addr / 4096;  // 数据所在扇区索引
-        uint32_t data_sec_addr = data_secpos * 4096;       // 数据所在扇区起始地址
+        ///uint32_t data_sec_addr = data_secpos * 4096;       // 数据所在扇区起始地址
         W25QXX_Erase_Sector(data_secpos);  // 擦除数据扇区（已修正地址参数）
         Uart4SendString("目标地址已有数据，擦除扇区\n");
 			//delay_ms(500);
@@ -577,7 +577,7 @@ uint8_t  write_data_count(double data, uint64_t time, uint64_t count) {
     W25QXX_Write((uint8_t*)&time, current_data_addr, DOUBLE_SIZE);  // 0~7字节：时间
     W25QXX_Write((uint8_t*)&data, current_data_addr + DOUBLE_SIZE, DOUBLE_SIZE);  // 8~15字节：数据
 
-
+	return 0;
 }
 /**
  * @brief  检测目标地址是否已有数据（非0xFF）

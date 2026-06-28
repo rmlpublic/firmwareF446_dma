@@ -484,7 +484,7 @@ double lon=0;
 double lat=0;
 double height=0;
 static u8 send4g[100];
-static u8 bbb[]={"sendtest\r\n"};
+///static u8 bbb[]={"sendtest\r\n"};
 void analysisGPS(u8* buf,u32 len)
 {
 	
@@ -494,14 +494,14 @@ void analysisGPS(u8* buf,u32 len)
 	u8 Lon3 =  buf[71];
 	lon = (Lon3<<24)|(Lon2<<16)|(Lon1<<8)|Lon0;
 	lon/=10000000.00000000;
-                lon = (float)(lon-(int)lon)*100/60.0000000+(int)lon;
+                lon = (double)(lon-(int)lon)*100/60.0000000+(int)lon;
 	u8 Lat0 =  buf[72];
 	u8 Lat1 =  buf[73];
 	u8 Lat2 =  buf[74];
 	u8 Lat3 =  buf[75];
 	lat = (Lat3<<24)|(Lat2<<16)|(Lat1<<8)|Lat0;
 	lat/=10000000.00000000;
-    lat = (float)(lat-(int)lat)*100/60.0000000+(int)lat;
+    lat = (double)(lat-(int)lat)*100/60.0000000+(int)lat;
 	height=( buf[79]+(buf[80]<<8))/10;
 }
 
@@ -621,7 +621,7 @@ void save_rad(double v)
 {
     Time64_Struct t1;
 			uint8_t result_buf[100];
-			uint8_t buf2[100];
+			//uint8_t buf2[100];
 			char buf[100];
 				HAL_RTC_GetTime(&RTC_Handler,&RTC_TimeStruct,RTC_FORMAT_BIN);
 				HAL_RTC_GetDate(&RTC_Handler,&RTC_DateStruct,RTC_FORMAT_BIN);
@@ -631,7 +631,7 @@ void save_rad(double v)
 			
 			write_data(v,time641);
 			DATACOUNT_TYPE g = datacount_update();
-			sprintf(buf, "g_datacount:%d\r\n",g);
+			sprintf(buf, "g_datacount:%llu\r\n",g);
 			Uart4send((uint8_t *)buf, strlen((char *)buf));
 }
 long int nowmulti[4] = {1, 42, 21000, 210000};
@@ -1058,8 +1058,8 @@ void sendalldata2()
 }
 int clickcount=0;
 int flagclick=0;
-	static u8 aaa[]={"pb3click\r\n"};
-	static u8 ccc[]={" \r\n"};
+///	static u8 aaa[]={"pb3click\r\n"};
+///	static u8 ccc[]={" \r\n"};
 u8 flagwake=1;
 
 /**

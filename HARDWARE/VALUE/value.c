@@ -141,7 +141,7 @@ uint8_t Gear_Data_Write_To_W25QXX(uint8_t gear_idx, uint8_t pair_idx, double ad_
     memcpy(rad_buf, &rad_val, DOUBLE_BYTE_LEN);  // 辐射值转字节数组
 
     // 步骤5：写入AD值到Flash，并校验写入结果
-    uint8_t write_ret = 0;
+    //uint8_t write_ret = 0;
     W25QXX_Write(ad_buf, ad_write_addr, DOUBLE_BYTE_LEN);
 
 
@@ -1169,7 +1169,7 @@ double Gear_Data_Get_Rad_By_Linear_Interp(uint8_t gear_idx, double target_ad)
 
     // 档位增益配置（只有0和1两个正常档位）
     const double gear_gain[4] = {1.0, 42.0, 420, 210000.0};
-    const uint8_t MAX_GEAR = 1;  // 最高正常档位改为1
+    //const uint8_t MAX_GEAR = 1;  // 最高正常档位改为1
 
     // ===================== 【核心修改：gear_idx=2特殊处理】 =====================
     // 当gear_idx==2时，永远使用档位1的最后两个点外推，ad先乘以10

@@ -1,4 +1,4 @@
-﻿/// 串口初始化
+/// 串口初始化
 
 #include "usart.h"
 #include "delay.h"
@@ -71,10 +71,18 @@ u8 USART_RX_BUF2[500];
 // bit13~0：接收到的有效字节数目
 u16 USART_RX_STA = 0; // 接收状态标记
 
+/////串口功能分配：
+/// UART1: 用于连接串口屏幕
+/// UART2：用于 ATK-MO1218 4G模块通信  ATKD43
+/// UART3: 未用
+/// UART4: 用于 RS485 通信，连接上位机，在rs485.c里面使用中断接收数据
+/// UART5: 未用
+/// UART6: 用于GPS模块, ???暂未处理
+
 // HAL 库串口接收缓冲区与句柄
 u8 aRxBuffer[RXBUFFERSIZE];       // HAL 库使用的串口接收缓冲
-UART_HandleTypeDef UART1_Handler; // UART1 句柄
-UART_HandleTypeDef UART2_Handler; // UART2 句柄
+UART_HandleTypeDef UART1_Handler; /// @brief 串口1句柄，连接到串口屏幕
+UART_HandleTypeDef UART2_Handler; /// @brief UART2 句柄，连接到 ATK-MO1218 4G模块
 
 // 初始化串口1
 // @param bound 波特率
@@ -223,7 +231,7 @@ void HAL_UART_MspInit(UART_HandleTypeDef *huart)
 //        {
 //						//printf("size:%d\r\n",size);
 //						//HAL_NVIC_DisableIRQ(USART1_IRQn);
-//            ProcessMessage2(cmd_buffer, size);                             //指令处理
+//            ProcessMessageUart1(cmd_buffer, size);                             //指令处理
 //						//HAL_NVIC_EnableIRQ(USART1_IRQn);
 //						//HAL_UART_Transmit(&UART2_Handler,(uint8_t*)cmd_buffer,size,1000);	//发送接收到的数据
 //						//while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
@@ -301,7 +309,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 
         if (size > 0 && cmd_buffer[1] != 0x07)
         {
-            ProcessMessage2(cmd_buffer, size);
+            ProcessMessageUart1(cmd_buffer, size);
         }
         // 立即重新启动下一次接收（关键！）
         HAL_UART_Receive_IT(&UART1_Handler, &uart1_rx_byte, 1);
@@ -325,7 +333,7 @@ extern double coe[5];
 // 发送缓冲区：系数包、AD 数据包、密码校验应答包
 static u8 sendcoe[100];
 static u8 sendAD[405];
-static u8 sendpw[7] = {0xfd, 0x15, 0x00, 0x02, 0x00, 0x00, 0xff};
+//static u8 sendpw[7] = {0xfd, 0x15, 0x00, 0x02, 0x00, 0x00, 0xff};
 
 // 将浮点数转换为科学计数法字符串表示
 // @param number 要转换的浮点值
@@ -459,7 +467,7 @@ double bytes_to_double_ptr(uint8_t *bytes)
 double xvalue[25] = {0};
 double yvalue[25] = {0};
 extern int ftimer;
-static u8 sendsuccess[7] = {0xfd, 0x0a, 0x00, 0x02, 0x00, 0xff, 0xff};
+//static u8 sendsuccess[7] = {0xfd, 0x0a, 0x00, 0x02, 0x00, 0xff, 0xff};
 
 u16 testcount = 0;
 extern u8 flagpw;
@@ -593,11 +601,11 @@ void process(void)
             int num = USART_RX_BUF[4] * 256 * 256 * 256 + USART_RX_BUF[5] * 256 * 256 + USART_RX_BUF[6] * 256 + USART_RX_BUF[7];
             if (num == nowdr && flagpw == 1)
             {
-                sendpw[5] = 1;
+                //sendpw[5] = 1;
             }
             else
             {
-                sendpw[5] = 0;
+                //sendpw[5] = 0;
             }
         }
 

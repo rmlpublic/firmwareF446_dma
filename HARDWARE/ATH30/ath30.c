@@ -59,11 +59,11 @@ u8 AHT30_get_t_h(float *r)
     r[0] = ((temp[3] & 0xf) << 16 | temp[4] << 8 | temp[5]) * 200.0 / (1 << 20) - 50;
     r[1] = ((temp[1]) << 12 | temp[2] << 4 | (temp[3] & 0xF0)) * 100.0 / (1 << 20);
     r[3] = temp[0];
-    return 0;
+    return res;
 }
 u8 AHT30_get_t_h_1(u8 *r)
 {
-    u8 temp[7];
+    //u8 temp[7];
 
     u8 res;
     u8 len = 7;
@@ -73,7 +73,7 @@ u8 AHT30_get_t_h_1(u8 *r)
     //	r[0] = ((temp[3] & 0xf) << 16 | temp[4] << 8 | temp[5]) * 200.0 / (1 << 20) - 50;
     //	r[1] = ((temp[1]) << 12 | temp[2] << 4 | (temp[3] & 0xF0)) * 100.0 / (1 << 20);
     //	r[3]=temp[0];
-    return 0;
+    return res;
 }
 
 u8 AHT30_Init(void)

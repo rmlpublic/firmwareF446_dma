@@ -21,7 +21,7 @@ void Q_CmdParser_Init(void);
 void Uart4SendString(const char* str);
 void MX_UART4_Init(void);
 extern u16 f485;
-void printTimeBy485();
+void printTimeBy485(void);
 void corrected_loop(int times, int32_t sp, Time64_Struct *initial_time2);
 extern u8 fpw;
 #define MAX_TOKENS 10
@@ -31,7 +31,7 @@ uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS]);
 int receive485_2(uint8_t **tokens,u16 len);
 void clearTokens(uint8_t **tokens);
 void  printFormattedTime(Time64_Struct *time,char* buf);
-void queryAll();
+void queryAll(void);
 //void queryAfter(uint8_t *date,uint8_t *time);
 //void queryInterval(uint8_t *date1,uint8_t *time1,uint8_t *date2,uint8_t *time2);
 extern u8 fquery;
@@ -40,7 +40,7 @@ int64_t findborder(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount,uint8_t idx1,
 void queryInterval(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount);
 const uint8_t* combineTimeTokenAndPrint(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount,
                                         uint8_t idx1, uint8_t idx2);
-void changeadstate();
+void changeadstate(void);
 extern int nowshowadmode;
 extern int nowgain;
 #endif

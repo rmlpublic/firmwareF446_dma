@@ -8,5 +8,5 @@
 
 void cd4051_init(void);
 void cd4051_change_channal(int c);
-void g4switch_init();
+void g4switch_init(void);
 #endif

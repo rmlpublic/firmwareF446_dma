@@ -105,9 +105,9 @@ int main(void)
 
 	EXTI_Init();
 	MY_ADC_Init();
-	qsize size = 0;
-	uint16_t len;
-	u16 times = 0;
+	///qsize size = 0;
+	///uint16_t len;
+	//u16 times = 0;
 	atk_mo1218_init(38400); // 38400
 	hmienble();
 	// hmienble2();
@@ -116,8 +116,8 @@ int main(void)
 
 	delay_ms(1600);
 
-	u8 tbuf[40];
-	u8 t = 0;
+	//u8 tbuf[40];
+	//u8 t = 0;
 	PBout(4) = 1;
 
 	// PAout(5)=1;
@@ -145,7 +145,7 @@ int main(void)
 	SetScreen(0);
 	datacount_init();
 	nowdr = generate6DigitRandom();
-	char buf[100] = {0};
+	//char buf[100] = {0};
 	uint8_t count;
 	// GPIO1=1;
 	// GPIO2=1;

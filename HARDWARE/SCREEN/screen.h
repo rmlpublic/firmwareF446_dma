@@ -2,7 +2,7 @@
 #define _SCREEN_H
 #include <stdint.h>
 #include "hmi_driver.h"
-void ProcessMessage2(uint8 *cmd,int size);
+void ProcessMessageUart1(uint8 *cmd,int size);
 extern int nowgaintx;
 extern int nowpage;
 void readpage(int page,int gain);

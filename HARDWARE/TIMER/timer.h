@@ -89,12 +89,12 @@ extern TIM_HandleTypeDef TIM2_Handler;
 void polynomialFit(int n, double x[], double y[], int degree, double coeffs[]);
 int get_non_zero_indices(double *input_array, int input_size, int **output_indices);
 void print_char_array_as_hex(u8 *data, size_t length, int uppercase, int with_prefix);
-void sendalldata();
+void sendalldata(void);
 void TIM3_Init(u16 arr,u16 psc);
 void TIM4_Init(u16 arr,u16 psc);
 void TIM2_Init(u16 arr,u16 psc);
 void TIM1_Init(u16 arr,u16 psc);
-void readConfig();
+void readConfig(void);
 extern RTC_TimeTypeDef RTC_TimeStruct;
 extern RTC_DateTypeDef RTC_DateStruct;
 extern u8 g4now;
@@ -125,17 +125,17 @@ typedef struct
     uint8  cmd_tail[4];                   //Ö¡Î²
 }CTRL_MSG,*PCTRL_MSG;
 extern uint8  cmd_buffer[CMD_MAX_SIZE];
-void ProcessMessage( PCTRL_MSG msg, uint16 size );
+///void ProcessMessage( PCTRL_MSG msg, uint16 size ); ///ÔÝÎ´Ê¹ÓÃ£¬É¾³ý rml
 
-void startTimer();
-void updatedata();
-int generate6DigitRandom();
+void startTimer(void);
+void updatedata(void);
+int generate6DigitRandom(void);
 extern int nowdr;
-void initrtc();
+void initrtc(void);
 double calculateRSquared(int n, double x[], double y[], int degree, double coeffs[]);
 int get_non_zero_indices(double *input_array, int input_size, int **output_indices);
 void set4g(int v);
-void clar_ad_max_three();
+void clar_ad_max_three(void);
 void change_gain(GainLevel gain);
 void change_pga(PgaGain pga);
 #endif

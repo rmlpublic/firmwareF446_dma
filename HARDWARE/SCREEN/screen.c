@@ -55,7 +55,9 @@ enum CtrlType
 	kCtrlSelector,		// 选择控件
 	kCtrlQRCode,		// 二维码
 };
-
+/// @brief 生成一个6位随机数，用于验证码或其他用途
+/// @note 该函数使用当前定时器计数值作为随机种子，确保每次调用时种子不同，从而生成不同的随机数
+/// @return 返回一个6位随机数，范围在100000到999999之间
 int generate6DigitRandom()
 {
 

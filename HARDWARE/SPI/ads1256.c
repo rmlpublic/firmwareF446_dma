@@ -257,6 +257,10 @@ int32_t ADS1256_GetAdc(uint8_t _ch)
 
 	return iTemp;
 }
+/// @brief 直接查询方式读取并返回ADC数据 
+/// @param  无
+/// @return ADC数据，32位有符号数
+/// 暂未使用，目前使用中断方式读取
 int readData(void)
 {
 	int32_t read;
@@ -369,41 +373,13 @@ void ADS1256_CfgADC(ADS1256_GAIN_E _gain, ADS1256_DRATE_E _drate)
 
 	delay_us(50);
 }
-// void ADS1256_ISR(void)
-//{
 
-//		/* 读取采集结构，保存在全局变量 */
-//		ADS1256_SetChannal(g_tADS1256.Channel);	/* 切换模拟通道 */
-//		delay_us(5);
-
-//		ADS1256_WriteCmd(CMD_SYNC);
-//		delay_us(5);
-
-//		ADS1256_WriteCmd(CMD_WAKEUP);
-//		delay_us(25);
-
-//		if (g_tADS1256.Channel == 0)
-//		{
-//			g_tADS1256.AdcNow[7] = ADS1256_ReadData();	/* 注意保存的是上一个通道的数据 */
-//		}
-//		else
-//		{
-//			g_tADS1256.AdcNow[g_tADS1256.Channel-1] = ADS1256_ReadData();	/* 注意保存的是上一个通道的数据 */
-//		}
-
-//		if (++g_tADS1256.Channel >= 8)
-//		{
-//			g_tADS1256.Channel = 0;
-//		}
-//
-
-//}
-
+/// @brief ADS1256中断服务函数，读取ADC数据并保存到全局变量g_tADS1256.AdcNow[0]中
 void ADS1256_ISR(void)
 {
 
 	/* 读取采集结构，保存在全局变量 */
-	ADS1256_SetChannal(0); /* 切换模拟通道 */
+	ADS1256_SetChannal(0); /* 切换模拟通道。目前只使用0通道 */
 	delay_us(5);
 
 	ADS1256_WriteCmd(CMD_SYNC);

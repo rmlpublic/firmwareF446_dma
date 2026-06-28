@@ -1474,16 +1474,16 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 			}
 				SetTextFloat(14,6,vv2,3,1);
 				if(current_gain==1){
-					SetTextValue(14,4,"X1");
+					SetTextValue(14,4,(unsigned char *)"X1");
 				}
 				else if(current_gain==2)
 				{
-					SetTextValue(14,4,"X42");
+					SetTextValue(14,4,(unsigned char *)"X42");
 				}
 				else if(current_gain==3)
 				{
 					//SetTextValue(14,4,"X21000");
-					SetTextValue(14,4,"X420");
+					SetTextValue(14,4,(unsigned char *)"X420");
 				}
 
 				//SetTextValue(14,3,"");
@@ -1496,13 +1496,13 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 
             char text_buf[32];
             sprintf(text_buf, "%d", g_display_ad1);
-            SetTextValue(14, 8, text_buf);
+            SetTextValue(14, 8, (unsigned char *)text_buf);
             sprintf(text_buf, "%.3f", g_display_r1);
-            SetTextValue(14, 9, text_buf);
+            SetTextValue(14, 9, (unsigned char *)text_buf);
             sprintf(text_buf, "%d", g_display_ad2);
-            SetTextValue(14, 10, text_buf);
+            SetTextValue(14, 10, (unsigned char *)text_buf);
             sprintf(text_buf, "%.3f", g_display_r2);
-            SetTextValue(14, 11, text_buf);
+            SetTextValue(14, 11, (unsigned char *)text_buf);
             
             g_display_update_flag = 0;
             

@@ -1484,10 +1484,10 @@ void processSet(uint8_t **tokens, u16 len)
 		uint8_t month, day, hour, min, sec, week;
 		//char dateBuf[16], timeBuf[16];
 		// 2. 解析日期（yyyy/MM/dd）
-		sscanf(tokens[3], "%hu/%hhu/%hhu", &year, &month, &day);
+		sscanf((char*)(tokens[3]), "%hu/%hhu/%hhu", &year, &month, &day);
 
 		// 3. 解析时间（hh:mm:ss）
-		sscanf(tokens[4], "%hhu:%hhu:%hhu", &hour, &min, &sec);
+		sscanf((char*)(tokens[4]), "%hhu:%hhu:%hhu", &hour, &min, &sec);
 		// 5. 直接调用 RTC 设置函数
 
 		RTC_Set_Time(hour, min, sec, RTC_HOURFORMAT_24);

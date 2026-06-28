@@ -28,7 +28,7 @@
 extern uint8_t ch_num;
 extern int32_t adc[8];
 extern int32_t volt[8];
-extern double nowad;
+//extern double nowad;
 extern u8 timerinit;
 extern u16 screencount;
 extern u8 cd4051now;

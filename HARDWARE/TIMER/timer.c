@@ -851,13 +851,13 @@ void updatedata()
 	// Uart4SendString("Valid #Q Command\r\n");
 }
 /**
- * @brief 更新屏幕显示数据、计算显示单位并刷新滑块值
+ * @brief 更新主屏幕显示数据、计算显示单位并刷新滑块值
  * @note 仅用于将当前测量结果显示到触摸屏界面
  * timer4中断和串口屏定时处理里面 调用此函数
  */
-void sendalldata()
+void sendalldatatomain()
 {
-	// Uart4SendString("sendalldata\r\n");
+	// Uart4SendString("sendalldatatomain\r\n");
 	//	updatedata();
 
 	AHT30_get_t_h(temp_humi);
@@ -1476,7 +1476,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		{
 			if (fpulse == 0)
 			{
-				sendalldata();
+				sendalldatatomain();
 			}
 			else
 			{

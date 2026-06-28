@@ -89,7 +89,7 @@ extern TIM_HandleTypeDef TIM2_Handler;
 void polynomialFit(int n, double x[], double y[], int degree, double coeffs[]);
 int get_non_zero_indices(double *input_array, int input_size, int **output_indices);
 void print_char_array_as_hex(u8 *data, size_t length, int uppercase, int with_prefix);
-void sendalldata(void);
+void sendalldatatomain(void);
 void TIM3_Init(u16 arr,u16 psc);
 void TIM4_Init(u16 arr,u16 psc);
 void TIM2_Init(u16 arr,u16 psc);

@@ -958,7 +958,7 @@ void ProcessMessageUart1(uint8 *cmd, int size)
 			{
 				// Uart4SendString("时间定时到期\r\n");
 				timerinit = 1;
-				sendalldata();
+				sendalldatatomain();
 				startTimer();
 			}
 		}

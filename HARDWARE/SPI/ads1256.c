@@ -19,7 +19,7 @@ static uint8_t ADS1256_ReadReg(uint8_t _RegID);
 static int32_t ADS1256_ReadData(void);
 static void ADS1256_SetChannal(uint8_t _ch);
 
-///？似乎只用了g_tADS1256里面的AdcNow[0]，其他的没有使用
+///只用了g_tADS1256里面的AdcNow[0]，其他的没有使用
 ADS1256_VAR_T g_tADS1256; /// @brief 全局变量，保存ADS1256的采集结果和配置参数
 
 enum

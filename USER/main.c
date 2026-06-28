@@ -81,10 +81,6 @@ int main(void)
 	MX_UART4_Init();
 
 	AHT30_Init();
-	//	MX_USB_DEVICE_Init();				//初始化USB
-	//	TIM3_Init(10000-1,8400-1);
-	//	TIM4_Init(10000-1,8400-1);
-	//	TIM2_Init(1000-1,840-1);
 	W25QXX_Init();
 	ads1256_Init();
 	delay_ms(10);
@@ -134,11 +130,6 @@ int main(void)
 
 	IWDG_Init(IWDG_PRESCALER_64, 2500);
 
-	TIM3_Init(10000 - 1, 8400 - 1);
-	TIM4_Init(10000 - 1, 8400 - 1);
-	TIM2_Init(1000 - 1, 8400 - 1);
-	TIM1_Init(200 - 1, 1680 - 1);
-
 	DMAInit();
 	SetTextInt32(0, 17, 1000, 1, 1);
 
@@ -162,6 +153,12 @@ int main(void)
 	int r4 = Gear_Data_Preprocess(3);
 	delay_ms(500);
 	Gear_Data_Sort_All_By_AD();
+
+	///定时器初始化，放在主循环前面，所有初始化后面。rml
+	TIM3_Init(10000 - 1, 8400 - 1);
+	TIM4_Init(10000 - 1, 8400 - 1);
+	TIM2_Init(1000 - 1, 8400 - 1);
+	TIM1_Init(200 - 1, 1680 - 1);
 
 	GPIO1 = 0;
 	GPIO2 = 0;

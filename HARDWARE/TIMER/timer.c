@@ -853,6 +853,7 @@ void updatedata()
 /**
  * @brief 更新屏幕显示数据、计算显示单位并刷新滑块值
  * @note 仅用于将当前测量结果显示到触摸屏界面
+ * timer4中断调用此函数，频率约为1Hz
  */
 void sendalldata()
 {

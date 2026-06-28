@@ -704,7 +704,7 @@ void getnowtxid(int cid, double value)
 		}
 	}
 }
-void getText(int scid, int cid, double value)
+void textChanged(int scid, int cid, double value)
 {
 
 	if (scid == 7)
@@ -889,7 +889,7 @@ extern u8 screennow;
 extern u16 screencount;
 extern int screenmax;
 extern u8 pa5;
-void getSelector(u16 screen_id, u16 control_id, u8 v)
+void selectorChanged(u16 screen_id, u16 control_id, u8 v)
 {
 
 	// printf("selector %d %d:%d\r\n",screen_id,control_id,v);
@@ -996,13 +996,13 @@ void ProcessMessageUart1(uint8 *cmd, int size)
 				// printf("screen_id:%d,control_id:%d,v:%f,size:%d",screen_id,control_id,v,length);
 				// printf("\r\n");
 				// print_char_array_as_hex(cmd, size, 1, 1);
-				getText(screen_id, control_id, v);
+				textChanged(screen_id, control_id, v);
 			}
 			// 0x1b »¬¶¯Ñ¡Ôñ¿Ø¼þ
 			else if (cmd[7] == 0x1b)
 			{
 				u8 v = cmd[8];
-				getSelector(screen_id, control_id, v);
+				selectorChanged(screen_id, control_id, v);
 			}
 		}
 	}

@@ -105,8 +105,8 @@ void ads1256_Init(void)
 	GPIO_Initure.Pin = GPIO_PIN_11;
 	HAL_GPIO_Init(GPIOC, &GPIO_Initure); // 初始化
 
-	//		SPI5_Init();		   			        //初始化SPI
-	// SPI5_SetSpeed(SPI_BAUDRATEPRESCALER_16); //设置为45M时钟,高速模式
+	//		SPI2_Init();		   			        //初始化SPI
+	// SPI2_SetSpeed(SPI_BAUDRATEPRESCALER_16); //设置为45M时钟,高速模式
 
 	ADS1256_RST = 1;
 	// ADS1256_PDWN=1;

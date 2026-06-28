@@ -587,7 +587,7 @@ int updatecount = 0;
 u8 issend = 0;
 u8 issend2 = 0;
 double vv = 0;
-float r[3];
+float temp_humi[3];
 u16 adcx = 0;
 uint32_t lon32 = 0;
 uint32_t lat32 = 0;
@@ -817,10 +817,10 @@ void updatedata()
 	send4g[ii++] = alt16 >> 8;
 	send4g[ii++] = alt16;
 
-	send4g[ii++] = ((unsigned int)(r[0] * 10)) / 256;
-	send4g[ii++] = ((unsigned int)(r[0] * 10)) % 256;
-	send4g[ii++] = ((unsigned int)(r[1] * 10)) / 256;
-	send4g[ii++] = ((unsigned int)(r[1] * 10)) % 256;
+	send4g[ii++] = ((unsigned int)(temp_humi[0] * 10)) / 256;
+	send4g[ii++] = ((unsigned int)(temp_humi[0] * 10)) % 256;
+	send4g[ii++] = ((unsigned int)(temp_humi[1] * 10)) / 256;
+	send4g[ii++] = ((unsigned int)(temp_humi[1] * 10)) % 256;
 
 	send4g[ii++] = 0xfd;
 	if (f4g == 1)
@@ -859,7 +859,7 @@ void sendalldata()
 	// Uart4SendString("sendalldata\r\n");
 	//	updatedata();
 
-	AHT30_get_t_h(r);
+	AHT30_get_t_h(temp_humi);
 	adcx = Get_Adc(ADC_CHANNEL_6);
 	SetTextFloat(0, 9, (float)lon, 5, 1);
 	SetTextFloat(0, 10, (float)lat, 5, 1);
@@ -905,8 +905,8 @@ void sendalldata()
 	int slider = vv2 * 100 / mmax;
 	SetSliderValue(0, 7, slider);
 	SetTextFloat(0, 21, vv2, 3, 1);
-	SetTextFloat(0, 11, r[0], 1, 1);
-	SetTextFloat(0, 12, r[1], 1, 0);
+	SetTextFloat(0, 11, temp_humi[0], 1, 1);
+	SetTextFloat(0, 12, temp_humi[1], 1, 0);
 
 	double add = adcx * 4 / 1000.000;
 	SetTextFloat(0, 19, add, 3, 1);
@@ -968,14 +968,14 @@ void sendalldata2()
 {
 	char buf[100] = {0};
 	PCout(13) = 0;
-	AHT30_get_t_h(r);
+	AHT30_get_t_h(temp_humi);
 	adcx = Get_Adc(ADC_CHANNEL_6);
 	// SetTextFloat(0,9,(float)lon,5,1);
 	// SetTextFloat(0,10,(float)lat,5,1);
 	double add = adcx * 4 / 1000.000;
 	SetTextFloat(12, 19, add, 3, 1);
-	SetTextFloat(12, 11, r[0], 1, 1);
-	SetTextFloat(12, 12, r[1], 1, 0);
+	SetTextFloat(12, 11, temp_humi[0], 1, 1);
+	SetTextFloat(12, 12, temp_humi[1], 1, 0);
 	double nowad2 = 0;
 	if (nowpulsegain == 1)
 	{

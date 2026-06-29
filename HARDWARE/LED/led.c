@@ -34,6 +34,6 @@ void LED_Init(void)
 	
     HAL_GPIO_WritePin(GPIOC,GPIO_PIN_13,GPIO_PIN_RESET);	//PB0置1，默认初始化后灯灭
     HAL_GPIO_WritePin(GPIOA,GPIO_PIN_5,GPIO_PIN_RESET);	//PB1置1，默认初始化后灯灭
-		PCout(13)=0;
+		PCout(13)=0;//buzzer off
 		PAout(5)=0;
 }

@@ -774,11 +774,11 @@ void updatedata()
 	// 判断是否ad大于阈值
 	if (vvv > coe[4])
 	{
-		PCout(13) = 1;
+		PCout(13) = 1;//buzzer on
 	}
 	else
 	{
-		PCout(13) = 0;
+		PCout(13) = 0;//buzzer off
 	}
 
 	//// 发送数据到4G模块
@@ -969,7 +969,7 @@ extern int nowpulsegain;
 void sendalldata2()
 {
 	char buf[100] = {0};
-	PCout(13) = 0;
+	PCout(13) = 0;//buzzer off
 	AHT30_get_t_h(temp_humi);
 	adcx = Get_Adc(ADC_CHANNEL_6);
 	// SetTextFloat(0,9,(float)lon,5,1);

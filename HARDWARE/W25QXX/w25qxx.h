@@ -136,12 +136,13 @@ void W25QXX_Write_NoCopy(u8* pBuffer,u32 WriteAddr,u16 NumByteToWrite);
 //#define MAX_DATA_COUNT     1048320UL// 1048320UL  // 最大数据计数（适配W25Q128容量，留冗余）
 
 // 新增宏定义（放在代码开头）
-#define MAX_DATA_COUNT  1048320UL        // Fast test: 2 sectors × 256 data
+#define MAX_DATA_COUNT  1048320UL  // Fast test: 2 sectors × 256 data（适配W25Q128容量，留冗余）
 #define DATA_PER_SECTOR 256        // Data per 4KB sector (fixed)
 #define SECTOR_SIZE     4096       // 4KB sector size (fixed)
 #define FLASH_START     0x3000     // Storage start address
 
 #define MAX_COUNT 			 MAX_DATA_COUNT    //436906
+
 // 全局变量（uint64_t类型）
 extern DATACOUNT_TYPE g_datacount ;  // 当前计数（RAM缓存，掉电前写入Flash）
 static uint32_t g_current_count_addr = COUNT_SECTOR_START;  // 下一个计数写入地址

@@ -703,8 +703,8 @@ void queryAll(void)
 	}
 	else
 	{
-// 核心：按扇区粒度计算打印范围（解决超过最大值后的顺序问题）
-#define DATA_PER_SECTOR 256 // 每个4KB扇区可存256个16字节数据（4096/16）
+		// 核心：按扇区粒度计算打印范围（解决超过最大值后的顺序问题）
+		//#define DATA_PER_SECTOR 256 // 每个4KB扇区可存256个16字节数据（4096/16）
 
 		// 步骤1：计算已擦除的扇区数（即循环覆盖的轮数）
 		// 总覆盖数据数 = g_datacount - MAX_DATA_COUNT

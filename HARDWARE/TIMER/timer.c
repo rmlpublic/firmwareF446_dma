@@ -60,12 +60,12 @@ uint8 cmd_buffer[CMD_MAX_SIZE]; // 通用命令缓存区
 #define PTR2U16(PTR) ((((uint8 *)(PTR))[0] << 8) | ((uint8 *)(PTR))[1])																// 从缓冲区取16位数据
 #define PTR2U32(PTR) ((((uint8 *)(PTR))[0] << 24) | (((uint8 *)(PTR))[1] << 16) | (((uint8 *)(PTR))[2] << 8) | ((uint8 *)(PTR))[3]) // 从缓冲区取32位数据
 
-//static volatile double ad_sum = 0.0;                    // AD值累加和
-//static volatile double final_ad_avg = 0.0;              // 最终平均值
-//static volatile double ad_sum_real = 0;
-//static volatile double final_real_ad = 0.0; 
-static volatile double final_ad_unscaled_avg = 0.0; 
-static volatile double ad_unscaled_sum = 0.0; 
+// static volatile double ad_sum = 0.0;                    // AD值累加和
+// static volatile double final_ad_avg = 0.0;              // 最终平均值
+// static volatile double ad_sum_real = 0;
+// static volatile double final_real_ad = 0.0;
+static volatile double final_ad_unscaled_avg = 0.0;
+static volatile double ad_unscaled_sum = 0.0;
 
 // 定义多项式的最大阶数
 #define MAX_DEGREE 10
@@ -85,7 +85,7 @@ u8 screennow = 0;
 u16 screencount = 0;
 int screenmax = 30;
 int f4g = 0;
-//u32 buzzerThreshold[1] = {65535}; // 未使用
+// u32 buzzerThreshold[1] = {65535}; // 未使用
 RTC_TimeTypeDef RTC_TimeStruct;
 RTC_DateTypeDef RTC_DateStruct;
 extern double mnormol;
@@ -687,56 +687,12 @@ void save_rad(double v)
 	sprintf(buf, "g_datacount:%llu\r\n", g);
 	Uart4send((uint8_t *)buf, strlen((char *)buf));
 }
-long int nowmulti[4] = {1, 42, 21000, 210000};
+// long int nowmulti[4] = {1, 42, 21000, 210000};
 long int multiup[3] = {3855700, 4128400, 0};
 long int multidown[3] = {69590, 4492, 0};
 int fmulti = 0;
 
-/**
- * @brief 根据当前 AD 值在多档位区间内切换档位，并设置通道选择
- * @note 该函数目前未被主流程调用，保留为备用档位切换策略
- */
-void getmulti()
-{
-	if (nowgear_idx == 0)
-	{
-		if (nowad > multiup[0])
-		{
-			nowgear_idx = 1;
-			vcount = 0;
-			GPIO1 = 1;
-			GPIO2 = 0;
-		}
-	}
-	else if (nowgear_idx == 1)
-	{
-		if (nowad > multiup[1])
-		{
-			nowgear_idx = 2;
-			vcount = 0;
-			GPIO1 = 1;
-			GPIO2 = 1;
-		}
-		if (nowad < multidown[0])
-		{
-			nowgear_idx = 0;
-			vcount = 0;
-			GPIO1 = 0;
-			GPIO2 = 0;
-		}
-	}
-	else if (nowgear_idx == 2)
-	{
-		if (nowad < multidown[1])
-		{
-			nowgear_idx = 1;
-			vcount = 0;
-			GPIO1 = 1;
-			GPIO2 = 0;
-		}
-	}
-}
-double vvv;
+double radio_value;
 /// @brief 更新数据，包括获取 GPS 数据、计算辐射值、发送数据到 4G 模块，并根据阈值控制蜂鸣器状态
 /// @note 该函数在2ms定时器中断中被周期性调用
 void updatedata()
@@ -764,14 +720,12 @@ void updatedata()
 
 	//// 根据nowad值通过线性插值获取辐射数据
 	vv = Gear_Data_Get_Rad_By_Linear_Interp(current_gain - 1, nowad);
-	vvv = vv; //*nowmulti[nowgear_idx];
-	if (vvv < 0)
+	radio_value = vv; //*nowmulti[nowgear_idx];
+	if (radio_value < 0)
 	{
-		vvv = 0;
+		radio_value = 0;
 	}
-	vdata[vcount++] = vvv;
-
-	// vv=abs(vv);
+	vdata[vcount++] = radio_value;
 
 	if (vcount >= 60)
 	{
@@ -780,13 +734,13 @@ void updatedata()
 		save_rad(v);
 	}
 	// 判断是否ad大于阈值
-	if (vvv > coe[4])
+	if (radio_value > coe[4])
 	{
-		PCout(13) = 1;//buzzer on
+		PCout(13) = 1; // buzzer on
 	}
 	else
 	{
-		PCout(13) = 0;//buzzer off
+		PCout(13) = 0; // buzzer off
 	}
 
 	//// 发送数据到4G模块
@@ -875,9 +829,9 @@ void sendalldatatomain()
 	// SetTextFloat(0,8,(float)height,1,1);
 	double vv2 = 0;
 	int mmax = 200;
-	if (vvv < 1)
+	if (radio_value < 1)
 	{
-		vv2 = vvv * 1000;
+		vv2 = radio_value * 1000;
 		SetTextValue(0, 14, (unsigned char *)"nGy/h");
 		if (vv2 < 200)
 		{
@@ -890,23 +844,23 @@ void sendalldatatomain()
 			mmax = 1000;
 		}
 	}
-	else if (vvv > 1000000)
+	else if (radio_value > 1000000)
 	{
-		vv2 = vvv / 1000000.000;
+		vv2 = radio_value / 1000000.000;
 		mmax = 1000;
 		SetTextInt32(0, 17, 1000, 1, 1);
 		SetTextValue(0, 14, (unsigned char *)"Gy/h");
 	}
-	else if (vvv > 1000)
+	else if (radio_value > 1000)
 	{
-		vv2 = vvv / 1000.000;
+		vv2 = radio_value / 1000.000;
 		mmax = 1000;
 		SetTextInt32(0, 17, 1000, 1, 1);
 		SetTextValue(0, 14, (unsigned char *)"mGy/h");
 	}
 	else
 	{
-		vv2 = vvv;
+		vv2 = radio_value;
 		mmax = 1000;
 		SetTextInt32(0, 17, 1000, 1, 1);
 		SetTextValue(0, 14, (unsigned char *)"μGy/h");
@@ -920,6 +874,53 @@ void sendalldatatomain()
 	double add = adcx * 4 / 1000.000;
 	SetTextFloat(0, 19, add, 3, 1);
 }
+void sendalldatatodebug()
+{
+	SetTextInt32(14, 1, nowad, 1, 1);
+	SetTextInt32(14, 3, current_gain, 1, 1);
+
+	double vv2 = 0;
+	if (radio_value < 1)
+	{
+		vv2 = radio_value * 1000;
+		SetTextValue(14, 7, (unsigned char *)"nGy/h");
+	}
+	else if (radio_value > 1000000)
+	{
+		vv2 = radio_value / 1000000.000;
+
+		SetTextValue(14, 7, (unsigned char *)"Gy/h");
+	}
+	else if (radio_value > 1000)
+	{
+		vv2 = radio_value / 1000.000;
+
+		SetTextValue(14, 7, (unsigned char *)"mGy/h");
+	}
+	else
+	{
+		vv2 = radio_value;
+
+		SetTextValue(14, 7, (unsigned char *)"μGy/h");
+	}
+	SetTextFloat(14, 6, vv2, 3, 1);
+	if (current_gain == 1)
+	{
+		SetTextValue(14, 4, (unsigned char *)"X1");
+	}
+	else if (current_gain == 2)
+	{
+		SetTextValue(14, 4, (unsigned char *)"X42");
+	}
+	else if (current_gain == 3)
+	{
+		// SetTextValue(14,4,"X21000");
+		SetTextValue(14, 4, (unsigned char *)"X420");
+	}
+
+	// SetTextValue(14,3,"");
+}
+
 // 定义保存最大三个AD值的数组，初始化为0
 static double ad_max_three[3] = {0};
 void clar_ad_max_three()
@@ -974,10 +975,10 @@ extern int nowpulsegain;
  * @brief 更新脉冲模式下的显示与调试信息，并发送最大峰值计算结果
  * HAL_TIM_PeriodElapsedCallback() 中断中调用此函数
  */
-void sendalldata2()
+void sendalldatatopulse()
 {
 	char buf[100] = {0};
-	PCout(13) = 0;//buzzer off
+	PCout(13) = 0; // buzzer off
 	AHT30_get_t_h(temp_humi);
 	adcx = Get_Adc(ADC_CHANNEL_6);
 	// SetTextFloat(0,9,(float)lon,5,1);
@@ -1078,7 +1079,7 @@ void sendalldata2()
 		SetTextValue(12, 4, "等待脉冲");
 	}
 
-	sprintf(buf, "sendalldata2:%f,%d,%d,%d\r\n", nowad2, nowadpulse, statepulse, fpulse); //,ad_max_three[0],ad_max_three[1],ad_max_three[2]
+	sprintf(buf, "sendalldatatopulse:%f,%d,%d,%d\r\n", nowad2, nowadpulse, statepulse, fpulse); //,ad_max_three[0],ad_max_three[1],ad_max_three[2]
 	Uart4send((uint8_t *)buf, strlen((char *)buf));
 }
 int clickcount = 0;
@@ -1232,7 +1233,7 @@ uint16_t gear_cooldown_cnt = 0;						  // 冷却计数器
  */
 void Timer2ms_Callback(void)
 {
-	double ad_raw = ADS1256_GetAdc(0);	// ADS1256 原始 AD 值
+	double ad_raw = ADS1256_GetAdc(0); // ADS1256 原始 AD 值
 
 	// ===================== 档位冷却计时 =====================
 	if (gear_cooldown_en == 1)
@@ -1261,7 +1262,7 @@ void Timer2ms_Callback(void)
 
 		// 1. 获取未经过PGA缩放的AD值，用于调整外部放大器挡位。
 		// 先调整外部放大器挡位，挡位不合适再用PGA调整。
-		double unscaled_ad = ad_raw; 
+		double unscaled_ad = ad_raw;
 		if (current_pga == PGA_GAIN_16)
 		{
 			unscaled_ad /= 16;
@@ -1364,7 +1365,7 @@ void Timer2ms_Callback(void)
 		// 每10个2ms采集一次，采集40次（约8秒）计数400后计算平均值
 		if (collect_cnt % 10 == 0)
 		{
-			double unscaled_ad2 = ad_raw; //使用独立临时变量避免干扰
+			double unscaled_ad2 = ad_raw; // 使用独立临时变量避免干扰
 			if (current_pga == PGA_GAIN_16)
 			{
 				unscaled_ad2 /= 16;
@@ -1472,7 +1473,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 			}
 			else
 			{
-				sendalldata2();
+				sendalldatatopulse();
 			}
 		}
 		else if (fflash == 2)
@@ -1482,49 +1483,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		}
 		else if (fflash == 3)
 		{
-			SetTextInt32(14, 1, nowad, 1, 1);
-			SetTextInt32(14, 3, current_gain, 1, 1);
-
-			double vv2 = 0;
-			if (vvv < 1)
-			{
-				vv2 = vvv * 1000;
-				SetTextValue(14, 7, (unsigned char *)"nGy/h");
-			}
-			else if (vvv > 1000000)
-			{
-				vv2 = vvv / 1000000.000;
-
-				SetTextValue(14, 7, (unsigned char *)"Gy/h");
-			}
-			else if (vvv > 1000)
-			{
-				vv2 = vvv / 1000.000;
-
-				SetTextValue(14, 7, (unsigned char *)"mGy/h");
-			}
-			else
-			{
-				vv2 = vvv;
-
-				SetTextValue(14, 7, (unsigned char *)"μGy/h");
-			}
-			SetTextFloat(14, 6, vv2, 3, 1);
-			if (current_gain == 1)
-			{
-				SetTextValue(14, 4, (unsigned char *)"X1");
-			}
-			else if (current_gain == 2)
-			{
-				SetTextValue(14, 4, (unsigned char *)"X42");
-			}
-			else if (current_gain == 3)
-			{
-				// SetTextValue(14,4,"X21000");
-				SetTextValue(14, 4, (unsigned char *)"X420");
-			}
-
-			// SetTextValue(14,3,"");
+			sendalldatatodebug();
 		}
 		else if (fflash == 4)
 		{

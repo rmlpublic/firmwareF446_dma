@@ -31,7 +31,10 @@
 
 //#define ADS_SAMPLE_INTERVAL   (uint16_t)(10 / TIMER_PERIOD_MS)              // 4次(10ms，匹配100sps)
 
-// 档位定义（1-4档，顺次切换，不可跳档）
+#define GAIN_GPIO1 30       //42倍运放实际放大30倍
+#define GAIN_GPIO2 1000     //高阻值运放理论放大1000倍，实际未用
+#define GAIN_4051_CH0 10    //CD4051通道0对应的放大倍数，实际放大10倍???电路上
+
 // 档位定义（1-4档，顺次切换，不可跳档）
 typedef enum {
     GAIN_LEVEL_1 = 1,  // ×1

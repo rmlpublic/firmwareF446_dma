@@ -817,7 +817,7 @@ void updatedata()
  * @note 仅用于将当前测量结果显示到触摸屏界面
  * timer4中断和串口屏定时处理里面 调用此函数
  */
-void sendalldatatomain()
+void sendalldatatomain(void)
 {
 	// Uart4SendString("sendalldatatomain\r\n");
 	//	updatedata();
@@ -874,7 +874,7 @@ void sendalldatatomain()
 	double add = adcx * 4 / 1000.000;
 	SetTextFloat(0, 19, add, 3, 1);
 }
-void sendalldatatodebug()
+void sendalldatatodebug(void)
 {
 	SetTextInt32(14, 1, nowad, 1, 1);
 	SetTextInt32(14, 3, current_gain, 1, 1);
@@ -975,7 +975,7 @@ extern int nowpulsegain;
  * @brief 更新脉冲模式下的显示与调试信息，并发送最大峰值计算结果
  * HAL_TIM_PeriodElapsedCallback() 中断中调用此函数
  */
-void sendalldatatopulse()
+void sendalldatatopulse(void)
 {
 	char buf[100] = {0};
 	PCout(13) = 0; // buzzer off
@@ -1091,7 +1091,7 @@ u8 flagwake = 1;
 /**
  * @brief 从 FLASH 读取配置参数并初始化界面控件显示
  */
-void readConfig()
+void readConfig(void)
 {
 	W25QXX_Read((u8 *)coe, 0, 40);
 	// W25QXX_Read((u8*)coe2,0,40);
@@ -1132,8 +1132,8 @@ u16 pwcount = 0;
 u16 countcd4051 = 0;
 
 /**
- * @brief 切换档位函数（需你根据硬件实现）
- * @param gain 目标档位（1-4）
+ * @brief 切换外部硬件放大档位函数（需你根据硬件实现）
+ * @param gain 目标档位（1-3）
  */
 void change_gain(GainLevel gain)
 {
@@ -1170,11 +1170,9 @@ static uint32_t get_gain_multiple(GainLevel gain)
 	case GAIN_LEVEL_1:
 		return 1;
 	case GAIN_LEVEL_2:
-		return 42;
+		return GAIN_GPIO1;
 	case GAIN_LEVEL_3:
-		return 420;
-		// return 21000;
-	// case GAIN_LEVEL_4: return 210000;
+		return GAIN_GPIO1 * GAIN_4051_CH0;
 	default:
 		return 1;
 	}
@@ -1258,62 +1256,64 @@ void Timer2ms_Callback(void)
 			work_state = STATE_CHECK_PGA;
 			break;
 		}
-		// ========================================================================
+		
 
-		// 1. 获取未经过PGA缩放的AD值，用于调整外部放大器挡位。
-		// 先调整外部放大器挡位，挡位不合适再用PGA调整。
-		double unscaled_ad = ad_raw;
-		if (current_pga == PGA_GAIN_16)
-		{
-			unscaled_ad /= 16;
-		}
+		{// ================= 外部放大器调整挡位 ============================
+			// 1. 获取未经过PGA缩放的AD值，用于调整外部放大器挡位。
+			// 先调整外部放大器挡位，挡位不合适再用PGA调整。
+			double unscaled_ad = ad_raw;
+			if (current_pga == PGA_GAIN_16)
+			{
+				unscaled_ad /= 16;
+			}
 
-		// 2. 判断是否需要升档
-		if (current_gain == GAIN_LEVEL_1 && unscaled_ad >= GAIN1_UP_THRESHOLD)
-		{
-			current_gain = GAIN_LEVEL_2;
-			change_gain(current_gain);
-			wait_cnt = 0;
-			work_state = STATE_WAIT_GAIN_STABLE;
+			// 2. 判断是否需要升档
+			if (current_gain == GAIN_LEVEL_1 && unscaled_ad >= GAIN1_UP_THRESHOLD)
+			{
+				current_gain = GAIN_LEVEL_2;
+				change_gain(current_gain);
+				wait_cnt = 0;
+				work_state = STATE_WAIT_GAIN_STABLE;
 
-			// ========= 切换档位 → 启动冷却 =========
-			gear_cooldown_en = 1;
-			gear_cooldown_cnt = 0;
-		}
-		else if (current_gain == GAIN_LEVEL_2 && unscaled_ad >= GAIN2_UP_THRESHOLD)
-		{
-			current_gain = GAIN_LEVEL_3;
-			change_gain(current_gain);
-			wait_cnt = 0;
-			work_state = STATE_WAIT_GAIN_STABLE;
+				// ========= 切换档位 → 启动冷却 =========
+				gear_cooldown_en = 1;
+				gear_cooldown_cnt = 0;
+			}
+			else if (current_gain == GAIN_LEVEL_2 && unscaled_ad >= GAIN2_UP_THRESHOLD)
+			{
+				current_gain = GAIN_LEVEL_3;
+				change_gain(current_gain);
+				wait_cnt = 0;
+				work_state = STATE_WAIT_GAIN_STABLE;
 
-			gear_cooldown_en = 1;
-			gear_cooldown_cnt = 0;
-		}
-		else if (current_gain == GAIN_LEVEL_3 && unscaled_ad <= GAIN3_DOWN_THRESHOLD)
-		{
-			current_gain = GAIN_LEVEL_2;
-			change_gain(current_gain);
-			wait_cnt = 0;
-			work_state = STATE_WAIT_GAIN_STABLE;
+				gear_cooldown_en = 1;
+				gear_cooldown_cnt = 0;
+			}
+			else if (current_gain == GAIN_LEVEL_3 && unscaled_ad <= GAIN3_DOWN_THRESHOLD)
+			{
+				current_gain = GAIN_LEVEL_2;
+				change_gain(current_gain);
+				wait_cnt = 0;
+				work_state = STATE_WAIT_GAIN_STABLE;
 
-			gear_cooldown_en = 1;
-			gear_cooldown_cnt = 0;
-		}
-		else if (current_gain == GAIN_LEVEL_2 && unscaled_ad <= GAIN2_DOWN_THRESHOLD)
-		{
-			current_gain = GAIN_LEVEL_1;
-			change_gain(current_gain);
-			wait_cnt = 0;
-			work_state = STATE_WAIT_GAIN_STABLE;
+				gear_cooldown_en = 1;
+				gear_cooldown_cnt = 0;
+			}
+			else if (current_gain == GAIN_LEVEL_2 && unscaled_ad <= GAIN2_DOWN_THRESHOLD)
+			{
+				current_gain = GAIN_LEVEL_1;
+				change_gain(current_gain);
+				wait_cnt = 0;
+				work_state = STATE_WAIT_GAIN_STABLE;
 
-			gear_cooldown_en = 1;
-			gear_cooldown_cnt = 0;
-		}
-		// 4. 无需切换档位
-		else
-		{
-			work_state = STATE_CHECK_PGA;
+				gear_cooldown_en = 1;
+				gear_cooldown_cnt = 0;
+			}
+			// 4. 无需切换档位
+			else
+			{
+				work_state = STATE_CHECK_PGA;
+			}
 		}
 		break;
 

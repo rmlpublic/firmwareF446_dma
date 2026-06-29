@@ -130,9 +130,6 @@ void downpage()
 	readpage(nowpage, nowgaintx);
 }
 extern u32 nowadpulse;
-/// @brief 处理按钮弹起事件，根据屏幕ID和控件ID执行相应的操作
-/// @param scid 屏幕ID，用于区分不同的屏幕界面
-/// @param cid 控件ID，用于区分不同的按钮或控件
 /*
 0	主界面.tft
 1	设置.tft
@@ -152,12 +149,16 @@ extern u32 nowadpulse;
 15	Screen15.tft 
 16	Screen16.tft
 */
+
+/// @brief 处理按钮弹起事件，根据屏幕ID和控件ID执行相应的操作
+/// @param scid 屏幕ID，用于区分不同的屏幕界面
+/// @param cid 控件ID，用于区分不同的按钮或控件
 void pbclicked(int scid, int cid)
 {
 	if (scid == 0)// 主界面
 	{
 		ftimer = 0;
-		if (cid == 1)
+		if (cid == 1)//脉冲模式
 		{
 			change_gain(GAIN_LEVEL_1);
 			SetScreen(12);
@@ -180,16 +181,16 @@ void pbclicked(int scid, int cid)
 			fpulse = 1;
 			fflash = 1;
 		}
-		else if (cid == 13)
+		else if (cid == 13)//设置界面
 		{
 			fflash = 4;
 			SetScreen(9);
 		}
+		
 	}
 	else if (scid == 1)// 设置界面
 	{
-
-		if (cid == 2)
+		if (cid == 2)//返回主界面
 		{
 			ftimer = 1;
 			startTimer();
@@ -199,6 +200,7 @@ void pbclicked(int scid, int cid)
 		{
 			ftimer = 0;
 		}
+
 		if (cid == 1)
 		{
 			fflash = 3;
@@ -399,7 +401,7 @@ void pbclicked(int scid, int cid)
 		if (cid == 1)
 		{
 			u8 index = 1;
-			W25QXX_Read(&index, COE_INDEX, 8);
+			W25QXX_Read(&index, COE_INDEX, 8);//？？？？越界？bug？
 			for (int i = 0; i < 4; i++)
 			{
 				if (index == 1)

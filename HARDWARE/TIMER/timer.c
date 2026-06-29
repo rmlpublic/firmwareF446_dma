@@ -731,6 +731,7 @@ void getmulti()
 }
 double vvv;
 /// @brief 更新数据，包括获取 GPS 数据、计算辐射值、发送数据到 4G 模块，并根据阈值控制蜂鸣器状态
+/// @note 该函数在2ms定时器中断中被周期性调用
 void updatedata()
 {
 	// IWDG_Feed();

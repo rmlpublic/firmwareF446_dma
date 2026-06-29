@@ -9,7 +9,7 @@
 #include "timer.h"
 #include "delay.h"
 #include "value.h"
-double coe[5] = {0, 0.0001, 0, 0, 65535};
+double coe[5] = {0, 0.0001, 0, 0, 65535};///coe[4]£º¸æ¾¯ãÐÖµ
 double coe2[4] = {0, 0.0001, 0, 0};
 double coe3[4] = {0, 0.0001, 0, 0};
 double coe4[4] = {0, 0.0001, 0, 0};

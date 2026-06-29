@@ -62,12 +62,6 @@ static volatile PgaGain current_pga = PGA_GAIN_1;       // µ±Ç°PGAÔöÒæ£¨³õÊ¼¡Á1£
 static volatile WorkState work_state = STATE_CHECK_GAIN;// µ±Ç°¹¤×÷×´Ì¬
 static volatile uint16_t wait_cnt = 0;                  // µÈ´ý¼ÆÊý£¨50ms/20ms£©
 static volatile uint16_t collect_cnt = 0;               // ²É¼¯¼ÆÊý£¨40´Î£©
-static volatile double ad_sum = 0.0;                    // ADÖµÀÛ¼ÓºÍ
-static volatile double final_ad_avg = 0.0;              // ×îÖÕÆ½¾ùÖµ
-static volatile double ad_raw_sum = 0.0; 
-static volatile double ad_sum_real = 0;
-static volatile double final_ad_scaled_avg = 0.0; 
-static volatile double final_real_ad = 0.0; 
 // µµÎ»ÇÐ»»ãÐÖµ£¨ÑÏ¸ñ°´ÒªÇó¶¨Òå£©
 #define GAIN1_UP_THRESHOLD    4833000    // 1µµÉý2µµ£º¡Ý3.0V
 #define GAIN2_UP_THRESHOLD    5033000    // 2µµÉý3µµ£º¡Ý3.1V

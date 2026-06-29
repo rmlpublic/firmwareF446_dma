@@ -60,6 +60,13 @@ uint8 cmd_buffer[CMD_MAX_SIZE]; // 通用命令缓存区
 #define PTR2U16(PTR) ((((uint8 *)(PTR))[0] << 8) | ((uint8 *)(PTR))[1])																// 从缓冲区取16位数据
 #define PTR2U32(PTR) ((((uint8 *)(PTR))[0] << 24) | (((uint8 *)(PTR))[1] << 16) | (((uint8 *)(PTR))[2] << 8) | ((uint8 *)(PTR))[3]) // 从缓冲区取32位数据
 
+//static volatile double ad_sum = 0.0;                    // AD值累加和
+//static volatile double final_ad_avg = 0.0;              // 最终平均值
+//static volatile double ad_sum_real = 0;
+//static volatile double final_real_ad = 0.0; 
+static volatile double final_ad_unscaled_avg = 0.0; 
+static volatile double ad_unscaled_sum = 0.0; 
+
 // 定义多项式的最大阶数
 #define MAX_DEGREE 10
 u8 fgetu3 = 0;
@@ -78,7 +85,7 @@ u8 screennow = 0;
 u16 screencount = 0;
 int screenmax = 30;
 int f4g = 0;
-u32 buzzerThreshold[1] = {65535};
+//u32 buzzerThreshold[1] = {65535}; // 未使用
 RTC_TimeTypeDef RTC_TimeStruct;
 RTC_DateTypeDef RTC_DateStruct;
 extern double mnormol;
@@ -184,7 +191,7 @@ double string_to_double(const char *str, int len)
  * @param uppercase 1 表示使用大写字母 A-F，0 表示小写
  * @param with_prefix 1 表示输出带 0x 前缀
  */
-void print_char_array_as_hex(u8 *data, size_t length, int uppercase, int with_prefix)
+void print_char_array_as_hex(u8 *data, size_t length, int uppercase, int with_prefix) // 未使用
 {
 	if (data == NULL || length == 0)
 	{
@@ -1225,9 +1232,7 @@ uint16_t gear_cooldown_cnt = 0;						  // 冷却计数器
  */
 void Timer2ms_Callback(void)
 {
-	double ad_raw = 0.0;		   // ADS1256 原始 AD 值
-	double real_voltage = 0.0;	   // 当前档位+PGA 的实际电压
-	double real_voltage_raw = 0.0; // 未缩放的电压值
+	double ad_raw = ADS1256_GetAdc(0);	// ADS1256 原始 AD 值
 
 	// ===================== 档位冷却计时 =====================
 	if (gear_cooldown_en == 1)
@@ -1254,16 +1259,16 @@ void Timer2ms_Callback(void)
 		}
 		// ========================================================================
 
-		// 1. 读取AD原始值，转换为真实电压
-		ad_raw = ADS1256_GetAdc(0);
+		// 1. 获取未经过PGA缩放的AD值，用于调整外部放大器挡位。
+		// 先调整外部放大器挡位，挡位不合适再用PGA调整。
+		double unscaled_ad = ad_raw; 
 		if (current_pga == PGA_GAIN_16)
 		{
-			ad_raw /= 16;
+			unscaled_ad /= 16;
 		}
-		real_voltage = calc_real_voltage(ad_raw);
 
 		// 2. 判断是否需要升档
-		if (current_gain == GAIN_LEVEL_1 && ad_raw >= GAIN1_UP_THRESHOLD)
+		if (current_gain == GAIN_LEVEL_1 && unscaled_ad >= GAIN1_UP_THRESHOLD)
 		{
 			current_gain = GAIN_LEVEL_2;
 			change_gain(current_gain);
@@ -1274,7 +1279,7 @@ void Timer2ms_Callback(void)
 			gear_cooldown_en = 1;
 			gear_cooldown_cnt = 0;
 		}
-		else if (current_gain == GAIN_LEVEL_2 && ad_raw >= GAIN2_UP_THRESHOLD)
+		else if (current_gain == GAIN_LEVEL_2 && unscaled_ad >= GAIN2_UP_THRESHOLD)
 		{
 			current_gain = GAIN_LEVEL_3;
 			change_gain(current_gain);
@@ -1284,7 +1289,7 @@ void Timer2ms_Callback(void)
 			gear_cooldown_en = 1;
 			gear_cooldown_cnt = 0;
 		}
-		else if (current_gain == GAIN_LEVEL_3 && ad_raw <= GAIN3_DOWN_THRESHOLD)
+		else if (current_gain == GAIN_LEVEL_3 && unscaled_ad <= GAIN3_DOWN_THRESHOLD)
 		{
 			current_gain = GAIN_LEVEL_2;
 			change_gain(current_gain);
@@ -1294,7 +1299,7 @@ void Timer2ms_Callback(void)
 			gear_cooldown_en = 1;
 			gear_cooldown_cnt = 0;
 		}
-		else if (current_gain == GAIN_LEVEL_2 && ad_raw <= GAIN2_DOWN_THRESHOLD)
+		else if (current_gain == GAIN_LEVEL_2 && unscaled_ad <= GAIN2_DOWN_THRESHOLD)
 		{
 			current_gain = GAIN_LEVEL_1;
 			change_gain(current_gain);
@@ -1322,7 +1327,6 @@ void Timer2ms_Callback(void)
 		break;
 
 	case STATE_CHECK_PGA:
-		ad_raw = ADS1256_GetAdc(0);
 		if (ad_raw >= PGA_HIGH_THRESHOLD && current_pga != PGA_GAIN_1)
 		{
 			current_pga = PGA_GAIN_1;
@@ -1340,9 +1344,7 @@ void Timer2ms_Callback(void)
 		else
 		{
 			collect_cnt = 0;
-			ad_sum = 0.0;
-			ad_raw_sum = 0.0;
-			ad_sum_real = 0.0;
+			ad_unscaled_sum = 0.0;
 			work_state = STATE_COLLECT_AVG;
 		}
 		break;
@@ -1353,9 +1355,7 @@ void Timer2ms_Callback(void)
 		{
 			wait_cnt = 0;
 			collect_cnt = 0;
-			ad_sum = 0.0;
-			ad_raw_sum = 0.0;
-			ad_sum_real = 0.0;
+			ad_unscaled_sum = 0.0;
 			work_state = STATE_COLLECT_AVG;
 		}
 		break;
@@ -1364,35 +1364,28 @@ void Timer2ms_Callback(void)
 		// 每10个2ms采集一次，采集40次（约8秒）计数400后计算平均值
 		if (collect_cnt % 10 == 0)
 		{
-			ad_raw = ADS1256_GetAdc(0);
+			double unscaled_ad2 = ad_raw; //使用独立临时变量避免干扰
 			if (current_pga == PGA_GAIN_16)
 			{
-				ad_raw /= 16;
+				unscaled_ad2 /= 16;
 			}
-			real_voltage = calc_real_voltage(ad_raw);
-			real_voltage_raw = calc_voltage(ad_raw);
-			ad_sum += real_voltage;
-			ad_raw_sum += ad_raw;
-			ad_sum_real += real_voltage_raw;
+
+			ad_unscaled_sum += unscaled_ad2;
 		}
 		collect_cnt++;
 
 		if (collect_cnt >= 400)
 		{
-			final_ad_avg = ad_sum / 40.0;
-			final_ad_scaled_avg = ad_raw_sum / 40.0;
-			final_real_ad = ad_sum_real / 40.0;
+			final_ad_unscaled_avg = ad_unscaled_sum / 40.0;
 			collect_cnt = 0;
-			ad_sum = 0.0;
-			ad_raw_sum = 0;
-			ad_sum_real = 0;
+			ad_unscaled_sum = 0;
 			work_state = STATE_OUTPUT_RESULT;
 		}
 		break;
 
 	case STATE_OUTPUT_RESULT:
 		work_state = STATE_CHECK_GAIN;
-		nowad = final_ad_scaled_avg;
+		nowad = final_ad_unscaled_avg;
 		nowadpulse = nowad;
 
 		if (current_gain == GAIN_LEVEL_1)
@@ -1428,8 +1421,6 @@ void AD_Gain_PGA_Init(void)
 	work_state = STATE_CHECK_GAIN;
 	wait_cnt = 0;
 	collect_cnt = 0;
-	ad_sum = 0.0;
-	final_ad_avg = 0.0;
 	change_gain(GAIN_LEVEL_1); // 初始切换到1档
 	change_pga(PGA_GAIN_1);	   // 初始禁用PGA
 }

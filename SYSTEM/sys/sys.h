@@ -56,6 +56,19 @@ typedef __I uint32_t vuc32;
 typedef __I uint16_t vuc16; 
 typedef __I uint8_t vuc8;  
 	 
+
+// 核心宏定义（确保数值准确）
+#define GEAR_TOTAL_NUM     3        // 增益档位数
+#define ADJUST_PARAM_NUM   5        // 校准挡位个数
+
+//#define PAIR_TOTAL_NUM     25      // 每档总组数
+//#define DOUBLE_BYTE_LEN    8       // double类型占用的字节数
+//#define PAIR_BYTE_LEN      (2 * DOUBLE_BYTE_LEN)  // 每组AD_Radiation_Pair占用字节数（16字节）
+//#define GEAR_BYTE_LEN      (25 * PAIR_BYTE_LEN)   // 每档占用Flash总字节数（400字节）
+//#define IS_VALID_PAIR(pair)  ((pair).ad_value != 0.0 || (pair).radiation_value != 0.0) // 有效数据判断宏
+//#define GEAR_PAIR_BYTE_LEN (2 * DOUBLE_BYTE_LEN)  // 每组2个double=16字节
+//#define GEAR_TOTAL_BYTE_LEN (PAIR_TOTAL_NUM * GEAR_PAIR_BYTE_LEN)  // 单档位总字节数=400
+
 //位带操作,实现51类似的GPIO控制功能
 //具体实现思想,参考<<CM3权威指南>>第五章(87页~92页).M4同M3类似,只是寄存器地址变了.
 //IO口操作宏定义

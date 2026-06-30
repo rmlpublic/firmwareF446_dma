@@ -68,23 +68,8 @@ void readpage(int page, int gain)
 {
 
 	SetTextValue(13, 23, " ");
-	// Gear_Data_Sort_All_By_AD();
-	// Gear_Data_Read_From_W25QXX(gain-1);
-	Gear_Data *current_gear = &four_gears[gain - 1];
-	for (int i = 0; i < 4; i++)
-	{
-		SetTextInt32(13, txid[i], page * 4 + i, 0, 1);
-		SetTextInt32(13, txs1[i], current_gear->pair[i + page * 4].ad_value, 0, 1);
-		SetTextFloat(13, txs2[i], current_gear->pair[i + page * 4].radiation_value, 3, 0);
-		char buf[100];
-		uint8_t gear_idx = gain - 1;
-		uint8_t pair_idx = i + page * 4;
-		double ad_val = current_gear->pair[i + page * 4].ad_value;
-		double rad_val = current_gear->pair[i + page * 4].radiation_value;
-		sprintf(buf, "#G 0 %d %d %.6f %.6f\r\n", gear_idx, pair_idx, ad_val, rad_val);
-		// Uart4send((uint8_t *)buf, strlen((char *)buf));
-	}
-	SetTextValue(13, 23, "读取成功");
+
+	SetTextValue(13, 23, "");
 	delay_ms(500);
 	SetTextValue(13, 23, " ");
 }
@@ -93,24 +78,14 @@ void savegear()
 {
 	// Gear_Data_Write_To_W25QXX(gear_idx,pair_idx,ad,radiation_value);
 	SetTextValue(13, 23, " ");
-	Gear_Data_Sort_All_By_AD();
+	//Gear_Data_Sort_All_By_AD();
 	fsavegear = 1;
 	//	Gear_Data_Cycle_Write_All_To_W25QXX();
 	//	SetTextValue(13,23,"保存成功");
 	//	delay_ms(500);
 	//	SetTextValue(13,23," ");
 }
-void cleargain()
-{
 
-	for (uint8_t pair_idx = 0; pair_idx < PAIR_TOTAL_NUM - 1; pair_idx++)
-	{
-		// 读取当前组的缓存数据
-		four_gears[nowgaintx - 1].pair[pair_idx].ad_value = 0;
-		four_gears[nowgaintx - 1].pair[pair_idx].radiation_value = 0;
-	}
-	fsavegear = 1;
-}
 void uppage()
 {
 	nowpage++;
@@ -578,8 +553,6 @@ void pbclicked(int scid, int cid)
 	{
 		if (cid == 21)
 		{
-			Gear_Data_All_Init_From_W25QXX(0);
-			readpage(nowpage, nowgaintx);
 		}
 		else if (cid == 22)
 		{
@@ -607,7 +580,7 @@ void pbclicked(int scid, int cid)
 		}
 		else if (cid == 24)
 		{
-			cleargain();
+			//cleargain();
 		}
 	}
 	else if (scid == 14)// Screen14界面
@@ -683,28 +656,7 @@ void pbclicked(int scid, int cid)
 
 void getnowtxid(int cid, double value)
 {
-	char buf[100];
-	for (int i = 0; i < 4; i++)
-	{
-		if (cid == txs1[i])
-		{
-			four_gears[nowgaintx - 1].pair[i + nowpage * 4].ad_value = value;
-			sprintf(buf, "getnowtxid ad_value:%d ,%f,%d,%d\r\n", cid, value, nowgaintx, i + nowpage * 4);
-			Uart4send((uint8_t *)buf, strlen(buf));
-			SetTextFloat(13, 23, value, 3, 0);
-			delay_ms(500);
-			SetTextValue(13, 23, " ");
-		}
-		else if (cid == txs2[i])
-		{
-			four_gears[nowgaintx - 1].pair[i + nowpage * 4].radiation_value = value;
-			sprintf(buf, "getnowtxid radiation_value:%d ,%f,%d,%d\r\n", cid, value, nowgaintx, i + nowpage * 4);
-			Uart4send((uint8_t *)buf, strlen(buf));
-			SetTextFloat(13, 23, value, 3, 0);
-			delay_ms(500);
-			SetTextValue(13, 23, " ");
-		}
-	}
+
 }
 void textChanged(int scid, int cid, double value)
 {

@@ -57,11 +57,6 @@ extern u16 W25QXX_TYPE;					//定义W25QXX芯片型号
 #define W25X_Enable4ByteAddr    0xB7
 #define W25X_Exit4ByteAddr      0xE9
 
-#define FLASH_START_ADDR 0x00002000
-#define FLASH_TOTAL_SIZE 0x1000000
-#define USED_SIZE_LIMIT  0xA00008
-//#define DOUBLE_SIZE      8
-
 
 //FLASH数据存储结构：
 #define ADDR_COE 0
@@ -80,7 +75,6 @@ extern u16 W25QXX_TYPE;					//定义W25QXX芯片型号
 #define ADDR_MN 200
 #define ADDR_MP 208
 
-
 #define ADDR_COE2_END 240
 #define ADDR_COE3 250
 #define ADDR_COE3_START 282
@@ -89,8 +83,16 @@ extern u16 W25QXX_TYPE;					//定义W25QXX芯片型号
 #define ADDR_COE4_START 332
 #define ADDR_COE4_END 340
 
-#define ADDR_START_TIME 1000
+#define ADDR_START_TIME 1000    //十进制
 #define ADDR_COUNT 1008
+
+#define ADDR_COMPENSATION 1016 //挡位数据调整系数，共5档，每档8字节(double)
+
+#define FLASH_START_ADDR 0x00002000
+#define FLASH_TOTAL_SIZE 0x1000000
+#define USED_SIZE_LIMIT  0xA00008
+//#define DOUBLE_SIZE      8
+
 
 extern uint64_t datacount;
 void W25QXX_Init(void);

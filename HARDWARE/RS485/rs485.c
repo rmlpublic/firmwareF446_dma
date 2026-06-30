@@ -389,20 +389,7 @@ extern double pa5multi[2];
 
 void processGear(uint8_t **tokens, u16 len)
 {
-	u16 id = tokens[1][0];
-	//char buf[100];
-	if (id != nowid)
-	{
-		return;
-	}
-	int gear_idx = strToInt(tokens[2]);
-	int pair_idx = strToInt(tokens[3]);
-	float ad = strToFloat(tokens[4]);
-	float radiation_value = strToFloat(tokens[5]);
-	int ii = Gear_Data_Write_To_W25QXX(gear_idx, pair_idx, ad, radiation_value);
-	// sprintf(buf, "Gear_Data_Write_To_W25QXX=%d %f %f\r\n",ii,ad,radiation_value);
-	// Uart4send((uint8_t *)buf, strlen((char *)buf));
-	Gear_Data_Print_One_Pair(gear_idx, pair_idx, ad, radiation_value);
+
 }
 
 void processPassword(uint8_t **tokens, u16 len)
@@ -518,7 +505,7 @@ const uint8_t *combineTimeTokenAndPrint(uint8_t *tokens[MAX_TOKENS], uint8_t tok
 	// 成功返回const uint8_t*，直接供Time64_ParseString解析
 	return g_timeCombineBuf;
 }
-/// @brief 查找指定
+/// @brief 查找与指定计数后面紧接的记录
 /// @param tokens 
 /// @param tokenCount 
 /// @param idx1 
@@ -1341,13 +1328,6 @@ void processQuery(uint8_t **tokens, u16 len)
 	else if (type == 'g')
 	{
 
-		int ii = Gear_Data_All_Init_From_W25QXX(1);
-		Gear_Data_Preprocess(0);
-		Gear_Data_Preprocess(1);
-		Gear_Data_Preprocess(2);
-		Gear_Data_Preprocess(3);
-		// sprintf(buf, "#R Gear_Data_All_Init_From_W25QXX=%d\r\n",ii);
-		// Uart4send((uint8_t *)buf, strlen((char *)buf));
 	}
 	else if (type == 'a')
 	{

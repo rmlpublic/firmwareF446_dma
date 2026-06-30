@@ -1,5 +1,6 @@
 待办：
-线性插值实现，改进？double Gear_Data_Get_Rad_By_Linear_Interp
+5档调整：工厂界面或用户界面设置调整值，启动和修改时读取调整值存储为全局变量，计算radiation时使用。
+假数据：当前tick对应ADC输出值+每tick增减数值。485提供初始值和增减斜率，主板记录数值并标记假数据输入，中断里面处理假数据变成真数据。
 1. 了解检讨旧界面功能
 2. 整理系统完整功能列表
 3. 新增界面 
@@ -10,6 +11,7 @@
 
 
 问题：
+线性插值实现，改进？double Gear_Data_Get_Rad_By_Linear_Interp
 电路图与软件对不上？
 #define GPIO1 PBout(7)//与电路图相反？
 #define GPIO2 PAout(5)//与电路图相反？

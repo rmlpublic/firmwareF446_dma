@@ -146,13 +146,14 @@ int main(void)
 	SetTextValue(12, 10, "参考峰值");
 
 	delay_ms(160);
-	Gear_Data_All_Init_From_W25QXX(0);
-	int r1 = Gear_Data_Preprocess(0);
-	int r2 = Gear_Data_Preprocess(1);
-	int r3 = Gear_Data_Preprocess(2);
-	int r4 = Gear_Data_Preprocess(3);
-	delay_ms(500);
-	Gear_Data_Sort_All_By_AD();
+	
+//	Gear_Data_All_Init_From_W25QXX(0);
+//	int r1 = Gear_Data_Preprocess(0);
+//	int r2 = Gear_Data_Preprocess(1);
+//	int r3 = Gear_Data_Preprocess(2);
+//	int r4 = Gear_Data_Preprocess(3);
+//	delay_ms(500);
+//	Gear_Data_Sort_All_By_AD();
 
 	///定时器初始化，放在主循环前面，所有初始化后面。rml
 	TIM3_Init(10000 - 1, 8400 - 1);
@@ -189,7 +190,7 @@ int main(void)
 					strncpy((char *)tokens3[i], (char *)tokens[i], MAX_TOKEN_LEN - 1);
 				}
 				// bmean=mean;
-				int r = receive485_2((uint8_t **)tokens, count);
+				int r = rs485_received((uint8_t **)tokens, count);
 
 				if (r < 0)
 				{
@@ -231,21 +232,7 @@ int main(void)
 			delay_ms(10);
 			if (fsavegear > 0)
 			{
-				__HAL_UART_DISABLE_IT(&UART1_Handler, UART_IT_RXNE);
-				int err = Gear_Data_Cycle_Write_All_To_W25QXX(nowgaintx - 1);
-				if (err == 0)
-					SetTextValue(13, 23, "保存成功");
-				else
-					SetTextValue(13, 23, "保存失败");
 
-				Gear_Data_All_Init_From_W25QXX(1);
-				SetTextValue(13, 23, " ");
-				fsavegear = 0;
-				readpage(nowpage, nowgaintx);
-				W25QXX_Write((u8 *)&mnormol, ADDR_MN, 8);
-				W25QXX_Write((u8 *)&mpulse, ADDR_MP, 8);
-				W25QXX_Write((u8 *)coe, 0, 40);
-				__HAL_UART_ENABLE_IT(&UART1_Handler, UART_IT_RXNE);
 			}
 		}
 

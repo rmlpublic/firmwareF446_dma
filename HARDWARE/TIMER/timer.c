@@ -718,7 +718,7 @@ void updatedata()
 	}
 
 	//// 根据nowad值通过线性插值获取辐射数据
-	radio_value = Gear_Data_Get_Rad_By_Linear_Interp(current_gain - 1, nowad);
+	radio_value = Get_Rad_By_Linear_Interp(current_gain - 1, nowad);
 
 	vdata[vcount++] = radio_value;
 
@@ -748,7 +748,7 @@ void updatedata()
 
 	double_to_bytes_ptr(radio_value, send4g + 4);
 	ii = ii + 8;
-	u32 ad32 = (U32)nowad;
+	u32 ad32 = (u32)nowad;
 	send4g[ii++] = ad32 >> 24;
 	send4g[ii++] = ad32 >> 16;
 	send4g[ii++] = ad32 >> 8;
@@ -1014,9 +1014,9 @@ void sendalldatatopulse(void)
 	double ad2 = 0;
 	double ad3 = 0;
 
-	ad1 = Gear_Data_Get_Rad_pulse(nowpulsegain, ad_max_three[0]);
-	ad2 = Gear_Data_Get_Rad_pulse(nowpulsegain, ad_max_three[1]);
-	ad3 = Gear_Data_Get_Rad_pulse(nowpulsegain, ad_max_three[2]);
+	ad1 = Get_Rad_By_Linear_Interp(nowpulsegain, ad_max_three[0]);
+	ad2 = Get_Rad_By_Linear_Interp(nowpulsegain, ad_max_three[1]);
+	ad3 = Get_Rad_By_Linear_Interp(nowpulsegain, ad_max_three[2]);
 	sprintf(buf, "ad1:%f,%f %d\r\n", ad1, ad_max_three[0], current_pga); //,ad_max_three[0],ad_max_three[1],ad_max_three[2]
 	Uart4send((uint8_t *)buf, strlen((char *)buf));
 	if (statepulse == 1)
@@ -1162,31 +1162,6 @@ static uint32_t get_gain_multiple(GainLevel gain)
 	default:
 		return 1;
 	}
-}
-
-/**
- * @brief 计算当前档位+PGA的实际电压值
- * @param ad_raw ADS1256原始读取值
- * @return 真实电压值（V）
- */
-static double calc_real_voltage(double ad_raw)
-{
-	// ADS1256基准电压2.5V，24位ADC（0x7FFFFF为满量程）
-	double ad_voltage = (ad_raw / 0x7FFFFF) * 5.0f; // 原始AD电压（未乘任何增益）
-	// 真实电压 = AD原始电压 / (档位增益 × PGA增益)
-	uint32_t total_gain = get_gain_multiple(current_gain) * current_pga;
-	return ad_voltage / (double)total_gain;
-}
-/**
- * @brief 计算未缩放的 ADS1256 电压值（只考虑 ADC 仪表放大器基准）
- * @param ad_raw ADS1256 原始读数
- * @return 对应的电压值（V）
- */
-static double calc_voltage(double ad_raw)
-{
-	// ADS1256基准电压2.5V，24位ADC（0x7FFFFF为满量程）
-	double ad_voltage = (ad_raw / 0x7FFFFF) * 5.0f; // 原始AD电压（未乘任何增益）
-	return ad_voltage;
 }
 
 /**
@@ -1351,7 +1326,7 @@ void Timer2ms_Callback(void)
 		// 每10个2ms采集一次，采集40次（约8秒）计数400后计算平均值
 		if (collect_cnt % 10 == 0)
 		{
-			ad_unscaled_sum += (current_pga == PGA_GAIN_16)? ad_raw/16:ad_raw;// 计算未经过PGA缩放的AD值
+			ad_unscaled_sum += (current_pga == PGA_GAIN_16)? ad_raw/16:ad_raw;// 累计未经过PGA缩放的AD值
 		}
 		collect_cnt++;
 

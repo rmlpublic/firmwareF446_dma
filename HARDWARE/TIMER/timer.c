@@ -593,7 +593,6 @@ int updatecount = 0;
 ;
 u8 issend = 0;
 u8 issend2 = 0;
-double vv = 0;
 float temp_humi[3];
 u16 adcx = 0;
 uint32_t lon32 = 0;
@@ -719,12 +718,8 @@ void updatedata()
 	}
 
 	//// 根据nowad值通过线性插值获取辐射数据
-	vv = Gear_Data_Get_Rad_By_Linear_Interp(current_gain - 1, nowad);
-	radio_value = vv; //*nowmulti[nowgear_idx];
-	if (radio_value < 0)
-	{
-		radio_value = 0;
-	}
+	radio_value = Gear_Data_Get_Rad_By_Linear_Interp(current_gain - 1, nowad);
+
 	vdata[vcount++] = radio_value;
 
 	if (vcount >= 60)
@@ -751,7 +746,7 @@ void updatedata()
 	send4g[ii++] = 0x00;
 	send4g[ii++] = 32;
 
-	double_to_bytes_ptr(vv, send4g + 4);
+	double_to_bytes_ptr(radio_value, send4g + 4);
 	ii = ii + 8;
 	u32 ad32 = nowad;
 	send4g[ii++] = ad32 >> 24;
@@ -1018,15 +1013,6 @@ void sendalldatatopulse(void)
 	double ad1 = 0;
 	double ad2 = 0;
 	double ad3 = 0;
-	//	if(fgear3==2){
-	//		ad1 = Gear_Data_Get_Rad_By_Linear_Interp(0,ad_max_three[0]);
-	//		ad2 = Gear_Data_Get_Rad_By_Linear_Interp(0,ad_max_three[1]);
-	//		ad3 = Gear_Data_Get_Rad_By_Linear_Interp(0,ad_max_three[2]);
-	//	}else{
-	//		ad1 = Gear_Data_Get_Rad_By_Linear_Interp(3,ad_max_three[0]);
-	//		ad2 = Gear_Data_Get_Rad_By_Linear_Interp(3,ad_max_three[1]);
-	//		ad3 = Gear_Data_Get_Rad_By_Linear_Interp(3,ad_max_three[2]);
-	//	}
 
 	ad1 = Gear_Data_Get_Rad_pulse(nowpulsegain, ad_max_three[0]);
 	ad2 = Gear_Data_Get_Rad_pulse(nowpulsegain, ad_max_three[1]);

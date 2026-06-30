@@ -1,4 +1,5 @@
 待办：
+线性插值实现，改进？double Gear_Data_Get_Rad_By_Linear_Interp
 1. 了解检讨旧界面功能
 2. 整理系统完整功能列表
 3. 新增界面 
@@ -18,7 +19,7 @@
 #define GAIN_4051_CH0 10    //CD4051通道0对应的放大倍数，实际放大10倍???电路上
 		cd4051_change_channal(0); //放大10倍
 
-线性插值实现，改进？double Gear_Data_Get_Rad_By_Linear_Interp
+
 3. W25QXX连接的Flash地址分配？
 6. FLASH地址分配表? 哪些已经使用，哪些闲置？部分地址用于存储历史数据，前4096用于存储可设置参数，其他无重要用途
 

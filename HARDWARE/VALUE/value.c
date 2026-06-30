@@ -635,7 +635,7 @@ double Gear_Data_Get_Rad_By_Linear_Interp(uint8_t gear_idx, double target_ad)
             Uart4send((uint8_t*)buf, strlen(buf));
         }
 
-        return result;
+         return result<0?0:result;
     }
     // =========================================================================
 
@@ -718,6 +718,7 @@ double Gear_Data_Get_Rad_By_Linear_Interp(uint8_t gear_idx, double target_ad)
             sprintf(buf, "Rad=%.3f\r\n",(float)result );
             Uart4send((uint8_t*)buf, strlen(buf));
         }
+        result = result<0?0:result;
         return result * final_mult;
     }
 
@@ -779,6 +780,8 @@ double Gear_Data_Get_Rad_By_Linear_Interp(uint8_t gear_idx, double target_ad)
                 Uart4send((uint8_t*)buf, strlen(buf));
             }
         }
+        result = result<0?0:result;
+
         return result * final_mult;
     }
 
@@ -812,7 +815,8 @@ double Gear_Data_Get_Rad_By_Linear_Interp(uint8_t gear_idx, double target_ad)
                     real_gear, ad1, r1, ad2, r2, result);
             Uart4send((uint8_t*)buf, strlen(buf));
         }
-
+        
+        result = result<0?0:result;
         return result * final_mult;
     }
 

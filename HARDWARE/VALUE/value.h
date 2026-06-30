@@ -10,8 +10,8 @@
 
 /// @brief 所有课配置参数
 typedef struct {
-    int buzzThreshold;
-    float adjustRate[5];
+    int64_t buzzThreshold;  //蜂鸣器开启门限，单位nGy/h
+    double adjustRate[6];   //各分段的调整系数，默认1，共5点分成6段
 }ConfigParams;
 extern ConfigParams gConfigParams; //可配置参数的当前值
 

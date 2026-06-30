@@ -12,6 +12,7 @@
 typedef struct {
     int64_t buzzThreshold;  //蜂鸣器开启门限，单位nGy/h
     double adjustRate[6];   //各分段的调整系数，默认1，共5点分成6段
+    int64_t password;      //密码为8位十进制数字，转换为数值存储
 }ConfigParams;
 extern ConfigParams gConfigParams; //可配置参数的当前值
 

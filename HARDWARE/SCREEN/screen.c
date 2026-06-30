@@ -150,7 +150,7 @@ void pbclicked(int scid, int cid)
 			fpulse = 1;
 			fflash = 1;
 		}
-		else if (cid == 13)//设置界面
+		else if (cid == 52)//设置界面
 		{
 			fflash = 4;
 			SetScreen(9);
@@ -159,7 +159,7 @@ void pbclicked(int scid, int cid)
 	}
 	else if (scid == 1)// 设置界面
 	{
-		if (cid == 2)//返回主界面
+		if (cid == 53)//返回主界面
 		{
 			ftimer = 1;
 			startTimer();

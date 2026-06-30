@@ -269,6 +269,7 @@ uint8_t uart1_rx_byte;
 uint32_t uart1_error_count = 0;
 
 // USART1 中断处理函数：检查错误标志并交由 HAL 处理 RX 完成事件
+// 串口1发生中断时系统自动调用
 void USART1_IRQHandler(void)
 {
     // 1. 优先处理所有错误标志（必须放在最前面）
@@ -298,6 +299,8 @@ void USART1_IRQHandler(void)
 }
 
 // 串口接收完成回调函数
+// HAL_UART_IRQHandler和HAL_UART_Receive_IT里面启动接收
+// 完成后系统自动调用
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
     if (huart == &UART1_Handler)

@@ -1387,9 +1387,7 @@ int countinit = 0;
 int finit = 0;
 int clickcount2 = 0;
 int fclick2 = 0;
-extern volatile int g_display_ad1, g_display_ad2;
-extern volatile double g_display_r1, g_display_r2;
-extern volatile uint8_t g_display_update_flag;
+
 /**
  * @brief HAL 定时器周期中断回调，分发 TIMER3/TIMER4/TIMER2/TIMER1 的周期任务
  * 定时到时 HAL 库会自动调用这个函数
@@ -1443,24 +1441,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		else if (fflash == 4)
 		{
 		}
-		if (fflash == 3)
-		{
-			if (g_display_update_flag)
-			{
 
-				char text_buf[32];
-				sprintf(text_buf, "%d", g_display_ad1);
-				SetTextValue(14, 8, (unsigned char *)text_buf);
-				sprintf(text_buf, "%.3f", g_display_r1);
-				SetTextValue(14, 9, (unsigned char *)text_buf);
-				sprintf(text_buf, "%d", g_display_ad2);
-				SetTextValue(14, 10, (unsigned char *)text_buf);
-				sprintf(text_buf, "%.3f", g_display_r2);
-				SetTextValue(14, 11, (unsigned char *)text_buf);
-
-				g_display_update_flag = 0;
-			}
-		}
 
 		if (fpw == 1)
 		{

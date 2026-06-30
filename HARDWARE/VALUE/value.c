@@ -8,28 +8,18 @@
 #include "value.h"
 #include "delay.h"
 
-
-/************************* 以下为新增核心代码 *************************/
 #define FLOAT_EPS          1e-6    // 浮点精度阈值
-
 
 extern double mpulse;
 extern double mnormol;
 
 extern volatile int fflash;
 
-// 全局显示变量
-volatile int g_display_ad1, g_display_ad2;
-volatile double g_display_r1, g_display_r2;
-volatile uint8_t g_display_update_flag = 0;
-
-
 /* 线性插值锚点表 */
 typedef struct {
     float adc;        /* ADC值 */
     float radiation;  /* 辐射强度 */
 } LookupPoint;
-
 const LookupPoint lookup_table[56] = {
     { 0.000000f, 0.00000000f },
     { 820872.000000f, 6300.00000000f },

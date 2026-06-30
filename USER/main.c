@@ -62,9 +62,6 @@ double muls[3] = {0.246885, 1, 15.99};
 extern int fsavegear;
 extern double mnormol;
 extern double mpulse;
-extern volatile int g_display_ad1, g_display_ad2;
-extern volatile double g_display_r1, g_display_r2;
-extern volatile uint8_t g_display_update_flag;
 extern volatile int fflash;
 int main(void)
 {

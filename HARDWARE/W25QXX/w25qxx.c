@@ -645,13 +645,13 @@ uint8_t write_data_cycle(double data1, double data2, uint64_t time) {
     uint32_t sector_idx = 0;
 
     // Step 1: Calculate current data address (16-byte aligned)
-    current_addr = FLASH_START + data_index * 16;
+    current_addr = FLASH_DATA_START + data_index * 16;
 
     // Step 2: Check if reach max count, trigger cyclic erase & write
     if (data_index >= MAX_DATA_COUNT) {
         // Calculate old sector index to erase (erase the oldest sector)
         uint32_t old_data_idx = data_index - MAX_DATA_COUNT;  // Start index of old data
-        sector_idx = (FLASH_START + old_data_idx * 16) / SECTOR_SIZE;  // Old sector index
+        sector_idx = (FLASH_DATA_START + old_data_idx * 16) / SECTOR_SIZE;  // Old sector index
         
         // Erase old sector
         W25QXX_Erase_Sector(sector_idx);
@@ -660,7 +660,7 @@ uint8_t write_data_cycle(double data1, double data2, uint64_t time) {
 
         // Reset index to 0 (cycle)
         data_index = 0;
-        current_addr = FLASH_START + data_index * 16;
+        current_addr = FLASH_DATA_START + data_index * 16;
     }
 
     // Step 3: Check if target address has data (erase current sector if needed)
@@ -790,4 +790,38 @@ int64_t readEarliestWrittenTime(void)
     }
 
     return earliest_time;
+}
+/**
+ * @brief  检查8字节缓冲区是否为全0xFF（判断是否为无效数据）
+ * @param  pByteBuf: 8字节数据缓冲区指针
+ * @retval 1: 全0xFF，0: 不是全0xFF
+ */
+uint8_t is_All_0xFF(uint8_t *buf, uint32_t len) {
+    for (uint32_t i = 0; i < len; i++) {
+        if (buf[i] != 0xFF) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/**
+ * @brief  写入“数据有效”标志
+ */
+void Flash_Set_Valid_Flag(void)
+{
+    uint32_t magic = VALID_MAGIC;
+    W25QXX_Erase_Sector(VALID_FLAG_ADDR & 0xFFFFF000);
+    HAL_Delay(20);
+    W25QXX_Write((uint8_t*)&magic, VALID_FLAG_ADDR, 4);
+}
+
+/**
+ * @brief  检查Flash数据是否有效
+ */
+uint8_t Flash_Check_Valid_Flag(void)
+{
+    uint32_t magic = 0;
+    W25QXX_Read((uint8_t*)&magic, VALID_FLAG_ADDR, 4);
+    return (magic == VALID_MAGIC) ? 0 : 1;
 }

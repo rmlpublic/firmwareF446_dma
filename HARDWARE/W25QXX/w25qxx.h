@@ -57,6 +57,10 @@ extern u16 W25QXX_TYPE;					//定义W25QXX芯片型号
 #define W25X_Enable4ByteAddr    0xB7
 #define W25X_Exit4ByteAddr      0xE9
 
+///Flash相关基础宏定义，尽量放前
+#define DOUBLE_SIZE     sizeof(double)  // double类型大小（默认8字节）
+#define SECTOR_SIZE     4096       // 4KB sector size (fixed)
+#define PAGE_SIZE      256        // 256B page size (fixed)
 
 //FLASH数据存储结构：
 #define ADDR_COE 0
@@ -91,8 +95,29 @@ extern u16 W25QXX_TYPE;					//定义W25QXX芯片型号
 #define FLASH_START_ADDR 0x00002000
 #define FLASH_TOTAL_SIZE 0x1000000
 #define USED_SIZE_LIMIT  0xA00008
-//#define DOUBLE_SIZE      8
 
+// 1. datacount存储扇区配置（0x1000~0x2000，4KB扇区，仅存datacount）
+#define COUNT_SECTOR_START  0x2000UL    // 计数存储起始地址（扇区起始）
+#define COUNT_SECTOR_END    0x2FFFUL    // 计数存储结束地址（4KB：0x1000~0x1FFF）
+#define COUNT_SECTOR_SIZE   (COUNT_SECTOR_END - COUNT_SECTOR_START + 1)  // 4096字节
+#define FLASH_DATA_START    0x3000UL    // 数据存储起始地址（避开计数扇区）
+#define DATA_BLOCK_SIZE     (2 * DOUBLE_SIZE)  // 单个数据块：data(8) + time(8) = 16字节
+#define MAX_DATA_COUNT  1048320UL  // Fast test: 2 sectors × 256 data（适配W25Q128容量，留冗余）
+#define DATA_PER_SECTOR 256        // Data per 4KB sector (fixed)
+
+// 2. datacount核心配置（改为uint64_t，8字节）
+#define DATACOUNT_TYPE      uint64_t    // 计数类型：uint64_t（支持0~18446744073709551615）
+#define DATACOUNT_SIZE      sizeof(DATACOUNT_TYPE)  // 存储大小：8字节
+#define COUNT_ADDR_STEP     DATACOUNT_SIZE  // 地址步长：每次+8字节（避免覆盖）
+
+// 3. 扇区可存储的最大datacount记录数（4096字节 ÷ 8字节 = 512条）
+#define MAX_COUNT_RECORDS   (COUNT_SECTOR_SIZE / DATACOUNT_SIZE)  // 512条（关键修改）
+
+// 4. 数据存储配置（与原有write_data逻辑适配）
+#define VALID_FLAG_ADDR   0x00000F00   // 标志位存放地址（独立扇区）
+#define VALID_MAGIC       0xAA55AA55   // 有效数据标志
+
+#define MAX_COUNT 			 MAX_DATA_COUNT    //436906
 
 extern uint64_t datacount;
 void W25QXX_Init(void);
@@ -118,32 +143,7 @@ void read_data(uint64_t count,double*data,int64_t *time);
 uint8_t  write_data_count(double data, uint64_t time, uint64_t count);
 void W25QXX_Write_NoCopy(u8* pBuffer,u32 WriteAddr,u16 NumByteToWrite);
 
-// 1. datacount存储扇区配置（0x1000~0x2000，4KB扇区，仅存datacount）
-#define COUNT_SECTOR_START  0x2000UL    // 计数存储起始地址（扇区起始）
-#define COUNT_SECTOR_END    0x2FFFUL    // 计数存储结束地址（4KB：0x1000~0x1FFF）
-#define COUNT_SECTOR_SIZE   (COUNT_SECTOR_END - COUNT_SECTOR_START + 1)  // 4096字节
 
-// 2. datacount核心配置（改为uint64_t，8字节）
-#define DATACOUNT_TYPE      uint64_t    // 计数类型：uint64_t（支持0~18446744073709551615）
-#define DATACOUNT_SIZE      sizeof(DATACOUNT_TYPE)  // 存储大小：8字节
-#define COUNT_ADDR_STEP     DATACOUNT_SIZE  // 地址步长：每次+8字节（避免覆盖）
-
-// 3. 扇区可存储的最大datacount记录数（4096字节 ÷ 8字节 = 512条）
-#define MAX_COUNT_RECORDS   (COUNT_SECTOR_SIZE / DATACOUNT_SIZE)  // 512条（关键修改）
-
-// 4. 数据存储配置（与原有write_data逻辑适配）
-#define FLASH_DATA_START    0x3000UL    // 数据存储起始地址（避开计数扇区）
-#define DOUBLE_SIZE         sizeof(double)  // double类型大小（默认8字节）
-#define DATA_BLOCK_SIZE     (2 * DOUBLE_SIZE)  // 单个数据块：data(8) + time(8) = 16字节
-//#define MAX_DATA_COUNT     1048320UL// 1048320UL  // 最大数据计数（适配W25Q128容量，留冗余）
-
-// 新增宏定义（放在代码开头）
-#define MAX_DATA_COUNT  1048320UL  // Fast test: 2 sectors × 256 data（适配W25Q128容量，留冗余）
-#define DATA_PER_SECTOR 256        // Data per 4KB sector (fixed)
-#define SECTOR_SIZE     4096       // 4KB sector size (fixed)
-#define FLASH_START     0x3000     // Storage start address
-
-#define MAX_COUNT 			 MAX_DATA_COUNT    //436906
 
 // 全局变量（uint64_t类型）
 extern DATACOUNT_TYPE g_datacount ;  // 当前计数（RAM缓存，掉电前写入Flash）
@@ -155,4 +155,6 @@ void datacount_clear(void);
 uint8_t datacount_reset(DATACOUNT_TYPE init_value);
 uint8_t write_data_cycle(double data1, double data2, uint64_t time);
 int64_t readEarliestWrittenTime(void);
+void Flash_Set_Valid_Flag(void); //???干啥用的？
+
 #endif

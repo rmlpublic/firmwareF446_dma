@@ -8,40 +8,6 @@
 #include "value.h"
 #include "delay.h"
 
-/**
- * @brief  检查8字节缓冲区是否为全0xFF（判断是否为无效数据）
- * @param  pByteBuf: 8字节数据缓冲区指针
- * @retval 1: 全0xFF，0: 不是全0xFF
- */
-uint8_t is_All_0xFF(uint8_t *buf, uint32_t len) {
-    for (uint32_t i = 0; i < len; i++) {
-        if (buf[i] != 0xFF) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-/**
- * @brief  写入“数据有效”标志
- */
-void Flash_Set_Valid_Flag(void)
-{
-    uint32_t magic = VALID_MAGIC;
-    W25QXX_Erase_Sector(VALID_FLAG_ADDR & 0xFFFFF000);
-    HAL_Delay(20);
-    W25QXX_Write((uint8_t*)&magic, VALID_FLAG_ADDR, 4);
-}
-
-/**
- * @brief  检查Flash数据是否有效
- */
-uint8_t Flash_Check_Valid_Flag(void)
-{
-    uint32_t magic = 0;
-    W25QXX_Read((uint8_t*)&magic, VALID_FLAG_ADDR, 4);
-    return (magic == VALID_MAGIC) ? 0 : 1;
-}
 
 /************************* 以下为新增核心代码 *************************/
 #define FLOAT_EPS          1e-6    // 浮点精度阈值

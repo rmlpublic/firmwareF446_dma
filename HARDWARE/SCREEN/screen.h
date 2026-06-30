@@ -5,5 +5,7 @@
 void ProcessMessageUart1(uint8 *cmd,int size);
 extern int nowgaintx;
 extern int nowpage;
+extern double mnormol;
+extern double mpulse;
 void readpage(int page,int gain);
 #endif

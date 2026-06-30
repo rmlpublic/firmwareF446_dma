@@ -8,11 +8,6 @@
 #include "value.h"
 #include "delay.h"
 
-#define FLOAT_EPS          1e-6    // 浮点精度阈值
-
-extern double mpulse;
-extern double mnormol;
-
 extern volatile int fflash;
 
 /* 线性插值锚点表 */

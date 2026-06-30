@@ -60,8 +60,6 @@ double ads1[1000] = {0};
 double bmean = 0;
 double muls[3] = {0.246885, 1, 15.99};
 extern int fsavegear;
-extern double mnormol;
-extern double mpulse;
 extern volatile int fflash;
 int main(void)
 {

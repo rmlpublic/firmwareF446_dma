@@ -88,8 +88,7 @@ int f4g = 0;
 // u32 buzzerThreshold[1] = {65535}; // 未使用
 RTC_TimeTypeDef RTC_TimeStruct;
 RTC_DateTypeDef RTC_DateStruct;
-extern double mnormol;
-extern double mpulse;
+
 /**
  * @brief 将小时/日期值转换成 BCD 格式，用于 RTC/外设命令传输
  * @param hour 0~99 的十进制值

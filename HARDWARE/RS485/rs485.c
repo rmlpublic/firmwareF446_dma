@@ -32,8 +32,7 @@ double gate1 = 0;
 double gatemulti = 0;
 double buzzer = 0;
 int timeInterval = 0;
-extern double mnormol;
-extern double mpulse;
+
 void MX_UART4_Init(void)
 {
 

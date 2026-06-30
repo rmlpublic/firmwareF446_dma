@@ -51,15 +51,9 @@ extern DMA_HandleTypeDef hdma_usart2_tx; // USART2 TX DMA 句柄（全局定义）
 extern DMA_HandleTypeDef hdma_usart2_rx; // USART2 RX DMA 句柄（全局定义）
 
 extern u16 adcx;
-extern double vv;
 uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];
-uint8_t tokens3[MAX_TOKENS][MAX_TOKEN_LEN];
 
-double ads[1000] = {0};
-double ads1[1000] = {0};
-double bmean = 0;
-double muls[3] = {0.246885, 1, 15.99};
-extern int fsavegear;
+extern volatile int fsavegear;
 extern volatile int fflash;
 int main(void)
 {
@@ -142,14 +136,6 @@ int main(void)
 
 	delay_ms(160);
 	
-//	Gear_Data_All_Init_From_W25QXX(0);
-//	int r1 = Gear_Data_Preprocess(0);
-//	int r2 = Gear_Data_Preprocess(1);
-//	int r3 = Gear_Data_Preprocess(2);
-//	int r4 = Gear_Data_Preprocess(3);
-//	delay_ms(500);
-//	Gear_Data_Sort_All_By_AD();
-
 	///定时器初始化，放在主循环前面，所有初始化后面。rml
 	TIM3_Init(10000 - 1, 8400 - 1);
 	TIM4_Init(10000 - 1, 8400 - 1);
@@ -159,11 +145,7 @@ int main(void)
 	//外部增益关闭
 	GPIO1 = 0;
 	GPIO2 = 0;
-	// sprintf(buf, "#R 1 Gear_Data_Preprocess %d %d %d %d\r\n", r1,r2,r3,r4);
-	// Uart4send((uint8_t *)buf, strlen((char *)buf));
 
-	//		current_gain = GAIN_LEVEL_2;
-	//                change_gain(current_gain);
 	while (1)
 	{
 		// 1. 处理串口指令（在主循环中执行，不阻塞中断）
@@ -171,31 +153,20 @@ int main(void)
 		for (int i = 0; i < 60; i++)
 		{
 
-			if (USART4_RX_STA & 0x8000)
+			if (USART4_RX_STA & 0x8000)// 检测到接收完成标志
 			{
 				u16 len = USART4_RX_STA & 0x3fff;
-				// Gear_Data_Parse_Uart_Cmd(USART4_RX_BUF);
-				// Uart4send(USART4_RX_BUF,len);
-				// Uart4send(USART4_RX_BUF,len);
+
 				count = splitStringBySpace(USART4_RX_BUF, (uint8_t **)tokens);
 				// printTokensLineByLine((uint8_t **)tokens,count);
-
-				for (int i = 0; i < count; i++)
-				{
-					strncpy((char *)tokens3[i], (char *)tokens[i], MAX_TOKEN_LEN - 1);
-				}
-				// bmean=mean;
+				
 				int r = rs485_received((uint8_t **)tokens, count);
 
 				if (r < 0)
 				{
 					Uart4send(USART4_RX_BUF, len);
 				}
-				//				Uart4send(USART4_RX_BUF,len);
-				//					if(fquery==0)
-				//						{
-				//							clearTokens((uint8_t **)tokens);
-				//						}
+
 				USART4_RX_STA = 0;
 			}
 			if (fquery == 1)
@@ -206,10 +177,7 @@ int main(void)
 			else if (fquery == 2)
 			{
 				fquery = 0;
-				// combineTimeTokenAndPrint(tokens[3], tokens[4]);
-				//					int start = findborder((uint8_t **)tokens,count,3,4);
-				//					sprintf(buf, "start:%d\r\n",start);
-				//					Uart4send((uint8_t *)buf, strlen((char *)buf));
+
 				queryAfter((uint8_t **)tokens, count);
 			}
 			else if (fquery == 3)
@@ -230,18 +198,5 @@ int main(void)
 
 			}
 		}
-
-		//			Time64_Struct t1;
-		//			uint8_t result_buf[100];
-		//			uint8_t buf2[100];
-		//				HAL_RTC_GetTime(&RTC_Handler,&RTC_TimeStruct,RTC_FORMAT_BIN);
-		//				HAL_RTC_GetDate(&RTC_Handler,&RTC_DateStruct,RTC_FORMAT_BIN);
-		//			sprintf((char*)result_buf,"%04d/%02d/%02d %02d:%02d:%02d",RTC_DateStruct.Year+2000,RTC_DateStruct.Month,RTC_DateStruct.Date,RTC_TimeStruct.Hours,RTC_TimeStruct.Minutes,RTC_TimeStruct.Seconds);
-		//			uint8_t tt1 = Time64_ParseString(result_buf,&t1);
-		//			uint64_t time641 = Time64_StructToUint64(&t1);
-		//			write_data(vv,time641);
-		//			DATACOUNT_TYPE g = datacount_update();
-		//			sprintf(buf, "g_datacount:%d\r\n",g);
-		//			Uart4send((uint8_t *)buf, strlen((char *)buf));
 	}
 }

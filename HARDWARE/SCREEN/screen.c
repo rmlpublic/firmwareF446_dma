@@ -944,7 +944,6 @@ void ProcessMessageUart1(uint8 *cmd, int size)
 				}
 				// printf("\r\n");
 				// print_char_array_as_hex(str, size-13, 1, 1);
-				// double vv = strtod(str,str[size-14]);
 				double v = string_to_double(str, size - 13);
 				//int length = sizeof(str) / sizeof(str[0]);
 				// printf("screen_id:%d,control_id:%d,v:%f,size:%d",screen_id,control_id,v,length);

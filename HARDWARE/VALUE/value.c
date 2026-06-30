@@ -10,6 +10,7 @@
 
 extern volatile int fflash;
 
+
 /* 线性插值锚点表 */
 typedef struct {
     float adc;        /* ADC值 */

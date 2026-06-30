@@ -8,11 +8,5 @@
 #include <stdlib.h> 
 #include <math.h>
 
-
-// 在你宏定义处添加
-#define VALID_FLAG_ADDR   0x00000F00   // 标志位存放地址（独立扇区）
-#define VALID_MAGIC       0xAA55AA55   // 有效数据标志
-void Flash_Set_Valid_Flag(void); //???干啥用的？
-
 double Get_Rad_By_Linear_Interp(uint8_t gear_idx, double nopga_adc);
 #endif

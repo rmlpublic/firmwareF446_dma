@@ -8,5 +8,14 @@
 #include <stdlib.h> 
 #include <math.h>
 
+/// @brief 所有课配置参数
+typedef struct {
+    int buzzThreshold;
+    float adjustRate[5];
+}ConfigParams;
+extern ConfigParams gConfigParams; //可配置参数的当前值
+
 double Get_Rad_By_Linear_Interp(uint8_t gear_idx, double nopga_adc);
+void LoadConfigParams(void);
+void SaveConfigParams(void);
 #endif

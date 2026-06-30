@@ -87,6 +87,9 @@ extern u16 W25QXX_TYPE;					//定义W25QXX芯片型号
 #define ADDR_COE4_START 332
 #define ADDR_COE4_END 340
 
+//留空by rml，避免误写
+#define ADDR_CONFIG 400 //可配置数据结构开始位置，长度sizeof(ConfigParams)
+
 #define ADDR_START_TIME 1000    //十进制
 #define ADDR_COUNT 1008
 

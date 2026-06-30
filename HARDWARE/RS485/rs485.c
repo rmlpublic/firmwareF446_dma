@@ -1399,18 +1399,18 @@ void processSet(uint8_t **tokens, u16 len)
 		{
 			if (nowgear_idx == 0)
 			{
-				GPIO1 = 0;
-				GPIO2 = 0;
+				GPIO_GAIN_30 = 0;
+				GPIO_GAIN_1000 = 0;
 			}
 			else if (nowgear_idx == 1)
 			{
-				GPIO1 = 1;
-				GPIO2 = 0;
+				GPIO_GAIN_30 = 1;
+				GPIO_GAIN_1000 = 0;
 			}
 			else if (nowgear_idx == 2)
 			{
-				GPIO1 = 1;
-				GPIO2 = 1;
+				GPIO_GAIN_30 = 1;
+				GPIO_GAIN_1000 = 1;
 			}
 		}
 		else
@@ -1418,18 +1418,18 @@ void processSet(uint8_t **tokens, u16 len)
 			int m = strToInt(tokens[4]);
 			if (m == 0)
 			{
-				GPIO1 = 0;
-				GPIO2 = 0;
+				GPIO_GAIN_30 = 0;
+				GPIO_GAIN_1000 = 0;
 			}
 			else if (m == 1)
 			{
-				GPIO1 = 1;
-				GPIO2 = 0;
+				GPIO_GAIN_30 = 1;
+				GPIO_GAIN_1000 = 0;
 			}
 			else if (m == 2)
 			{
-				GPIO1 = 1;
-				GPIO2 = 1;
+				GPIO_GAIN_30 = 1;
+				GPIO_GAIN_1000 = 1;
 			}
 		}
 	}
@@ -1558,26 +1558,26 @@ void processSet(uint8_t **tokens, u16 len)
 		{
 			if (index == 1)
 			{
-				GPIO1 = 0;
-				GPIO2 = 0;
+				GPIO_GAIN_30 = 0;
+				GPIO_GAIN_1000 = 0;
 				coe2[i] = coe[i];
 			}
 			else if (index == 2)
 			{
-				GPIO1 = 0;
-				GPIO2 = 1;
+				GPIO_GAIN_30 = 0;
+				GPIO_GAIN_1000 = 1;
 				coe2[i] = coe3[i];
 			}
 			else if (index == 3)
 			{
-				GPIO1 = 1;
-				GPIO2 = 0;
+				GPIO_GAIN_30 = 1;
+				GPIO_GAIN_1000 = 0;
 				coe2[i] = coe4[i];
 			}
 			else if (index == 4)
 			{
-				GPIO1 = 1;
-				GPIO2 = 1;
+				GPIO_GAIN_30 = 1;
+				GPIO_GAIN_1000 = 1;
 				coe2[i] = coe5[i];
 			}
 		}

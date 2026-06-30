@@ -13,7 +13,6 @@
 //Copyright(C) 广州市星翼电子科技有限公司 2014-2024
 //All rights reserved									  
 ////////////////////////////////////////////////////////////////////////////////// 	
-#define GPIO1 PBout(7)//与电路图相反？
-#define GPIO2 PAout(5)//与电路图相反？
+
 void EXTI_Init(void);
 #endif

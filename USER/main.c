@@ -53,8 +53,6 @@ extern DMA_HandleTypeDef hdma_usart2_rx; // USART2 RX DMA 句柄（全局定义）
 extern u16 adcx;
 uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];
 
-extern volatile int fsavegear;
-extern volatile int fflash;
 int main(void)
 {
 
@@ -104,11 +102,13 @@ int main(void)
 	//u8 tbuf[40];
 	//u8 t = 0;
 	PBout(4) = 1;
-
+	GPIO_BUZZ=0;//buzzer off
+		
 	// PAout(5)=1;
 	initrtc();
 
-	readConfig();
+	readConfig();//可能无用，暂保留。
+	LoadConfigParams();
 
 	SetScreen(6);
 	for (int i = 0; i < 150; i++)
@@ -127,8 +127,7 @@ int main(void)
 	nowdr = generate6DigitRandom();
 	//char buf[100] = {0};
 	uint8_t count;
-	// GPIO1=1;
-	// GPIO2=1;
+
 	SetTextValue(12, 7, "μGy");
 	SetTextValue(12, 8, "μGy");
 	SetTextValue(12, 9, "μGy");
@@ -143,8 +142,8 @@ int main(void)
 	TIM1_Init(200 - 1, 1680 - 1);
 
 	//外部增益关闭
-	GPIO1 = 0;
-	GPIO2 = 0;
+	GPIO_GAIN_30 = 0;
+	GPIO_GAIN_1000 = 0;
 
 	while (1)
 	{
@@ -196,6 +195,8 @@ int main(void)
 			if (fsavegear > 0)
 			{
 
+				SetTextValue(13,23,"保存成功");
+				fsavegear = 0;
 			}
 		}
 	}

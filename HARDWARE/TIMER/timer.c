@@ -728,13 +728,13 @@ void updatedata()
 		save_rad(v);
 	}
 	// 判断是否ad大于阈值
-	if (radio_value > coe[4])
+	if (radio_value > gConfigParams.buzzThreshold)
 	{
-		PCout(13) = 1; // buzzer on
+		GPIO_BUZZ = 1; // buzzer on
 	}
 	else
 	{
-		PCout(13) = 0; // buzzer off
+		GPIO_BUZZ = 0; // buzzer off
 	}
 
 	//// 发送数据到4G模块
@@ -972,7 +972,7 @@ extern int nowpulsegain;
 void sendalldatatopulse(void)
 {
 	char buf[100] = {0};
-	PCout(13) = 0; // buzzer off
+	GPIO_BUZZ = 0; // buzzer off
 	AHT30_get_t_h(temp_humi);
 	adcx = Get_Adc(ADC_CHANNEL_6);
 	// SetTextFloat(0,9,(float)lon,5,1);
@@ -1125,20 +1125,20 @@ void change_gain(GainLevel gain)
 	current_gain = gain;
 	if (gain == GAIN_LEVEL_1)
 	{
-		GPIO1 = 0;
-		GPIO2 = 0;
+		GPIO_GAIN_30 = 0;
+		GPIO_GAIN_1000 = 0;
 		cd4051_change_channal(1);
 	}
 	else if (gain == GAIN_LEVEL_2)
 	{
-		GPIO1 = 1;
-		GPIO2 = 0;
+		GPIO_GAIN_30 = 1;
+		GPIO_GAIN_1000 = 0;
 		cd4051_change_channal(1);
 	}
 	else if (gain == GAIN_LEVEL_3)
 	{
-		GPIO1 = 1;
-		GPIO2 = 0;
+		GPIO_GAIN_30 = 1;
+		GPIO_GAIN_1000 = 0;
 		cd4051_change_channal(0);
 	}
 }
@@ -1155,9 +1155,9 @@ static uint32_t get_gain_multiple(GainLevel gain)
 	case GAIN_LEVEL_1:
 		return 1;
 	case GAIN_LEVEL_2:
-		return GAIN_GPIO1;
+		return GAIN_GPIO_PB7;
 	case GAIN_LEVEL_3:
-		return GAIN_GPIO1 * GAIN_4051_CH0;
+		return GAIN_GPIO_PB7 * GAIN_4051_CH0;
 	default:
 		return 1;
 	}
@@ -1380,7 +1380,6 @@ void AD_Gain_PGA_Init(void)
 	change_pga(PGA_GAIN_1);	   // 初始禁用PGA
 }
 
-extern int fflash;
 u32 countpulse = 0;
 int countinit = 0;
 int finit = 0;

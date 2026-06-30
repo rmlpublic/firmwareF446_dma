@@ -76,14 +76,8 @@ void readpage(int page, int gain)
 int fsavegear = 0;
 void savegear()
 {
-	// Gear_Data_Write_To_W25QXX(gear_idx,pair_idx,ad,radiation_value);
-	SetTextValue(13, 23, " ");
-	//Gear_Data_Sort_All_By_AD();
+	SetTextValue(13, 23, "保存中..");
 	fsavegear = 1;
-	//	Gear_Data_Cycle_Write_All_To_W25QXX();
-	//	SetTextValue(13,23,"保存成功");
-	//	delay_ms(500);
-	//	SetTextValue(13,23," ");
 }
 
 void uppage()
@@ -138,8 +132,8 @@ void pbclicked(int scid, int cid)
 			change_gain(GAIN_LEVEL_1);
 			SetScreen(12);
 
-			GPIO1 = 0;
-			GPIO2 = 0;
+			GPIO_GAIN_30 = 0;
+			GPIO_GAIN_1000 = 0;
 			if (current_pga == PGA_GAIN_16)
 			{
 
@@ -431,8 +425,8 @@ void pbclicked(int scid, int cid)
 			}
 			u8 index = 1;
 			W25QXX_Write((u8 *)&index, COE_INDEX, 8);
-			GPIO1 = 0;
-			GPIO2 = 0;
+			GPIO_GAIN_30 = 0;
+			GPIO_GAIN_1000 = 0;
 		}
 		else if (cid == 2)
 		{
@@ -447,8 +441,8 @@ void pbclicked(int scid, int cid)
 
 			u8 index = 2;
 			W25QXX_Write((u8 *)&index, COE_INDEX, 8);
-			GPIO1 = 0;
-			GPIO2 = 1;
+			GPIO_GAIN_30 = 0;
+			GPIO_GAIN_1000 = 1;
 		}
 		else if (cid == 3)
 		{
@@ -462,8 +456,8 @@ void pbclicked(int scid, int cid)
 			}
 			u8 index = 3;
 			W25QXX_Write((u8 *)&index, COE_INDEX, 8);
-			GPIO1 = 1;
-			GPIO2 = 0;
+			GPIO_GAIN_30 = 1;
+			GPIO_GAIN_1000 = 0;
 		}
 		else if (cid == 5)
 		{
@@ -477,8 +471,8 @@ void pbclicked(int scid, int cid)
 			}
 			u8 index = 4;
 			W25QXX_Write((u8 *)&index, COE_INDEX, 8);
-			GPIO1 = 1;
-			GPIO2 = 1;
+			GPIO_GAIN_30 = 1;
+			GPIO_GAIN_1000 = 1;
 		}
 	}
 	else if (scid == 11)// Screen11界面
@@ -517,18 +511,6 @@ void pbclicked(int scid, int cid)
 			current_pga = PGA_GAIN_1;
 			change_pga(current_pga);
 
-			//			if(nowgear_idx==0){
-			//				GPIO1=0;
-			//				GPIO2=0;
-			//			}
-			//			else if(nowgear_idx==1){
-			//				GPIO1=1;
-			//				GPIO2=0;
-			//			}
-			//			else if(nowgear_idx==2){
-			//				GPIO1=1;
-			//				GPIO2=1;
-			//			}
 		}
 		else if (cid == 14)
 		{

@@ -143,5 +143,15 @@ void WFI_SET(void);		//执行WFI指令
 void INTX_DISABLE(void);//关闭所有中断
 void INTX_ENABLE(void);	//开启所有中断
 void MSR_MSP(u32 addr);	//设置堆栈地址 
+
+//引脚命名
+#define GPIO_BUZZ PCout(13) //buzzer GPIO
+#define GPIO_GAIN_30 PBout(7)//理论放大42倍实际放大30倍
+#define GPIO_GAIN_1000 PAout(5)//理论放大1000倍
+
+#define GAIN_GPIO_PB7 30       //42倍运放实际放大30倍
+#define GAIN_GPIO_PA5 1000     //高阻值运放理论放大1000倍，实际未用
+#define GAIN_4051_CH0 10    //CD4051通道0对应的放大倍数，实际放大10倍???电路上
+		
 #endif
 

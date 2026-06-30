@@ -8,8 +8,13 @@
 #include "value.h"
 #include "delay.h"
 
-extern volatile int fflash;
-
+ConfigParams gConfigParams={16000,{1f,1f,1f,1f,1f}};
+void LoadConfigParams(void){
+	W25QXX_Read((u8 *)&gConfigParams, ADDR_CONFIG, sizeof(ConfigParams));
+}
+void SaveConfigParams(void){
+    W25QXX_Write((u8 *)&gConfigParams, ADDR_CONFIG, sizeof(ConfigParams));
+}
 
 /* 线性插值锚点表 */
 typedef struct {
@@ -133,7 +138,7 @@ double Get_Rad_By_Linear_Interp(uint8_t gear_idx, double nopga_adc)
     }
     
     // 2. 根据gear_idx对应的硬件放大倍数计算硬件放大前的信号对应的ADC值
-    typeadc gear_gain[3] = {1.0, GAIN_GPIO1, GAIN_GPIO1*GAIN_4051_CH0};
+    typeadc gear_gain[3] = {1.0, GAIN_GPIO_PB7, GAIN_GPIO_PB7*GAIN_4051_CH0};
     typeadc adc_before_gain =  (typeadc)nopga_adc/(typeadc)gear_gain[gear_idx];
 
 

@@ -52,8 +52,8 @@ void EXTI_Init(void)
 	GPIO_Initure.Pin=GPIO_PIN_7;
 	HAL_GPIO_Init(GPIOB,&GPIO_Initure);
 	
-	GPIO1=0;
-	GPIO2=0;
+	GPIO_GAIN_30=0;
+	GPIO_GAIN_1000=0;
 }
 
 

@@ -7,5 +7,8 @@ extern int nowgaintx;
 extern int nowpage;
 extern double mnormol;
 extern double mpulse;
+extern volatile int fflash;
+extern volatile int fsavegear;
+
 void readpage(int page,int gain);
 #endif

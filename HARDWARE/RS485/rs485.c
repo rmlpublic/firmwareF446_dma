@@ -518,11 +518,16 @@ const uint8_t *combineTimeTokenAndPrint(uint8_t *tokens[MAX_TOKENS], uint8_t tok
 	// 成功返回const uint8_t*，直接供Time64_ParseString解析
 	return g_timeCombineBuf;
 }
+/// @brief 查找指定
+/// @param tokens 
+/// @param tokenCount 
+/// @param idx1 
+/// @param idx2 
+/// @return 
 int64_t findborder(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount, uint8_t idx1, uint8_t idx2)
 {
 	char buf[100] = {0};
 	int64_t match_icount = -1;		   // 默认无匹配
-	int64_t min_time_diff = INT64_MAX; // 最小时间差（初始为极大值）
 	double data = 0.0;
 	int64_t timet = 0;
 
@@ -568,6 +573,8 @@ int64_t findborder(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount, uint8_t idx1
 
 		// 5. 找“≥目标时间且差值最小”的索引（核心逻辑）
 		// 若要找“最接近（包括早于）”，移除 time_diff >= 0 条件
+		int64_t min_time_diff = INT64_MAX; // 最小时间差（初始为极大值）
+
 		if (time_diff >= 0 && time_diff < min_time_diff)
 		{
 			min_time_diff = time_diff;
@@ -605,6 +612,7 @@ int64_t findborder(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount, uint8_t idx1
 }
 
 uint8_t tokens2[MAX_TOKENS][MAX_TOKEN_LEN];
+/// @brief 检查485接收缓冲区是否有完整数据，并处理
 void check485(void)
 {
 	// return;
@@ -615,9 +623,10 @@ void check485(void)
 		// Uart4send(USART4_RX_BUF,len);
 		uint8_t count = splitStringBySpace(USART4_RX_BUF, (uint8_t **)tokens2);
 
-		int r = receive485_2((uint8_t **)tokens2, count);
+		int r = rs485_received((uint8_t **)tokens2, count);
 		if (r < 0)
 		{
+			// 错误处理：从RS485回送收到的信息
 			Uart4send(USART4_RX_BUF, len);
 		}
 
@@ -665,6 +674,7 @@ void sendDataTimeMulti(int i, int m)
 u8 fqstop = 0;
 u8 fquery = 0;
 
+/// @brief 查询所有数据并按时间顺序打印
 void queryAll(void)
 {
 	//char buf[100];
@@ -1727,6 +1737,9 @@ void corrected_loop(int times, int32_t sp, Time64_Struct *initial_time2)
 	}
 }
 extern u16 adcx;
+/// @brief 处理测试命令
+/// @param tokens 字符串数组，包含命令的各个部分
+/// @param len 字符串数组的长度
 void processTest(uint8_t **tokens, u16 len)
 {
 	//u16 id = tokens[1][0];
@@ -1890,8 +1903,11 @@ void processTest(uint8_t **tokens, u16 len)
 	}
 	Uart4SendString("TEST WRITE SUCCESSED!!!\r\n");
 }
-
-int receive485_2(uint8_t **tokens, u16 len)
+/// @brief 从485接收到的数据的处理函数
+/// @param tokens 指向多个字符串的指针数组，每个字符串为一个命令或参数
+/// @param len 字符串数量
+/// @return 0：成功处理，-1：命令错误
+int rs485_received(uint8_t **tokens, u16 len)
 {
 
 	//u16 type = 0;
@@ -1962,6 +1978,7 @@ void clearTokens(uint8_t **tokens)
 		}
 	}
 }
+/// @brief 串口4 (rs485) 中断服务函数,系统直接调用，无函数引用
 void UART4_IRQHandler(void)
 {
 	static u8 Res;
@@ -1980,22 +1997,6 @@ void UART4_IRQHandler(void)
 				else
 				{
 					USART4_RX_STA |= 0x8000; // 接收完成了
-
-					//					u16 len=USART4_RX_STA&0x3fff;
-					//					uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];
-					//					//Uart4send(USART4_RX_BUF,len);
-					//					uint8_t count = splitStringBySpace(USART4_RX_BUF, (uint8_t **)tokens);
-					//
-					//					// 打印分割结果
-					////					for (uint8_t i = 0; i < count; i++) {
-					////							// 这里可以添加发送到串口或其他处理代码
-					////							// printf("Token %d: %s\n", i+1, tokens[i]);
-					////						Uart4send(tokens[i],strlen((char *)tokens[i]));
-					////						Uart4SendString("\r\n");
-					////					}
-					//					receive485_2( (uint8_t **)tokens,count);
-					//					clearTokens((uint8_t **)tokens);
-					//					USART4_RX_STA=0;
 				}
 			}
 			else // 还没收到0X0D

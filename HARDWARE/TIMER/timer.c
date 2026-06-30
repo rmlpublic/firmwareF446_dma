@@ -748,7 +748,7 @@ void updatedata()
 
 	double_to_bytes_ptr(radio_value, send4g + 4);
 	ii = ii + 8;
-	u32 ad32 = nowad;
+	u32 ad32 = (U32)nowad;
 	send4g[ii++] = ad32 >> 24;
 	send4g[ii++] = ad32 >> 16;
 	send4g[ii++] = ad32 >> 8;
@@ -1351,13 +1351,7 @@ void Timer2ms_Callback(void)
 		// 每10个2ms采集一次，采集40次（约8秒）计数400后计算平均值
 		if (collect_cnt % 10 == 0)
 		{
-			double unscaled_ad2 = ad_raw; // 使用独立临时变量避免干扰
-			if (current_pga == PGA_GAIN_16)
-			{
-				unscaled_ad2 /= 16;
-			}
-
-			ad_unscaled_sum += unscaled_ad2;
+			ad_unscaled_sum += (current_pga == PGA_GAIN_16)? ad_raw/16:ad_raw;// 计算未经过PGA缩放的AD值
 		}
 		collect_cnt++;
 

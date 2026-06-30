@@ -28,7 +28,7 @@ extern u8 fpw;
 #define MAX_TOKEN_LEN 50
 void printTokensLineByLine(uint8_t *tokens[MAX_TOKENS], uint8_t count);
 uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS]);
-int receive485_2(uint8_t **tokens,u16 len);
+int rs485_received(uint8_t **tokens,u16 len);
 void clearTokens(uint8_t **tokens);
 void  printFormattedTime(Time64_Struct *time,char* buf);
 void queryAll(void);

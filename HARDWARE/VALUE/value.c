@@ -8,28 +8,6 @@
 #include "value.h"
 #include "delay.h"
 
-// 定义每档的单组数据结构（AD值、对应辐射值，均为double类型，每个占8字节）
-
-// 宏定义：辅助常量
-#define DOUBLE_BYTE_LEN    8       // double类型占用的字节数
-#define PAIR_BYTE_LEN      (2 * DOUBLE_BYTE_LEN)  // 每组AD_Radiation_Pair占用字节数（16字节）
-#define GEAR_BYTE_LEN      (25 * PAIR_BYTE_LEN)   // 每档占用Flash总字节数（400字节）
-#define GEAR_TOTAL_NUM     4       // 总档位数
-#define PAIR_TOTAL_NUM     25      // 每档总组数
-#define IS_VALID_PAIR(pair)  ((pair).ad_value != 0.0 || (pair).radiation_value != 0.0) // 有效数据判断宏
-
-// 全局定义：四档数据在W25QXX中的起始地址（可根据你的Flash分区修改，保证地址不重叠）
-// 建议放在配置文件中，此处为示例
-const uint32_t GEAR_FLASH_BASE_ADDR[4] = {
-    0x00001000,  // 档0起始地址
-    0x00001190,  // 档1起始地址（0x1000 + 400 = 0x1190）
-    0x00001320,  // 档2起始地址（0x1190 + 400 = 0x1320）
-    0x000014B0   // 档3起始地址（0x1320 + 400 = 0x14B0）
-};
-
-// 全局缓存：四档数据
-Gear_Data four_gears[GEAR_TOTAL_NUM] __attribute__((aligned(8))) = {0};
-
 /**
  * @brief  检查8字节缓冲区是否为全0xFF（判断是否为无效数据）
  * @param  pByteBuf: 8字节数据缓冲区指针
@@ -43,60 +21,6 @@ uint8_t is_All_0xFF(uint8_t *buf, uint32_t len) {
     }
     return 1;
 }
-
-///**
-// * @brief  从W25QXX读取指定档位的完整数据（25组AD-辐射值）
-// * @param  gear_idx: 档位索引（0~3）
-// * @retval 0: 成功，1: 档位索引错误，2: Flash地址参数异常
-// */
-//uint8_t Gear_Data_Read_From_W25QXX(uint8_t gear_idx)
-//{
-//    // 步骤1：参数合法性检查
-//    if (gear_idx >= 4)
-//    {
-//        return 1;
-//    }
-//    uint32_t start_flash_addr = GEAR_FLASH_BASE_ADDR[gear_idx];
-//    if (start_flash_addr + GEAR_BYTE_LEN > 0xFFFFFFFF)
-//    {
-//        return 2;
-//    }
-
-//    // 步骤2：定义临时缓冲区
-//    uint8_t temp_byte_buf[DOUBLE_BYTE_LEN] = {0};
-//    uint32_t current_flash_addr = start_flash_addr;
-//    Gear_Data* current_gear = &four_gears[gear_idx];
-
-//    // 步骤3：循环读取25组数据
-//    for (uint8_t pair_idx = 0; pair_idx < 25; pair_idx++)
-//    {
-//        // 读取ad_value
-//        W25QXX_Read(temp_byte_buf, current_flash_addr, DOUBLE_BYTE_LEN);
-//        if (is_All_0xFF(temp_byte_buf))
-//        {
-//            current_gear->pair[pair_idx].ad_value = 0.0;
-//        }
-//        else
-//        {
-//            memcpy(&current_gear->pair[pair_idx].ad_value, temp_byte_buf, DOUBLE_BYTE_LEN);
-//        }
-//        current_flash_addr += DOUBLE_BYTE_LEN;
-
-//        // 读取radiation_value
-//        W25QXX_Read(temp_byte_buf, current_flash_addr, DOUBLE_BYTE_LEN);
-//        if (is_All_0xFF(temp_byte_buf))
-//        {
-//            current_gear->pair[pair_idx].radiation_value = 0.0;
-//        }
-//        else
-//        {
-//            memcpy(&current_gear->pair[pair_idx].radiation_value, temp_byte_buf, DOUBLE_BYTE_LEN);
-//        }
-//        current_flash_addr += DOUBLE_BYTE_LEN;
-//    }
-
-//    return 0;
-//}
 
 /**
  * @brief  修复版：向W25QXX写入指定档位、指定组的AD值和辐射值（解决小数写入失败/脏数据问题）
@@ -160,34 +84,6 @@ uint8_t Gear_Data_Write_To_W25QXX(uint8_t gear_idx, uint8_t pair_idx, double ad_
  * @return 错误码：0=全部成功；非0=首个出错的(档位<<4 | 组号)
  * @note 完全依赖你原有Gear_Data_Write_To_W25QXX的擦除/写入逻辑，仅做循环调用
  */
-//uint8_t Gear_Data_Cycle_Write_All_To_W25QXX(int gear_idx)
-//{
-
-//        // 遍历当前档位的所有组（0~24）
-//        for (uint8_t pair_idx = 0; pair_idx < PAIR_TOTAL_NUM-1; pair_idx++)
-//        {
-//            // 读取当前组的缓存数据
-//            double ad_val = four_gears[gear_idx].pair[pair_idx].ad_value;
-//            double rad_val = four_gears[gear_idx].pair[pair_idx].radiation_value;
-//            char buf[100];
-//						sprintf(buf, "Gear_Data_Cycle_Write_All_To_W25QXX:%d %d %f %f\r\n", gear_idx, pair_idx,ad_val,rad_val);
-//						Uart4send((uint8_t *)buf, strlen(buf));
-//            // 核心：调用你原有的单组写入函数
-//            uint8_t err = Gear_Data_Write_To_W25QXX(gear_idx, pair_idx, ad_val, rad_val);
-//						//delay_ms(100);
-//						sprintf(buf, "%d/%d", pair_idx,PAIR_TOTAL_NUM-1);
-//						SetTextValue(13,23,(unsigned char *)buf);
-//            // 出错则立即返回（标记首个错误位置）
-//            if (err != 0)
-//            {
-//                return (gear_idx << 4) | pair_idx;
-//            }
-//						
-//        }
-//				//SetTextValue(13,23,"保存成功");
-//    
-//    return 0; // 全部写入成功
-//}
 uint8_t Gear_Data_Cycle_Write_All_To_W25QXX(int gear_idx)
 {
     if (gear_idx >= GEAR_TOTAL_NUM)
@@ -553,276 +449,6 @@ volatile double g_display_r1, g_display_r2;
 volatile uint8_t g_display_update_flag = 0;
 
 /**
- * @brief  线性插值或外推计算指定档位、指定AD值对应的辐射值
- * @param  gear_idx: 档位索引（0~3）
- * @param  target_ad: 目标AD值（double，需预处理后调用）
- * @retval 计算得到的辐射值（double）；异常时返回0.0并打印错误信息
- * @note   1. 调用前必须先执行 Gear_Data_Preprocess(gear_idx) 完成排序和最值更新
- *         2. 正常范围线性插值，超出范围用端点两点拟合一次函数计算
- *         3. 无有效数据/仅1组有效数据时返回0.0
- */
-double Gear_Data_Get_Rad_By_Linear_Interp(uint8_t gear_idx, double target_ad)
-{
-    //Gear_Data_Sort_All_By_AD();
-    static char buf[100];  // 改为静态变量，避免栈溢出
-    memset(buf, 0, sizeof(buf));
-
-    // ===================== 【调试开关：1=打印 0=不打印】 =====================
-    const uint8_t DEBUG_LOG_EN = 0;  // 改回0，避免串口阻塞
-    // =========================================================================
-
-    // 档位增益配置（只有0和1两个正常档位）
-    const double gear_gain[4] = {1.0, 42.0, 420, 210000.0};
-    //const uint8_t MAX_GEAR = 1;  // 最高正常档位改为1
-
-    // ===================== 【核心修改：gear_idx=2特殊处理】 =====================
-    // 当gear_idx==2时，永远使用档位1的最后两个点外推，ad先乘以10
-    if (gear_idx == 2)
-    {
-        Gear_Data *gear1 = &four_gears[1];
-        uint8_t valid_cnt = 0;
-        uint8_t valid_idx[PAIR_TOTAL_NUM] = {0};
-
-        // 获取档位1的所有有效点
-        for (uint8_t i = 0; i < PAIR_TOTAL_NUM; i++) {
-            int ad = (int)gear1->pair[i].ad_value;
-            double rad = gear1->pair[i].radiation_value;
-            if (ad != 0 || rad < -0.0001 || rad > 0.0001) {
-                valid_idx[valid_cnt++] = i;
-            }
-        }
-
-        // 档位1有效点不足2个，返回0
-        if (valid_cnt < 2) {
-            if(DEBUG_LOG_EN) {
-                sprintf(buf, "[ERR] Gear1 points not enough for Gear2 extrapolate\r\n");
-                Uart4send((uint8_t*)buf, strlen(buf));
-            }
-            return 0.0;
-        }
-
-        // 取档位1最后两个有效点
-        int    ad1 = (int)gear1->pair[valid_idx[valid_cnt-2]].ad_value;
-        double r1  = gear1->pair[valid_idx[valid_cnt-2]].radiation_value;
-        int    ad2 = (int)gear1->pair[valid_idx[valid_cnt-1]].ad_value;
-        double r2  = gear1->pair[valid_idx[valid_cnt-1]].radiation_value;
-
-        // 只更新显示变量，不做实际显示
-        if(fflash==3)
-        {
-            g_display_ad1 = ad1;
-            g_display_r1 = r1;
-            g_display_ad2 = ad2;
-            g_display_r2 = r2;
-            g_display_update_flag = 1;
-        }
-
-        // 计算档位1最后两点的直线方程
-        double curr_gain = gear_gain[1];
-        double ad1_calc = ad1 * curr_gain;
-        double ad2_calc = ad2 * curr_gain;
-        double k = (r2 - r1) / (ad2_calc - ad1_calc);
-        double b = r1 - k * ad1_calc;
-
-        // 核心：当前ad乘以10，再代入直线方程
-        double scaled_ad = target_ad ;
-        double target_calc = scaled_ad * curr_gain;
-        double result = k * target_calc + b;
-
-        if(DEBUG_LOG_EN) {
-            sprintf(buf, "[GEAR2] Use Gear1 last 2 points extrapolate | Ad*10=%.0f | y=%.6fx+%.6f | Rad=%.3f\r\n",
-                    scaled_ad, (float)k, (float)b, (float)result);
-            Uart4send((uint8_t*)buf, strlen(buf));
-        }
-
-         return result<0?0:result;
-    }
-    // =========================================================================
-
-    // 正常档位（0和1）的原有逻辑
-    uint8_t real_gear = gear_idx;
-    double final_mult = 1.0;
-
-    // 核心统一计算变量
-    double curr_gain = gear_gain[real_gear];
-    int    target_raw = (int)target_ad;
-    double target_calc = target_raw * curr_gain;  // 全局统一计算用target
-
-    Gear_Data *curr_gear = &four_gears[real_gear];
-
-    // 获取当前档位有效点
-    uint8_t valid_cnt = 0;
-    uint8_t valid_idx[PAIR_TOTAL_NUM] = {0};
-    for (uint8_t i = 0; i < PAIR_TOTAL_NUM; i++) {
-        int ad = (int)curr_gear->pair[i].ad_value;
-        double rad = curr_gear->pair[i].radiation_value;
-        if (ad != 0 || rad < -0.0001 || rad > 0.0001) {
-            valid_idx[valid_cnt++] = i;
-        }
-    }
-
-    if (valid_cnt < 2) {
-        if(DEBUG_LOG_EN) {
-            sprintf(buf, "[ERR] Gear%d points not enough\r\n", real_gear);
-            Uart4send((uint8_t*)buf, strlen(buf));
-        }
-        return 0.0;
-    }
-
-    int ad_min = (int)curr_gear->pair[valid_idx[0]].ad_value;
-    int ad_max = (int)curr_gear->pair[valid_idx[valid_cnt-1]].ad_value;
-    double result = 0.0;
-
-    // ===================== 1. 区间内插值 =====================
-    if (target_raw >= ad_min && target_raw <= ad_max)
-    {
-        uint8_t pos = 1;
-        for (uint8_t i = 1; i < valid_cnt; i++) {
-            if ((int)curr_gear->pair[valid_idx[i]].ad_value >= target_raw) {
-                pos = i;
-                break;
-            }
-        }
-
-        int    ad1 = (int)curr_gear->pair[valid_idx[pos-1]].ad_value;
-        double r1  = curr_gear->pair[valid_idx[pos-1]].radiation_value;
-        int    ad2 = (int)curr_gear->pair[valid_idx[pos]].ad_value;
-        double r2  = curr_gear->pair[valid_idx[pos]].radiation_value;
-
-        // 只更新显示变量，不做实际显示
-        if(fflash==3)
-        {
-            g_display_ad1 = ad1;
-            g_display_r1 = r1;
-            g_display_ad2 = ad2;
-            g_display_r2 = r2;
-            g_display_update_flag = 1;
-        }
-
-        double ad1_calc = ad1 * curr_gain;
-        double ad2_calc = ad2 * curr_gain;
-        double k = (r2 - r1) / (ad2_calc - ad1_calc);
-        double b = r1 - k * ad1_calc;
-        result = k * target_calc + b;
-
-        if(DEBUG_LOG_EN) {
-            sprintf(buf, "[INTERP] Gear%d: Tgt=%d(%.0f) | P1(%d(%.0f)=%.3f) P2(%d(%.0f)=%.3f) | y=%.6fx+%f | Rad=%.3f\r\n",
-                    real_gear,
-                    target_raw,  (float)target_calc,
-                    ad1, (float)ad1_calc, (float)r1,
-                    ad2, (float)ad2_calc, (float)r2,
-                    (float)k, (float)b, (float)result );
-
-            Uart4send((uint8_t*)buf, strlen(buf));
-            // 【已删除】delay_ms(100);  // 致命错误，已删除
-            sprintf(buf, "Rad=%.3f\r\n",(float)result );
-            Uart4send((uint8_t*)buf, strlen(buf));
-        }
-        result = result<0?0:result;
-        return result * final_mult;
-    }
-
-    // ===================== 2. 小于最小值 =====================
-    if (target_raw < ad_min)
-    {
-        if (real_gear == 0)
-        {
-            // Gear0 保持 (0,0) 逻辑不变
-            int    ad2 = (int)curr_gear->pair[valid_idx[0]].ad_value;
-            double r2  = curr_gear->pair[valid_idx[0]].radiation_value;
-            double ad2_calc = ad2 * curr_gain;
-            double k = r2 / ad2_calc;
-            result = k * target_calc;
-
-            // 只更新显示变量，不做实际显示
-            if(fflash==3)
-            {
-                g_display_ad1 = 0;
-                g_display_r1 = 0.0;
-                g_display_ad2 = ad2;
-                g_display_r2 = r2;
-                g_display_update_flag = 1;
-            }
-
-            if(DEBUG_LOG_EN) {
-                sprintf(buf, "[EXTRAP] Gear0 < min | (0,0)+P(%d(%.0f)=%.3f) | y=%.6fx | Rad=%.3f\r\n",
-                        ad2, ad2_calc, r2, k, result);
-                Uart4send((uint8_t*)buf, strlen(buf));
-            }
-        }
-        else
-        {
-            // ====================== 【修改：Gear1/Gear2 < min → 用当前档位最小两个点外推】 ======================
-            int    ad1 = (int)curr_gear->pair[valid_idx[0]].ad_value;
-            double r1  = curr_gear->pair[valid_idx[0]].radiation_value;
-            int    ad2 = (int)curr_gear->pair[valid_idx[1]].ad_value;
-            double r2  = curr_gear->pair[valid_idx[1]].radiation_value;
-
-            double ad1_calc = ad1 * curr_gain;
-            double ad2_calc = ad2 * curr_gain;
-            double k = (r2 - r1) / (ad2_calc - ad1_calc);
-            double b = r1 - k * ad1_calc;
-            result = k * target_calc + b;
-            
-            // 只更新显示变量，不做实际显示
-            if(fflash==3)
-            {
-                g_display_ad1 = ad1;
-                g_display_r1 = r1;
-                g_display_ad2 = ad2;
-                g_display_r2 = r2;
-                g_display_update_flag = 1;
-            }
-
-            if(DEBUG_LOG_EN) {
-                sprintf(buf, "[EXTRAP] Gear%d < min | Use first 2 points | P1(%d=%.3f) P2(%d=%.3f) | Rad=%.3f\r\n",
-                        real_gear, ad1, r1, ad2, r2, result);
-                Uart4send((uint8_t*)buf, strlen(buf));
-            }
-        }
-        result = result<0?0:result;
-
-        return result * final_mult;
-    }
-
-    // ===================== 3. 大于最大值 =====================
-    if (target_raw > ad_max)
-    {
-        // ====================== 【修改：全部改为当前档位最后两个点外推，删除所有跨档位平均】 ======================
-        int    ad1 = (int)curr_gear->pair[valid_idx[valid_cnt-2]].ad_value;
-        double r1  = curr_gear->pair[valid_idx[valid_cnt-2]].radiation_value;
-        int    ad2 = (int)curr_gear->pair[valid_idx[valid_cnt-1]].ad_value;
-        double r2  = curr_gear->pair[valid_idx[valid_cnt-1]].radiation_value;
-
-        double ad1_calc = ad1 * curr_gain;
-        double ad2_calc = ad2 * curr_gain;
-        double k = (r2 - r1) / (ad2_calc - ad1_calc);
-        double b = r1 - k * ad1_calc;
-        result = k * target_calc + b;
-        
-        // 只更新显示变量，不做实际显示
-        if(fflash==3)
-        {
-            g_display_ad1 = ad1;
-            g_display_r1 = r1;
-            g_display_ad2 = ad2;
-            g_display_r2 = r2;
-            g_display_update_flag = 1;
-        }
-
-        if(DEBUG_LOG_EN) {
-            sprintf(buf, "[EXTRAP] Gear%d > max | Use last 2 points | P1(%d=%.3f) P2(%d=%.3f) | Rad=%.3f\r\n",
-                    real_gear, ad1, r1, ad2, r2, result);
-            Uart4send((uint8_t*)buf, strlen(buf));
-        }
-        
-        result = result<0?0:result;
-        return result * final_mult;
-    }
-
-    return 0.0;
-}
-/**
  * @brief 对单个档位的pair数组按ad_value排序
  * @param gear_data 指向要排序的Gear_Data结构体
  * @note 排序规则：1. 非零ad_value从小到大；2. 所有ad_value=0的项排在最后；3. 保持radition_value与ad_value的配对关系
@@ -889,3 +515,133 @@ void Gear_Data_Sort_All_By_AD(void)
     }
 }
 
+/* 线性插值锚点表 */
+typedef struct {
+    float adc;        /* ADC值 */
+    float radiation;  /* 辐射强度 */
+} LookupPoint;
+
+const LookupPoint lookup_table[56] = {
+    { 0.000000f, 0.00000000f },
+    { 820872.000000f, 6300.00000000f },
+    { 1367702.000000f, 11078.00000000f },
+    { 1786910.000000f, 15192.00000000f },
+    { 2308659.000000f, 20808.00000000f },
+    { 2654098.000000f, 24900.00000000f },
+    { 3101730.000000f, 30948.00000000f },
+    { 3429343.000000f, 35648.00000000f },
+    { 3806474.000000f, 41328.00000000f },
+    { 4017839.000000f, 44580.00000000f },
+    { 4502912.000000f, 50712.00000000f },
+    { 4790879.000000f, 57628.00000000f },
+    { 5017086.000000f, 61616.00000000f },
+    { 5148630.000000f, 64340.00000000f },
+    { 5291103.000000f, 70348.00000000f },
+    { 5767654.000000f, 77184.00000000f },
+    { 5927910.000000f, 81028.00000000f },
+    { 6697383.000000f, 99136.00000000f },
+    { 10390722.000000f, 215800.00000000f },
+    { 12414375.000000f, 303200.00000000f },
+    { 14270437.000000f, 408800.00000000f },
+    { 15581137.000000f, 510480.00000000f },
+    { 16571866.000000f, 621880.00000000f },
+    { 17096622.000000f, 701520.00000000f },
+    { 17595465.000000f, 797680.00000000f },
+    { 18076601.000000f, 916440.00000000f },
+    { 18526272.000000f, 1057900.00000000f },
+    { 19570957.000000f, 1605200.00000000f },
+    { 20051246.000000f, 2019600.00000000f },
+    { 20463521.000000f, 2558400.00000000f },
+    { 20717107.000000f, 3002800.00000000f },
+    { 20973025.000000f, 3558400.00000000f },
+    { 21149154.000000f, 4031600.00000000f },
+    { 21326623.000000f, 4616400.00000000f },
+    { 21415919.000000f, 4943600.00000000f },
+    { 21602523.000000f, 5716800.00000000f },
+    { 21695707.000000f, 6170400.00000000f },
+    { 21794438.000000f, 6680400.00000000f },
+    { 21894263.000000f, 7257200.00000000f },
+    { 21995579.000000f, 7909200.00000000f },
+    { 22103307.000000f, 8654800.00000000f },
+    { 22210257.000000f, 9518400.00000000f },
+    { 22318353.000000f, 10504000.00000000f },
+    { 22431699.000000f, 11654000.00000000f },
+    { 22548387.000000f, 12996000.00000000f },
+    { 22669584.000000f, 14604000.00000000f },
+    { 22794815.000000f, 16500000.00000000f },
+    { 22924929.000000f, 18744000.00000000f },
+    { 23061994.000000f, 21060000.00000000f },
+    { 23207552.000000f, 23352000.00000000f },
+    { 23361993.000000f, 30054000.00000000f },
+    { 24500000.000000f, 60000000.00000000f },
+    { 26000000.000000f, 120000000.00000000f },
+    { 29000000.000000f, 500000000.00000000f },
+    { 30500000.000000f, 1000000000.00000000f },
+    { 33000000.000000f, 2000000000.00000000f },
+};
+const int LOOKUP_POINTS = 56;
+const float ADC_MAX = 33000000.000000f;
+const float RADIATION_MAX = 2000000000.00000000f;
+const float EXTRAPOLATION_SLOPE = 400.00000000f;
+
+/* 根据ADC值计算辐射强度（线性插值） */
+float adc_to_radiation(float adc) {
+    // 小于0返回0
+    if (adc <= 0.0f) {
+        return 0.0f;
+    }
+
+    // 超出最大值，线性外推
+    if (adc >= ADC_MAX) {
+        return RADIATION_MAX + EXTRAPOLATION_SLOPE * (adc - ADC_MAX);
+    }
+
+    // 二分查找确定所在区间
+    int left = 0, right = LOOKUP_POINTS - 2;
+    while (left < right) {
+        int mid = (left + right) / 2;
+        if (adc >= lookup_table[mid].adc && adc < lookup_table[mid + 1].adc) {
+            left = mid;
+            break;
+        } else if (adc < lookup_table[mid].adc) {
+            right = mid - 1;
+        } else {
+            left = mid + 1;
+        }
+    }
+
+    // 线性插值计算
+    float x0 = lookup_table[left].adc;
+    float y0 = lookup_table[left].radiation;
+    float x1 = lookup_table[left + 1].adc;
+    float y1 = lookup_table[left + 1].radiation;
+    return y0 + (adc - x0) * (y1 - y0) / (x1 - x0);
+}
+
+/**
+ * @brief  线性插值或外推计算指定硬件缩放档位、指定PGA前AD值对应的辐射值
+ * @param  gear_idx: 档位索引（0~3）
+ * @param  nopga_adc: double，ADC芯片输入信号对应的AD值（已消除PGA增益影响，还原为实际输入信号强度对应的ADC值）
+ * @retval 计算得到的辐射值（double）；异常时返回0.0并打印错误信息
+ * @note   1. 调用前必须先执行 Gear_Data_Preprocess(gear_idx) 完成排序和最值更新
+ *         2. 正常范围线性插值，超出范围用端点两点拟合一次函数计算
+ *         3. 无有效数据/仅1组有效数据时返回0.0
+ */
+double Get_Rad_By_Linear_Interp(uint8_t gear_idx, double nopga_adc)
+{
+    typedef float typeadc;  // 定义ADC数据类型为double则确保精度，float则保速度
+
+    // 1. 参数合法性检查
+    if(nopga_adc < 0.0||gear_idx >= 3)
+    {
+        return 0.0;
+    }
+    
+    // 2. 根据gear_idx对应的硬件放大倍数计算硬件放大前的信号对应的ADC值
+    typeadc gear_gain[3] = {1.0, GAIN_GPIO1, GAIN_GPIO1*GAIN_4051_CH0};
+    typeadc adc_before_gain =  (typeadc)nopga_adc/(typeadc)gear_gain[gear_idx];
+
+
+    // 3. 通过插值计算辐射值
+    return adc_to_radiation(adc_before_gain);
+}

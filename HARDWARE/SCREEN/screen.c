@@ -9,11 +9,7 @@
 #include "timer.h"
 #include "delay.h"
 #include "value.h"
-double coe[5] = {0, 0.0001, 0, 0, 65535};///coe[4]：告警阈值
-double coe2[4] = {0, 0.0001, 0, 0};
-double coe3[4] = {0, 0.0001, 0, 0};
-double coe4[4] = {0, 0.0001, 0, 0};
-double coe5[4] = {0, 0.0001, 0, 0};
+
 double rstart1, rend1 = 0;
 double rstart2, rend2 = 0;
 double rstart3, rend3 = 0;
@@ -69,14 +65,11 @@ void readpage(int page, int gain)
 
 	SetTextValue(13, 23, " ");
 
-	SetTextValue(13, 23, "");
-	delay_ms(500);
-	SetTextValue(13, 23, " ");
 }
 int fsavegear = 0;
 void savegear()
 {
-	SetTextValue(13, 23, "保存中..");
+	SetTextValue(13, 23, " ");
 	fsavegear = 1;
 }
 
@@ -98,7 +91,6 @@ void downpage()
 	}
 	readpage(nowpage, nowgaintx);
 }
-extern u32 nowadpulse;
 /*
 0	主界面.tft
 1	设置.tft
@@ -122,6 +114,7 @@ extern u32 nowadpulse;
 /// @brief 处理按钮弹起事件，根据屏幕ID和控件ID执行相应的操作
 /// @param scid 屏幕ID，用于区分不同的屏幕界面
 /// @param cid 控件ID，用于区分不同的按钮或控件
+extern u32 nowadpulse;
 void pbclicked(int scid, int cid)
 {
 	if (scid == 0)// 主界面
@@ -133,7 +126,7 @@ void pbclicked(int scid, int cid)
 			SetScreen(12);
 
 			GPIO_GAIN_30 = 0;
-			GPIO_GAIN_1000 = 0;
+			GPIO_GAIN_500 = 0;
 			if (current_pga == PGA_GAIN_16)
 			{
 
@@ -169,7 +162,6 @@ void pbclicked(int scid, int cid)
 		{
 			ftimer = 0;
 		}
-
 		if (cid == 1)
 		{
 			fflash = 3;
@@ -316,7 +308,7 @@ void pbclicked(int scid, int cid)
 			SetScreen(1);
 		}
 	}
-	else if (scid == 8)// 运放界面
+	else if (scid == 8)
 	{
 		if (cid == 33)
 		{
@@ -370,7 +362,7 @@ void pbclicked(int scid, int cid)
 		if (cid == 1)
 		{
 			u8 index = 1;
-			W25QXX_Read(&index, COE_INDEX, 8);//？？？？越界？bug？
+			W25QXX_Read(&index, COE_INDEX, 1);//原为读8字节，越界 rml
 			for (int i = 0; i < 4; i++)
 			{
 				if (index == 1)
@@ -426,7 +418,7 @@ void pbclicked(int scid, int cid)
 			u8 index = 1;
 			W25QXX_Write((u8 *)&index, COE_INDEX, 8);
 			GPIO_GAIN_30 = 0;
-			GPIO_GAIN_1000 = 0;
+			GPIO_GAIN_500 = 0;
 		}
 		else if (cid == 2)
 		{
@@ -442,7 +434,7 @@ void pbclicked(int scid, int cid)
 			u8 index = 2;
 			W25QXX_Write((u8 *)&index, COE_INDEX, 8);
 			GPIO_GAIN_30 = 0;
-			GPIO_GAIN_1000 = 1;
+			GPIO_GAIN_500 = 1;
 		}
 		else if (cid == 3)
 		{
@@ -457,7 +449,7 @@ void pbclicked(int scid, int cid)
 			u8 index = 3;
 			W25QXX_Write((u8 *)&index, COE_INDEX, 8);
 			GPIO_GAIN_30 = 1;
-			GPIO_GAIN_1000 = 0;
+			GPIO_GAIN_500 = 0;
 		}
 		else if (cid == 5)
 		{
@@ -472,7 +464,7 @@ void pbclicked(int scid, int cid)
 			u8 index = 4;
 			W25QXX_Write((u8 *)&index, COE_INDEX, 8);
 			GPIO_GAIN_30 = 1;
-			GPIO_GAIN_1000 = 1;
+			GPIO_GAIN_500 = 1;
 		}
 	}
 	else if (scid == 11)// Screen11界面
@@ -511,24 +503,6 @@ void pbclicked(int scid, int cid)
 			current_pga = PGA_GAIN_1;
 			change_pga(current_pga);
 
-		}
-		else if (cid == 14)
-		{
-			change_gain(GAIN_LEVEL_1);
-			nowpulsegain = 1;
-			SetTextValue(12, 17, "档1");
-		}
-		else if (cid == 15)
-		{
-			change_gain(GAIN_LEVEL_2);
-			nowpulsegain = 2;
-			SetTextValue(12, 17, "档2");
-		}
-		else if (cid == 16)
-		{
-			change_gain(GAIN_LEVEL_3);
-			nowpulsegain = 3;
-			SetTextValue(12, 17, "档3");
 		}
 	}
 	else if (scid == 13)// Screen13界面
@@ -572,7 +546,7 @@ void pbclicked(int scid, int cid)
 			fflash = 1;
 			SetScreen(1);
 		}
-	}
+	}	
 	else if (scid == 15)// Screen15界面
 	{
 		if (cid == 5)
@@ -640,9 +614,12 @@ void getnowtxid(int cid, double value)
 {
 
 }
+/// @brief 处理文本变化事件
+/// @param scid 屏幕ID，用于区分不同的屏幕界面
+/// @param cid 控件ID，用于区分不同的文本控件
+/// @param value 文本值的数值表示，双精度浮点数
 void textChanged(int scid, int cid, double value)
 {
-
 	if (scid == 7)
 	{
 		if (cid == 2)

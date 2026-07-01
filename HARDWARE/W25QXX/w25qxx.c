@@ -23,7 +23,7 @@ uint32_t current_addr=FLASH_START_ADDR;
 //All rights reserved									  
 ////////////////////////////////////////////////////////////////////////////////// 	
 
-u16 W25QXX_TYPE=W25Q256;	//默认是W25Q256//电路上是：W25Q128JVSIQ，初始化时会自动读取芯片ID，如果是W25Q128则会修改为W25Q128
+u16 W25QXX_TYPE=W25Q128;	//默认是W25Q256//电路上是：W25Q128JVSIQ，初始化时会自动读取芯片ID，如果是W25Q128则会修改为W25Q128
 
 //4Kbytes为一个Sector
 //16个扇区为1个Block
@@ -338,14 +338,14 @@ void W25QXX_Erase_Chip(void)
 	W25QXX_CS=1;                            //取消片选     	      
 	W25QXX_Wait_Busy();   				   //等待芯片擦除结束
 }   
-//擦除一个扇区
-//Dst_Addr:扇区地址 根据实际容量设置
-//擦除一个扇区的最少时间:150ms
-void W25QXX_Erase_Sector(u32 Dst_Addr)   
+/// @brief 擦除一个扇区
+/// 擦除一个扇区的最少时间:150ms
+/// @param Dst_sector 扇区地址
+void W25QXX_Erase_Sector(u32 Dst_sector)   
 {  
 	//监视falsh擦除情况,测试用   
  	//printf("fe:%x\r\n",Dst_Addr);	  
- 	Dst_Addr*=4096;
+ 	u32 Dst_Addr = Dst_sector * 4096;
     W25QXX_Write_Enable();                  //SET WEL 	 
     W25QXX_Wait_Busy();   
   	W25QXX_CS=0;                            //使能器件   
@@ -360,7 +360,7 @@ void W25QXX_Erase_Sector(u32 Dst_Addr)
 	W25QXX_CS=1;                            //取消片选     	      
     W25QXX_Wait_Busy();   				    //等待擦除完成
 }  
-//等待空闲
+/// @brief 死循环等待空闲
 void W25QXX_Wait_Busy(void)   
 {   
 	while((W25QXX_ReadSR(1)&0x01)==0x01);   // 等待BUSY位清空
@@ -811,7 +811,8 @@ uint8_t is_All_0xFF(uint8_t *buf, uint32_t len) {
 void Flash_Set_Valid_Flag(void)
 {
     uint32_t magic = VALID_MAGIC;
-    W25QXX_Erase_Sector(VALID_FLAG_ADDR & 0xFFFFF000);
+    W25QXX_Erase_Sector(VALID_FLAG_ADDR >> 12); //？？？？扇区零存有重要数据，不宜擦除，建议使用单独的扇区存储标志位
+    //W25QXX_Wait_Busy(); //需要测试是否阻塞？
     HAL_Delay(20);
     W25QXX_Write((uint8_t*)&magic, VALID_FLAG_ADDR, 4);
 }

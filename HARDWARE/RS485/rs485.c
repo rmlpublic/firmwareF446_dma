@@ -32,7 +32,8 @@ double gate1 = 0;
 double gatemulti = 0;
 double buzzer = 0;
 int timeInterval = 0;
-
+extern double mnormol;
+extern double mpulse;
 void MX_UART4_Init(void)
 {
 
@@ -200,8 +201,9 @@ float strToFloat(uint8_t *str)
 u16 len485 = 0;
 u8 step485 = 0;
 u8 now485 = 0;
-/*
 static u8 res485[1024];
+u8 now485 = 0;
+
 void receive485(u8 res)
 {
 	if (step485 == 0)
@@ -240,7 +242,7 @@ void receive485(u8 res)
 		}
 	}
 }
-*/
+
 
 // 分割字符串并返回子字符串数量
 // uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS]) {
@@ -1297,7 +1299,7 @@ void processQuery(uint8_t **tokens, u16 len)
 		u32 pp = strToInt(tokens[3]);
 		if (pp == 135246)
 		{
-			sprintf(buf, "#R %d %d %d %s \r\n", nowid - 0x30, 'p' - 0x30, nowdr,"");
+			sprintf(buf, "#R %d %d %d %s \r\n", nowid - 0x30, 'p' - 0x30, nowdr,"??");
 			Uart4send((uint8_t *)buf, strlen((char *)buf));
 		}
 	}
@@ -1400,17 +1402,17 @@ void processSet(uint8_t **tokens, u16 len)
 			if (nowgear_idx == 0)
 			{
 				GPIO_GAIN_30 = 0;
-				GPIO_GAIN_1000 = 0;
+				GPIO_GAIN_500 = 0;
 			}
 			else if (nowgear_idx == 1)
 			{
 				GPIO_GAIN_30 = 1;
-				GPIO_GAIN_1000 = 0;
+				GPIO_GAIN_500 = 0;
 			}
 			else if (nowgear_idx == 2)
 			{
 				GPIO_GAIN_30 = 1;
-				GPIO_GAIN_1000 = 1;
+				GPIO_GAIN_500 = 1;
 			}
 		}
 		else
@@ -1419,17 +1421,17 @@ void processSet(uint8_t **tokens, u16 len)
 			if (m == 0)
 			{
 				GPIO_GAIN_30 = 0;
-				GPIO_GAIN_1000 = 0;
+				GPIO_GAIN_500 = 0;
 			}
 			else if (m == 1)
 			{
 				GPIO_GAIN_30 = 1;
-				GPIO_GAIN_1000 = 0;
+				GPIO_GAIN_500 = 0;
 			}
 			else if (m == 2)
 			{
 				GPIO_GAIN_30 = 1;
-				GPIO_GAIN_1000 = 1;
+				GPIO_GAIN_500 = 1;
 			}
 		}
 	}
@@ -1559,25 +1561,25 @@ void processSet(uint8_t **tokens, u16 len)
 			if (index == 1)
 			{
 				GPIO_GAIN_30 = 0;
-				GPIO_GAIN_1000 = 0;
+				GPIO_GAIN_500 = 0;
 				coe2[i] = coe[i];
 			}
 			else if (index == 2)
 			{
 				GPIO_GAIN_30 = 0;
-				GPIO_GAIN_1000 = 1;
+				GPIO_GAIN_500 = 1;
 				coe2[i] = coe3[i];
 			}
 			else if (index == 3)
 			{
 				GPIO_GAIN_30 = 1;
-				GPIO_GAIN_1000 = 0;
+				GPIO_GAIN_500 = 0;
 				coe2[i] = coe4[i];
 			}
 			else if (index == 4)
 			{
 				GPIO_GAIN_30 = 1;
-				GPIO_GAIN_1000 = 1;
+				GPIO_GAIN_500 = 1;
 				coe2[i] = coe5[i];
 			}
 		}

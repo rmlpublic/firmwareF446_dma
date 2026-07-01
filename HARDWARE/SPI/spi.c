@@ -19,10 +19,10 @@ SPI_HandleTypeDef SPI2_Handler;  //SPI句柄
 
 //以下是SPI模块的初始化代码，配置成主机模式 						  
 //SPI口初始化
-//这里针是对SPI5的初始化
+//这里针是对SPI2的初始化
 void SPI2_Init(void)
 {
-    SPI2_Handler.Instance=SPI2;                         //SPI2
+    SPI2_Handler.Instance=SPI2;                         //SP5
     SPI2_Handler.Init.Mode=SPI_MODE_MASTER;             //设置SPI工作模式，设置为主模式
     SPI2_Handler.Init.Direction=SPI_DIRECTION_2LINES;   //设置SPI单向或者双向的数据模式:SPI设置为双线模式
     SPI2_Handler.Init.DataSize=SPI_DATASIZE_8BIT;       //设置SPI的数据大小:SPI发送接收8位帧结构
@@ -41,7 +41,7 @@ void SPI2_Init(void)
     SPI2_ReadWriteByte(0Xff);                           //启动传输
 }
 
-//SPI5底层驱动，时钟使能，引脚配置
+//SPI2底层驱动，时钟使能，引脚配置
 //此函数会被HAL_SPI_Init()调用
 //hspi:SPI句柄
 void HAL_SPI_MspInit(SPI_HandleTypeDef *hspi)
@@ -49,14 +49,14 @@ void HAL_SPI_MspInit(SPI_HandleTypeDef *hspi)
     GPIO_InitTypeDef GPIO_Initure;
     
     __HAL_RCC_GPIOB_CLK_ENABLE();       //使能GPIOF时钟
-    __HAL_RCC_SPI2_CLK_ENABLE();        //使能SPI5时钟
+    __HAL_RCC_SPI2_CLK_ENABLE();        //使能SPI2时钟
     
     //PF7,8,9
     GPIO_Initure.Pin=GPIO_PIN_13|GPIO_PIN_14|GPIO_PIN_15;
     GPIO_Initure.Mode=GPIO_MODE_AF_PP;              //复用推挽输出
     GPIO_Initure.Pull=GPIO_PULLUP;                  //上拉
     GPIO_Initure.Speed=GPIO_SPEED_FAST;             //快速            
-    GPIO_Initure.Alternate=GPIO_AF5_SPI2;           //复用为SPI5
+    GPIO_Initure.Alternate=GPIO_AF5_SPI2;           //复用为SPI2
     HAL_GPIO_Init(GPIOB,&GPIO_Initure);
 }
 

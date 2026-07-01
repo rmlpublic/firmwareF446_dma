@@ -44,7 +44,7 @@ void queue_reset()
 }
 /*! 
 * \brief  添加指令数据
-* \detail 串口接收的数据，通过此函数放入指令队列 
+* \detial 串口接收的数据，通过此函数放入指令队列 
 * \param  _data 指令数据
 */
 void queue_push(qdata _data)

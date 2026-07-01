@@ -67,11 +67,12 @@ typedef struct
 	uint8_t ScanMode;			/* 扫描模式，0表示单端8路， 1表示差分4路 */
 }ADS1256_VAR_T;
 
-//void bsp_InitADS1256(void);
-//void ADS1256_StartScan(uint8_t _ucScanMode);
-//void ADS1256_StopScan(void);
+void bsp_InitADS1256(void);
 void ADS1256_CfgADC(ADS1256_GAIN_E _gain, ADS1256_DRATE_E _drate);
+
 uint8_t ADS1256_ReadChipID(void);
+void ADS1256_StartScan(uint8_t _ucScanMode);
+void ADS1256_StopScan(void);
 int32_t ADS1256_GetAdc(uint8_t _ch);
 
 extern ADS1256_VAR_T g_tADS1256;

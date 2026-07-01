@@ -1126,19 +1126,19 @@ void change_gain(GainLevel gain)
 	if (gain == GAIN_LEVEL_1)
 	{
 		GPIO_GAIN_30 = 0;
-		GPIO_GAIN_1000 = 0;
+		GPIO_GAIN_500 = 0;
 		cd4051_change_channal(1);
 	}
 	else if (gain == GAIN_LEVEL_2)
 	{
 		GPIO_GAIN_30 = 1;
-		GPIO_GAIN_1000 = 0;
+		GPIO_GAIN_500 = 0;
 		cd4051_change_channal(1);
 	}
 	else if (gain == GAIN_LEVEL_3)
 	{
 		GPIO_GAIN_30 = 1;
-		GPIO_GAIN_1000 = 0;
+		GPIO_GAIN_500 = 0;
 		cd4051_change_channal(0);
 	}
 }
@@ -1216,9 +1216,9 @@ void Timer2ms_Callback(void)
 			work_state = STATE_CHECK_PGA;
 			break;
 		}
-		
 
-		{// ================= 外部放大器调整挡位 ============================
+
+		{ // ================= 外部放大器调整挡位 ============================
 			// 1. 获取未经过PGA缩放的AD值，用于调整外部放大器挡位。
 			// 先调整外部放大器挡位，挡位不合适再用PGA调整。
 			double unscaled_ad = ad_raw;
@@ -1325,7 +1325,7 @@ void Timer2ms_Callback(void)
 		// 每10个2ms采集一次，采集40次（约8秒）计数400后计算平均值
 		if (collect_cnt % 10 == 0)
 		{
-			ad_unscaled_sum += (current_pga == PGA_GAIN_16)? ad_raw/16:ad_raw;// 累计未经过PGA缩放的AD值
+			ad_unscaled_sum += (current_pga == PGA_GAIN_16) ? ad_raw / 16 : ad_raw; // 累计未经过PGA缩放的AD值
 		}
 		collect_cnt++;
 
@@ -1439,7 +1439,24 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		else if (fflash == 4)
 		{
 		}
+		if (fflash == 3)
+		{
+			if (g_display_update_flag)
+			{
 
+				char text_buf[32];
+				sprintf(text_buf, "%d", g_display_ad1);
+				SetTextValue(14, 8, text_buf);
+				sprintf(text_buf, "%.3f", g_display_r1);
+				SetTextValue(14, 9, text_buf);
+				sprintf(text_buf, "%d", g_display_ad2);
+				SetTextValue(14, 10, text_buf);
+				sprintf(text_buf, "%.3f", g_display_r2);
+				SetTextValue(14, 11, text_buf);
+
+				g_display_update_flag = 0;
+			}
+		}
 
 		if (fpw == 1)
 		{

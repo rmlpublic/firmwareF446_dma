@@ -53,7 +53,7 @@ void EXTI_Init(void)
 	HAL_GPIO_Init(GPIOB,&GPIO_Initure);
 	
 	GPIO_GAIN_30=0;
-	GPIO_GAIN_1000=0;
+	GPIO_GAIN_500=0;
 }
 
 
@@ -65,7 +65,7 @@ void EXTI3_IRQHandler(void)
 
 //	static u8 aaa[]={"pb3click\r\n"};
 //	static u8 ccc[]={" \r\n"};
-int sendcount=0;
+	int sendcount=0;
 //中断服务程序中需要做的事情
 //在HAL库中所有的外部中断服务函数都会调用此函数
 //GPIO_Pin:中断引脚号

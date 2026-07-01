@@ -147,10 +147,10 @@ void MSR_MSP(u32 addr);	//设置堆栈地址
 //引脚命名
 #define GPIO_BUZZ PCout(13) //buzzer GPIO
 #define GPIO_GAIN_30 PBout(7)//理论放大42倍实际放大30倍
-#define GPIO_GAIN_1000 PAout(5)//理论放大1000倍
+#define GPIO_GAIN_500 PAout(5)//理论放大500倍
 
 #define GAIN_GPIO_PB7 30       //42倍运放实际放大30倍
-#define GAIN_GPIO_PA5 1000     //高阻值运放理论放大1000倍，实际未用
+#define GAIN_GPIO_PA5 500     //高阻值运放理论放大500倍，实际未用
 #define GAIN_4051_CH0 10    //CD4051通道0对应的放大倍数，实际放大10倍???电路上
 		
 #endif

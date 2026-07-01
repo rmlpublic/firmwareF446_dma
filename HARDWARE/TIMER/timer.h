@@ -118,12 +118,12 @@ typedef struct
     uint8  cmd_tail[4];                   //Ö¡Î²
 }CTRL_MSG,*PCTRL_MSG;
 extern uint8  cmd_buffer[CMD_MAX_SIZE];
+extern int nowdr;
 ///void ProcessMessage( PCTRL_MSG msg, uint16 size ); ///ÔÝÎ´Ê¹ÓÃ£¬É¾³ý rml
 
 void startTimer(void);
 void updatedata(void);
 int generate6DigitRandom(void);
-extern int nowdr;
 void initrtc(void);
 double calculateRSquared(int n, double x[], double y[], int degree, double coeffs[]);
 int get_non_zero_indices(double *input_array, int input_size, int **output_indices);

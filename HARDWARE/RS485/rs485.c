@@ -1104,7 +1104,7 @@ void processQuery(uint8_t **tokens, u16 len)
 	}
 	else if (type == '3')
 	{
-		sprintf(buf, "#R %d %d %.10f \r\n", nowid - 0x30, 3, gConfigParams.buzzThreshold);
+		sprintf(buf, "#R %d %d %lld \r\n", nowid - 0x30, 3, gConfigParams.buzzThreshold);
 		Uart4send((uint8_t *)buf, strlen((char *)buf));
 		memset(buf, 0, sizeof(buf));
 	}
@@ -1142,30 +1142,13 @@ void processQuery(uint8_t **tokens, u16 len)
 	}
 	else if (type == '8')
 	{
-		sprintf(buf, "#R %d %d 1 %.10f %.10f %.10f %.10f %f %f \r\n", nowid - 0x30, 8, coe[0], coe[1], coe[2], coe[3], rstart1, rend1);
-		Uart4send((uint8_t *)buf, strlen((char *)buf));
-		memset(buf, 0, sizeof(buf));
-		delay_ms(10);
-		sprintf(buf, "#R %d %d 2 %.10f %.10f %.10f %.10f %f %f \r\n", nowid - 0x30, 8, coe3[0], coe3[1], coe3[2], coe3[3], rstart2, rend2);
-		Uart4send((uint8_t *)buf, strlen((char *)buf));
-		memset(buf, 0, sizeof(buf));
-		delay_ms(10);
-		sprintf(buf, "#R %d %d 3 %.10f %.10f %.10f %.10f %f %f \r\n", nowid - 0x30, 8, coe4[0], coe4[1], coe4[2], coe4[3], rstart3, rend3);
-		Uart4send((uint8_t *)buf, strlen((char *)buf));
-		memset(buf, 0, sizeof(buf));
-		delay_ms(10);
-		sprintf(buf, "#R %d %d 4 %.10f %.10f %.10f %.10f %f %f \r\n", nowid - 0x30, 8, coe5[0], coe5[1], coe5[2], coe5[3], rstart4, rend4);
-		Uart4send((uint8_t *)buf, strlen((char *)buf));
-		memset(buf, 0, sizeof(buf));
-		delay_ms(10);
 	}
 	else if (type == '9')
 	{
 		uint64_t start = 0;
 		uint64_t end = 0;
 		if (datacount == 0)
-		{
-			start = 0;
+		{			start = 0;
 			end = 0;
 		}
 		if (datacount > MAX_COUNT)
@@ -1342,12 +1325,7 @@ void processSet(uint8_t **tokens, u16 len)
 	{
 		if (len >= 7)
 		{
-			coe[0] = strToFloat(tokens[3]);
-			coe[1] = strToFloat(tokens[4]);
-			coe[2] = strToFloat(tokens[5]);
-			coe[3] = strToFloat(tokens[6]);
-			W25QXX_Write((u8 *)coe, ADDR_COE, 40);
-			Uart4SendString("#R %d s Write successful!!! \r\n");
+
 		}
 		else
 		{
@@ -1398,61 +1376,23 @@ void processSet(uint8_t **tokens, u16 len)
 	// …Ë÷√∑‰√˘∆˜„–÷µ
 	else if (type == '7')
 	{
-		coe[4] = strToFloat(tokens[3]);
-		W25QXX_Write((u8 *)coe, ADDR_COE, 40);
+		gConfigParams.buzzThreshold = strToFloat(tokens[3]);
+		SaveConfigParams();
 	}
 	else if (type == '8')
 	{
 		if (index == '1')
 		{
-			coe[0] = strToFloat(tokens[3 + 1]);
-			coe[1] = strToFloat(tokens[4 + 1]);
-			coe[2] = strToFloat(tokens[5 + 1]);
-			coe[3] = strToFloat(tokens[6 + 1]);
-			rstart1 = strToFloat(tokens[8]);
-			rend1 = strToFloat(tokens[9]);
-			W25QXX_Write((u8 *)coe, ADDR_COE, 40);
-			W25QXX_Write((u8 *)&rstart1, ADDR_COE_START, 8);
-			W25QXX_Write((u8 *)&rend1, ADDR_COE_END, 8);
+
 		}
 		else if (index == '2')
 		{
-			coe3[0] = strToFloat(tokens[3 + 1]);
-			coe3[1] = strToFloat(tokens[4 + 1]);
-			coe3[2] = strToFloat(tokens[5 + 1]);
-			coe3[3] = strToFloat(tokens[6 + 1]);
-			rstart2 = strToFloat(tokens[8]);
-			rend2 = strToFloat(tokens[9]);
-			// W25QXX_Write((u8*)coe3,ADDR_COE2,32);
-			// W25QXX_Write((u8*)&rstart2,ADDR_COE2_START,8);
-			W25QXX_Write((u8 *)&rend2, ADDR_COE2_END, 8);
-			// W25QXX_Write((u8*)coe,ADDR_COE,40);
 		}
 		else if (index == '3')
 		{
-			coe4[0] = strToFloat(tokens[3 + 1]);
-			coe4[1] = strToFloat(tokens[4 + 1]);
-			coe4[2] = strToFloat(tokens[5 + 1]);
-			coe4[3] = strToFloat(tokens[6 + 1]);
-			rstart3 = strToFloat(tokens[8]);
-			rend3 = strToFloat(tokens[9]);
-			W25QXX_Write((u8 *)coe4, ADDR_COE3, 32);
-			W25QXX_Write((u8 *)&rstart3, ADDR_COE3_START, 8);
-			W25QXX_Write((u8 *)&rend3, ADDR_COE3_END, 8);
-			// W25QXX_Write((u8*)coe,ADDR_COE,40);
 		}
 		else if (index == '4')
 		{
-			coe5[0] = strToFloat(tokens[3 + 1]);
-			coe5[1] = strToFloat(tokens[4 + 1]);
-			coe5[2] = strToFloat(tokens[5 + 1]);
-			coe5[3] = strToFloat(tokens[6 + 1]);
-			rstart4 = strToFloat(tokens[8]);
-			rend4 = strToFloat(tokens[9]);
-			W25QXX_Write((u8 *)coe5, ADDR_COE4, 32);
-			W25QXX_Write((u8 *)&rstart4, ADDR_COE4_START, 8);
-			W25QXX_Write((u8 *)&rend4, ADDR_COE4_END, 8);
-			// W25QXX_Write((u8*)coe,ADDR_COE,40);
 		}
 	}
 	else if (type == '9')
@@ -1465,25 +1405,21 @@ void processSet(uint8_t **tokens, u16 len)
 			{
 				GPIO_GAIN_30 = 0;
 				GPIO_GAIN_500 = 0;
-				coe2[i] = coe[i];
 			}
 			else if (index == 2)
 			{
 				GPIO_GAIN_30 = 0;
 				GPIO_GAIN_500 = 1;
-				coe2[i] = coe3[i];
 			}
 			else if (index == 3)
 			{
 				GPIO_GAIN_30 = 1;
 				GPIO_GAIN_500 = 0;
-				coe2[i] = coe4[i];
 			}
 			else if (index == 4)
 			{
 				GPIO_GAIN_30 = 1;
 				GPIO_GAIN_500 = 1;
-				coe2[i] = coe5[i];
 			}
 		}
 	}

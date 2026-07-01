@@ -585,7 +585,6 @@ extern double nowad;
 extern double nowadsum;
 
 extern u8 initstate;
-extern double coe[5];
 // 回调函数，定时器中断服务函数调用
 
 int updatecount = 0;
@@ -1078,11 +1077,10 @@ u8 flagwake = 1;
  */
 void readConfig(void)
 {
-	W25QXX_Read((u8 *)coe, 0, 40);
-	// W25QXX_Read((u8*)coe2,0,40);
+	LoadConfigParams();
+	SetTextInt32(7, 2, gConfigParams.buzzThreshold, 0, 0);
+	SetTextInt32(9, 6, gConfigParams.buzzThreshold, 0, 0);
 
-	SetTextInt32(7, 2, coe[4], 0, 0);
-	SetTextInt32(9, 6, coe[4], 0, 0);
 	W25QXX_Read(&g4now, ADDR_4G, 8);
 	set4g(g4now);
 
@@ -1105,11 +1103,6 @@ void readConfig(void)
 	SetTextFloat(16, 4, mpulse, 3, 0);
 	u8 index = 1;
 	W25QXX_Read(&index, COE_INDEX, 1);
-
-	SetTextFloat(10, 29, coe2[0], 10, 1);
-	SetTextFloat(10, 30, coe2[1], 10, 1);
-	SetTextFloat(10, 31, coe2[2], 10, 1);
-	SetTextFloat(10, 32, coe2[3], 10, 1);
 }
 u16 nowadcount = 0;
 extern uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];

@@ -280,9 +280,6 @@ u8 freceive = 0;
 u16 _data_len = 0;
 u16 _data_cnt = 0;
 
-// 共享系数数组，外部代码可能会读写该值
-extern double coe[5];
-
 // 发送缓冲区：系数包、AD 数据包、密码校验应答包
 static u8 sendcoe[100];
 static u8 sendAD[405];
@@ -386,27 +383,7 @@ void double_to_bytes_ptr(double value, u8 *byte_array)
 // 构造并发送系数数据包，同时读取 Flash 中保存的 AD 数据\n// @param coe1 4 个 double 型系数数组\n
 void sendcoedef(double *coe1)
 {
-    sendcoe[0] = 0xfd;
-    sendcoe[1] = 0x11;
-    sendcoe[2] = 0x00;
-    sendcoe[3] = 0x20;
-    for (int i = 0; i < 4; i++)
-    {
-        // sendcoe[4+i*8]=coe[i];
-        double_to_bytes_ptr(coe[i], sendcoe + 4 + i * 8);
-    }
 
-    sendcoe[0x20 + 4] = 0xff;
-    //	HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendcoe,0x20+5,1000);	//发送接收到的数据
-    //	while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-    delay_ms(100);
-
-    W25QXX_Read(sendAD, 1000, 405);
-    sendAD[0] = 0xfd;
-    //	HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendAD,405,1000);	//发送接收到的数据
-    //	while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-    delay_ms(100);
-    //	CDC_Transmit_FS((uint8_t*)sendcoe,0x1c+5);
 }
 // 将 8 字节数组直接解释为 double 值（按本机字节顺序）
 // 注意：该实现依赖于本机的字节序，与网络字节序不一致
@@ -441,7 +418,7 @@ void processUSART2(void)
         if (cmd == 0x11)
         {
             // 请求发送当前系数与 Flash 中保存的 AD 数据
-            sendcoedef(coe);
+            //???sendcoedef(coe);
         }
         else if (cmd == 0x12)
         {
@@ -491,55 +468,7 @@ void processUSART2(void)
         }
         else if (cmd == 0x13)
         {
-            //                    for (int i = 0; i < 4; i++) {
-            //                        int exp=0;
-            //                        if(USART_RX_BUF[10+i*7]==1){
-            //                            exp = USART_RX_BUF[9+i*7]-5;
-            //                        }else{
-            //                            exp = -USART_RX_BUF[9+i*7]-5;
-            //                        }
-            //						//USB_Printf("%d\r\n",exp);
-            //						delay_ms(100);
-            //                        int i1 = (USART_RX_BUF[4 + i * 7] << 24) + (USART_RX_BUF[5 + i * 7] << 16) + (USART_RX_BUF[6 + i * 7] << 8) + (USART_RX_BUF[7 + i * 7]);
-            //
-            //                        double coe1=0;
-            //                        if(USART_RX_BUF[8+i*7]==1) {
-            //                            coe1 = i1 ;
-            //                        }else{
-            //                            coe1 = -i1 ;
-            //                        }
-            //						//USB_Printf("%.10f\r\n",coe1);
-            //                        coe[i]=coe1*pow(10,exp);
-            //						//USB_Printf("%.20f\r\n",coe[i]);
-            //						//delay_ms(100);
-            //                    }
-
-            // 接收 4 个 double 系数并保存到当前系数、屏幕和 Flash ???哪里来的信息???
-            for (int i = 0; i < 4; i++)
-            {
-                coe[i] = bytes_to_double_ptr(USART_RX_BUF + 8 * i + 4);
-            }
-            // CDC_Transmit_FS((uint8_t*)USART_RX_BUF,37);
-            // delay_ms(100);
-
-            SetTextFloat(10, 29, coe[0], 5, 1);
-            SetTextFloat(10, 30, coe[1], 5, 1);
-            SetTextFloat(10, 31, coe[2], 5, 1);
-            SetTextFloat(10, 32, coe[3], 5, 1);
-
-            // pscreencount=0;
-            PCout(0) = 1;
-            W25QXX_Write((u8 *)coe, 0, 40);
-            // W25QXX_Write((u8*)USART_RX_BUF+4,0,32);
-            // HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendsuccess,7,1000);	//发送接收到的数据
-            // while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-            // delay_ms(100);
-            // HAL_UART_Transmit(&UART2_Handler,(uint8_t*)sendsuccess,7,1000);	//发送接收到的数据
-            // while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-            // WriteUserFlash(0,40,(unsigned char *) coe);
-            // CDC_Transmit_FS((uint8_t*)coe,40);
-            // delay_ms(100);
-            // ReadUserFlash(0,40);
+;
         }
         else if (cmd == 0x14)
         {

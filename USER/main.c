@@ -36,7 +36,6 @@ extern u8 g4now;
 extern u8 screennow;
 extern u8 freceive;
 extern u16 _data_len;
-extern double coe[5];
 
 double nowadsum;
 extern uint32_t current_addr;

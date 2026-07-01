@@ -202,7 +202,6 @@ u16 len485 = 0;
 u8 step485 = 0;
 u8 now485 = 0;
 static u8 res485[1024];
-u8 now485 = 0;
 
 void receive485(u8 res)
 {
@@ -384,9 +383,6 @@ void printTokensLineByLine(uint8_t *tokens[MAX_TOKENS], uint8_t count)
 
 u8 fpw = 0;
 u8 nowid = '1';
-extern int nowdr;
-extern double coe[5];
-extern double pa5multi[2];
 
 void processGear(uint8_t **tokens, u16 len)
 {
@@ -1033,88 +1029,6 @@ void queryInterval(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount)
 			delay_ms(10);
 		}
 	}
-
-	//	char buf[100];
-	//			 uint8_t result_buf[BUF_SIZE] = {0}; // 拼接结果缓冲区（初始化全0，避免脏数据）
-	//			 Time64_Struct t1;
-	//			 Time64_Struct t2;
-	//				Time64_Struct t3;
-	//			 Time64_Struct t4;
-	//			// 1. 复制第一个字符串（日期）到结果缓冲区
-	//			strcpy((char*)result_buf, (char*)date1);
-	//			// 2. 拼接空格
-	//			strcat((char*)result_buf, " ");
-	//			// 3. 拼接第二个字符串（时间）
-	//			strcat((char*)result_buf, (char*)time1);
-	//		 uint8_t tt1 = Time64_ParseString(result_buf,&t1);
-	//			 			// 1. 复制第一个字符串（日期）到结果缓冲区
-	//			strcpy((char*)result_buf, (char*)date2);
-	//			// 2. 拼接空格
-	//			strcat((char*)result_buf, " ");
-	//			// 3. 拼接第二个字符串（时间）
-	//			strcat((char*)result_buf, (char*)time2);
-	//		 uint8_t tt2 = Time64_ParseString(result_buf,&t2);
-	//		 uint64_t time641=0;
-	//		uint64_t time642=0;
-	//		uint64_t timestart=0;
-	//		uint64_t timeend=0;
-	//		double datastart;
-	//		double dataend;
-	//		uint64_t tstart;
-	//		uint64_t tend;
-	//		read_data(0,&datastart,&tstart);
-	//		read_data(datacount-1,&dataend,&tend);
-	//		if(tt1)
-	//		{
-	//
-	//			time641 = Time64_StructToUint64(&t1);
-	//			time642 = Time64_StructToUint64(&t2);
-	//			if((time641<tstart && time642<tstart) ||(time641>tend && time642>tend))
-	//			{
-	//
-	//				sprintf(buf, "#E 1 Not in the interval\r\n");
-	//				Uart4send((uint8_t *)buf, strlen((char *)buf));
-	//				Time64_Uint64ToStruct(tstart,&t3);
-	//				printFormattedTime(&t3,buf);
-	//				Uart4send((uint8_t *)buf, strlen((char *)buf));
-	//				Uart4SendString("-");
-	//				Time64_Uint64ToStruct(tend,&t4);
-	//				printFormattedTime(&t4,buf);
-	//				Uart4send((uint8_t *)buf, strlen((char *)buf));
-	//				Uart4SendString("\r\n");
-	//			}
-	//			else
-	//					{
-	//						Uart4SendString("In the interval\r\n");
-	//						if(time641<tstart)
-	//						{
-	//							time641=tstart;
-	//						}
-	//						if(time642>tend)
-	//						{
-	//							time642=tend;
-	//						}
-	//						int32_t interval_start = TimeInterval_Calc60sCount(tstart,time641);
-	//						int32_t interval_end = TimeInterval_Calc60sCount( tstart,time642);
-	//						double data11;
-	//						uint64_t  time11;
-	//						read_data(interval_start,&data11,&time11);
-	//						double data22;
-	//						uint64_t  time22;
-	//						read_data(interval_end,&data22,&time22);
-	//
-	//						sprintf(buf, "#R 1 %d %f %lld %d %f %lld\r\n",interval_start,data11,time11,interval_end,data22,time22);
-	//						Uart4send((uint8_t *)buf, strlen((char *)buf));
-	//						Time64_Uint64ToStruct(time11,&t3);
-	//						Time64_Uint64ToStruct(time22,&t4);
-	//						printFormattedTime(&t3,buf);
-	//						Uart4send((uint8_t *)buf, strlen((char *)buf));
-	//						Uart4SendString("-");
-	//						printFormattedTime(&t4,buf);
-	//						Uart4send((uint8_t *)buf, strlen((char *)buf));
-	//						Uart4SendString("\r\n");
-	//					}
-	//		}
 }
 void printTimeBy485()
 {
@@ -1135,6 +1049,9 @@ static uint8_t RTC_GetWeekFromDate(uint16_t year, uint8_t month, uint8_t day)
 	return (week == 0) ? 7 : week; // 转换为 1=周一，7=周日（STM32 RTC 兼容）
 }
 
+/// @brief 处理查询指令
+/// @param tokens 收到的指令数组
+/// @param len 指令个数
 void processQuery(uint8_t **tokens, u16 len)
 {
 	char buf[500];
@@ -1179,29 +1096,15 @@ void processQuery(uint8_t **tokens, u16 len)
 	else if (type == '1')
 	{
 
-		sprintf(buf, "#R %d %d %d \r\n", nowid - 0x30, 4, g4now);
-		Uart4send((uint8_t *)buf, strlen((char *)buf));
-		memset(buf, 0, sizeof(buf));
-		delay_ms(10);
 
-		sprintf(buf, "#R %d %d %.10f \r\n", nowid - 0x30, 3, coe[4]);
-		Uart4send((uint8_t *)buf, strlen((char *)buf));
-		memset(buf, 0, sizeof(buf));
-		delay_ms(10);
-
-		sprintf(buf, "#R %d c %f %f\r\n", nowid - 0x30, mnormol, mpulse);
-		Uart4send((uint8_t *)buf, strlen((char *)buf));
-		memset(buf, 0, sizeof(buf));
-		delay_ms(10);
 	}
 	else if (type == '2')
 	{
-		sprintf(buf, "#R %d %d %.10f %.10f %.10f %.10f \r\n", nowid - 0x30, 2, coe[0], coe[1], coe[2], coe[3]);
-		Uart4send((uint8_t *)buf, strlen((char *)buf));
+
 	}
 	else if (type == '3')
 	{
-		sprintf(buf, "#R %d %d %.10f \r\n", nowid - 0x30, 3, coe[4]);
+		sprintf(buf, "#R %d %d %.10f \r\n", nowid - 0x30, 3, gConfigParams.buzzThreshold);
 		Uart4send((uint8_t *)buf, strlen((char *)buf));
 		memset(buf, 0, sizeof(buf));
 	}

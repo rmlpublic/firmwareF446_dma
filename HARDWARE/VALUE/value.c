@@ -8,7 +8,6 @@
 #include "value.h"
 #include "delay.h"
 
-ConfigParams gConfigParams = {16000, {1f}, 88888888};
 /// @brief 根据刻度区系数调整辐射输出值
 /// @param radio ：调整前的辐射值
 /// @return 调整后的辐射值
@@ -23,7 +22,7 @@ float adjusted_radio(float radio)
         30mGy/h-----3Gy/h
         3Gy/h-----
     */
-    float radioRanges[5] = {600f, 6300f, 50000f, 30000000, 3000000000}; // 辐射量调整分段点，5点分6段。
+    float radioRanges[5] = {600.0f, 6300.0f, 50000.0f, 30000000, 3000000000}; // 辐射量调整分段点，5点分6段。
     int i;
     for (i = 0; i < sizeof(radioRanges); i++)
         if (radio < radioRanges[i])

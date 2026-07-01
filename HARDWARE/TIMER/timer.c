@@ -1441,21 +1441,6 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		}
 		if (fflash == 3)
 		{
-			if (g_display_update_flag)
-			{
-
-				char text_buf[32];
-				sprintf(text_buf, "%d", g_display_ad1);
-				SetTextValue(14, 8, text_buf);
-				sprintf(text_buf, "%.3f", g_display_r1);
-				SetTextValue(14, 9, text_buf);
-				sprintf(text_buf, "%d", g_display_ad2);
-				SetTextValue(14, 10, text_buf);
-				sprintf(text_buf, "%.3f", g_display_r2);
-				SetTextValue(14, 11, text_buf);
-
-				g_display_update_flag = 0;
-			}
 		}
 
 		if (fpw == 1)

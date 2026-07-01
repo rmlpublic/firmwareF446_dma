@@ -66,7 +66,7 @@ void readpage(int page, int gain)
 	SetTextValue(13, 23, " ");
 
 }
-int fsavegear = 0;
+volatile int fsavegear = 0;
 void savegear()
 {
 	SetTextValue(13, 23, " ");
@@ -186,7 +186,7 @@ void pbclicked(int scid, int cid)
 			SetScreen(4);
 		}
 		else if (cid == 6)
-		{
+		{			
 			int dr = generate6DigitRandom();
 			nowdr = dr;
 			flagpw = 1;
@@ -203,7 +203,7 @@ void pbclicked(int scid, int cid)
 			SetScreen(16);
 		}
 	}
-	else if (scid == 2)// AD放大界面
+	else if (scid == 2)// AD放大界面 未用
 	{
 		if (cid == 33)
 		{
@@ -221,7 +221,7 @@ void pbclicked(int scid, int cid)
 			SetScreen(1);
 		}
 	}
-	else if (scid == 3)// 4G设置界面
+	else if (scid == 3)// 4G设置界面 未用
 	{
 		if (cid == 33)
 		{
@@ -294,9 +294,9 @@ void pbclicked(int scid, int cid)
 		}
 		if (cid == 3)
 		{
-			W25QXX_Write((u8 *)coe, 0, 40);
-			SetTextInt32(7, 2, coe[4], 0, 0);
-			SetTextInt32(9, 6, coe[4], 0, 0);
+			SaveConfigParams();
+			SetTextInt32(7, 2, gConfigParams.buzzThreshold, 0, 0);
+			SetTextInt32(9, 6, gConfigParams.buzzThreshold, 0, 0);
 			SetTextValue(7, 4, "设置成功");
 			delay_ms(500);
 			SetTextValue(7, 4, " ");
@@ -308,7 +308,7 @@ void pbclicked(int scid, int cid)
 			SetScreen(1);
 		}
 	}
-	else if (scid == 8)
+	else if (scid == 8) //未用
 	{
 		if (cid == 33)
 		{
@@ -321,7 +321,7 @@ void pbclicked(int scid, int cid)
 			ftimer = 0;
 		}
 	}
-	else if (scid == 9)// Screen9界面
+	else if (scid == 9)// 密码界面
 	{
 		if (cid == 33)
 		{
@@ -337,16 +337,8 @@ void pbclicked(int scid, int cid)
 		{
 			GetControlValue(9, 2);
 		}
-		//		if(cid==7){
-		//		W25QXX_Write((u8*)coe,0,40);
-		//			SetTextInt32(7,2,coe[4],0,0);
-		//			SetTextInt32(9,6,coe[4],0,0);
-		//			SetTextValue(9,4,"保存成功");
-		//				delay_ms(500);
-		//			SetTextValue(9,4," ");
-		//		}
 	}
-	else if (scid == 10)// 档位设置界面
+	else if (scid == 10)// 档位设置界面 无用
 	{
 		if (cid == 4)
 		{
@@ -358,138 +350,11 @@ void pbclicked(int scid, int cid)
 		{
 			ftimer = 0;
 		}
-
-		if (cid == 1)
-		{
-			u8 index = 1;
-			W25QXX_Read(&index, COE_INDEX, 1);//原为读8字节，越界 rml
-			for (int i = 0; i < 4; i++)
-			{
-				if (index == 1)
-				{
-					coe[i] = coe2[i];
-				}
-				else if (index == 2)
-				{
-					coe3[i] = coe2[i];
-				}
-				else if (index == 3)
-				{
-					coe4[i] = coe2[i];
-				}
-				else if (index == 4)
-				{
-					coe5[i] = coe2[i];
-				}
-			}
-
-			if (index == 1)
-			{
-				W25QXX_Write((u8 *)coe, ADDR_COE, 40);
-			}
-			else if (index == 2)
-			{
-				// W25QXX_Write((u8*)coe3,ADDR_COE2_START,32);
-			}
-			else if (index == 3)
-			{
-				W25QXX_Write((u8 *)coe4, ADDR_COE3_START, 32);
-			}
-			else if (index == 4)
-			{
-				W25QXX_Write((u8 *)coe5, ADDR_COE4_START, 32);
-			}
-			char buf[100];
-			sprintf(buf, "#S %d %f %f %f %f\r\n", index, coe2[0], coe2[1], coe2[2], coe2[3]);
-			Uart4send((uint8_t *)buf, strlen((char *)buf));
-
-			// WriteUserFlash(0,40,(unsigned char *) coe);
-		}
-		if (cid == 8)
-		{
-			SetTextFloat(10, 29, coe[0], 10, 1);
-			SetTextFloat(10, 30, coe[1], 10, 1);
-			SetTextFloat(10, 31, coe[2], 10, 1);
-			SetTextFloat(10, 32, coe[3], 10, 1);
-			for (int i = 0; i < 4; i++)
-			{
-				coe2[i] = coe[i];
-			}
-			u8 index = 1;
-			W25QXX_Write((u8 *)&index, COE_INDEX, 8);
-			GPIO_GAIN_30 = 0;
-			GPIO_GAIN_500 = 0;
-		}
-		else if (cid == 2)
-		{
-			SetTextFloat(10, 29, coe3[0], 10, 1);
-			SetTextFloat(10, 30, coe3[1], 10, 1);
-			SetTextFloat(10, 31, coe3[2], 10, 1);
-			SetTextFloat(10, 32, coe3[3], 10, 1);
-			for (int i = 0; i < 4; i++)
-			{
-				coe2[i] = coe3[i];
-			}
-
-			u8 index = 2;
-			W25QXX_Write((u8 *)&index, COE_INDEX, 8);
-			GPIO_GAIN_30 = 0;
-			GPIO_GAIN_500 = 1;
-		}
-		else if (cid == 3)
-		{
-			SetTextFloat(10, 29, coe4[0], 10, 1);
-			SetTextFloat(10, 30, coe4[1], 10, 1);
-			SetTextFloat(10, 31, coe4[2], 10, 1);
-			SetTextFloat(10, 32, coe4[3], 10, 1);
-			for (int i = 0; i < 4; i++)
-			{
-				coe2[i] = coe4[i];
-			}
-			u8 index = 3;
-			W25QXX_Write((u8 *)&index, COE_INDEX, 8);
-			GPIO_GAIN_30 = 1;
-			GPIO_GAIN_500 = 0;
-		}
-		else if (cid == 5)
-		{
-			SetTextFloat(10, 29, coe5[0], 10, 1);
-			SetTextFloat(10, 30, coe5[1], 10, 1);
-			SetTextFloat(10, 31, coe5[2], 10, 1);
-			SetTextFloat(10, 32, coe5[3], 10, 1);
-			for (int i = 0; i < 4; i++)
-			{
-				coe2[i] = coe5[i];
-			}
-			u8 index = 4;
-			W25QXX_Write((u8 *)&index, COE_INDEX, 8);
-			GPIO_GAIN_30 = 1;
-			GPIO_GAIN_500 = 1;
-		}
 	}
-	else if (scid == 11)// Screen11界面
+	else if (scid == 11)// Screen11界面 未用
 	{
-		if (cid == 33)
-		{
-			ftimer = 1;
-			startTimer();
-			SetScreen(0);
-		}
-		else
-		{
-			ftimer = 0;
-		}
-		if (cid == 8)
-		{
-			for (int i = 0; i < 2; i++)
-			{
-				pa5multi[i] = pa5multi2[i];
-			}
-			W25QXX_Write((u8 *)pa5multi, ADDR_PA5_2, 16);
-			// WriteUserFlash(0,40,(unsigned char *) coe);
-		}
 	}
-	else if (scid == 12)// Screen12界面
+	else if (scid == 12)// 脉冲界面 未完成
 	{
 
 		clar_ad_max_three();
@@ -505,7 +370,7 @@ void pbclicked(int scid, int cid)
 
 		}
 	}
-	else if (scid == 13)// Screen13界面
+	else if (scid == 13)// Screen13界面	
 	{
 		if (cid == 21)
 		{
@@ -539,7 +404,7 @@ void pbclicked(int scid, int cid)
 			//cleargain();
 		}
 	}
-	else if (scid == 14)// Screen14界面
+	else if (scid == 14)// AD显示界面
 	{
 		if (cid == 5)
 		{
@@ -547,7 +412,7 @@ void pbclicked(int scid, int cid)
 			SetScreen(1);
 		}
 	}	
-	else if (scid == 15)// Screen15界面
+	else if (scid == 15)// Screen15界面 未用
 	{
 		if (cid == 5)
 		{
@@ -573,7 +438,7 @@ void pbclicked(int scid, int cid)
 			SetTextValue(13, 20, "3");
 		}
 	}
-	else if (scid == 16)// Screen16界面
+	else if (scid == 16)// Screen16界面 未用
 	{
 		if (cid == 5)
 		{
@@ -620,22 +485,21 @@ void getnowtxid(int cid, double value)
 /// @param value 文本值的数值表示，双精度浮点数
 void textChanged(int scid, int cid, double value)
 {
-	if (scid == 7)
+	if (scid == 7) // 蜂鸣设置界面
 	{
 		if (cid == 2)
 		{
-			coe[4] = value;
+			gConfigParams.buzzThreshold = value;
 		}
 	}
 	for (int i = 0; i < 8; i++)
 	{
 		// printf("xvalue[%d]:%f,yvalue[%d]:%f\r\n",i,xvalue[i],i,yvalue[i]);
 	}
-	if (scid == 9)
+	if (scid == 9) // 密码界面
 	{
 		if (cid == 2)
 		{
-
 			if (value == 135246)
 			{
 				SetTextValue(9, 4, "密码正确");
@@ -655,28 +519,11 @@ void textChanged(int scid, int cid, double value)
 			}
 		}
 	}
-	if (scid == 10)
+	if (scid == 10) // 档位设置界面 未用
 	{
-		if (cid == 29)
-		{
-			coe2[0] = value;
-		}
-		else if (cid == 30)
-		{
-			coe2[1] = value;
-		}
-		else if (cid == 31)
-		{
-			coe2[2] = value;
-		}
-		else if (cid == 32)
-		{
-			coe2[3] = value;
-		}
-		printf("coe:%d, %f\r\n", cid, value);
-		// printf("scid:%d,cid:%d,%f\r\n",scid,cid,value);
+
 	}
-	if (scid == 11)
+	if (scid == 11) // Screen11界面 未用
 	{
 		if (cid == 3)
 		{
@@ -688,11 +535,11 @@ void textChanged(int scid, int cid, double value)
 		}
 		//	printf("scid:%d,cid:%d,%f\r\n",scid,cid,value);
 	}
-	if (scid == 13)
+	if (scid == 13) //未用
 	{
 		getnowtxid(cid, value);
 	}
-	if (scid == 16)
+	if (scid == 16) //未用
 	{
 		if (cid == 3)
 		{
@@ -717,17 +564,13 @@ void NotifyReadFlash(uint8 status, uint8 *_data, uint16 length)
 {
 	//		CDC_Transmit_FS((uint8_t*)_data,40);
 
-	//		for (int i = 0; i < 5; i++) {
-	//        // 计算每个double对应的起始索引（i*8）
-	//        coe[i] = bytesToDouble(&_data[i * 8]);
-	//    }
 	// TODO: 添加用户代码
-	memcpy(coe, _data, length);
-	SetTextFloat(10, 29, coe2[0], 5, 1);
-	SetTextFloat(10, 30, coe2[1], 5, 1);
-	SetTextFloat(10, 31, coe2[2], 5, 1);
-	SetTextFloat(10, 32, coe2[3], 5, 1);
-	SetTextInt32(7, 2, coe[4], 0, 0);
+//	memcpy(coe, _data, length); //????rml
+//	SetTextFloat(10, 29, coe2[0], 5, 1);
+//	SetTextFloat(10, 30, coe2[1], 5, 1);
+//	SetTextFloat(10, 31, coe2[2], 5, 1);
+//	SetTextFloat(10, 32, coe2[3], 5, 1);
+//	SetTextInt32(7, 2, coe[4], 0, 0);
 
 	initstate = 1;
 }
@@ -861,7 +704,6 @@ u8 timerinit = 0;
 /// @brief 处理UART1 串口屏幕接收到的消息，根据消息内容执行相应的操作
 void ProcessMessageUart1(uint8 *cmd, int size)
 {
-
 	if (cmd[1] == 0xb1)
 	{
 		// 0x43 时间定时到期
@@ -919,22 +761,9 @@ void ProcessMessageUart1(uint8 *cmd, int size)
 		}
 	}
 	// 0xf7 rtc
-	else if (cmd[1] == 0xf7)
+	else if (cmd[1] == 0xf7)///???这个命令为何来自屏幕？？
 	{
-
-		//		HAL_UART_Transmit(&UART2_Handler,(uint8_t*)cmd,size,1000);	//发送接收到的数据
-		//		while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-		//u8 tbuf[40];
 		__HAL_RTC_WRITEPROTECTION_DISABLE(&RTC_Handler);
-		// sprintf((char*)tbuf,"Time:%02d:%02d:%02d",cmd[6],cmd[7],cmd[8]);
-		// HAL_UART_Transmit(&UART2_Handler,(uint8_t*)tbuf,40,1000);	//发送接收到的数据
-		// while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-		// SetTextValue(0,21,tbuf);
-		// sprintf((char*)tbuf,"Date:20%02d-%02d-%02d   %02d",cmd[2],cmd[3],cmd[5],cmd[4]);
-		// SetTextValue(0,23,tbuf);
-
-		// HAL_UART_Transmit(&UART2_Handler,(uint8_t*)tbuf,40,1000);	//发送接收到的数据
-		// while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
 		u8 hour;
 		u8 min;
 		u8 sec;
@@ -953,26 +782,9 @@ void ProcessMessageUart1(uint8 *cmd, int size)
 		RTC_Set_Time(hour, min, sec, RTC_HOURFORMAT_24);
 
 		RTC_Set_Date(year, month, date, week);
-
-		//		RTC_DateTypeDef sDate;
-		//		RTC_TimeTypeDef sTime;
-		//		sDate.Year=cmd[2];
-		//		sDate.Month=cmd[3];
-		//		sDate.WeekDay=cmd[4];
-		//		sDate.Date=cmd[5];
-		//		sTime.Hours=cmd[6];
-		//		sTime.Minutes=cmd[7];
-		//		sTime.Seconds=cmd[8];
-		//		sTime.TimeFormat = RTC_HOURFORMAT_24;  // 24小时制
-		//		sTime.DayLightSaving = RTC_DAYLIGHTSAVING_NONE;
-		//		sTime.StoreOperation = RTC_STOREOPERATION_RESET;
-		//
-		//		HAL_RTC_SetDate(&RTC_Handler, &sDate, RTC_FORMAT_BIN);
-		//		HAL_RTC_SetTime(&RTC_Handler, &sTime, RTC_FORMAT_BIN);
-
 		__HAL_RTC_WRITEPROTECTION_ENABLE(&RTC_Handler);
 	}
-	else if (cmd[1] == 0x0b)
+	else if (cmd[1] == 0x0b) // 0x0b 读flash ???这个命令为何来自屏幕？？
 	{
 		NotifyReadFlash(1, cmd_buffer + 2, size - 6);
 	}

@@ -143,7 +143,7 @@ int main(void)
 
 	//外部增益关闭
 	GPIO_GAIN_30 = 0;
-	GPIO_GAIN_1000 = 0;
+	GPIO_GAIN_500 = 0;
 
 	while (1)
 	{

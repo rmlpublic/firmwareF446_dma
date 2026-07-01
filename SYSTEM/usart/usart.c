@@ -214,56 +214,6 @@ void HAL_UART_MspInit(UART_HandleTypeDef *huart)
     }
 }
 
-////串口1中断服务程序
-// void USART1_IRQHandler(void)
-//{
-//	static u8 Res2;
-//		if((__HAL_UART_GET_FLAG(&UART1_Handler,UART_FLAG_RXNE)!=RESET))  //接收中断(接收到的数据必须是0x0d 0x0a结尾)
-//	{
-//
-
-//        HAL_UART_Receive(&UART1_Handler,&Res2,1,1000);
-//				queue_push(Res2);
-
-//					u16 size = queue_find_cmd(cmd_buffer,CMD_MAX_SIZE);                              //从缓冲区中获取一条指令
-
-//        if(size>0&&cmd_buffer[1]!=0x07)                                              //接收到指令 ，及判断是否为开机提示
-//        {
-//						//printf("size:%d\r\n",size);
-//						//HAL_NVIC_DisableIRQ(USART1_IRQn);
-//            ProcessMessageUart1(cmd_buffer, size);                             //指令处理
-//						//HAL_NVIC_EnableIRQ(USART1_IRQn);
-//						//HAL_UART_Transmit(&UART2_Handler,(uint8_t*)cmd_buffer,size,1000);	//发送接收到的数据
-//						//while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-//        }
-//
-//	}
-//	HAL_UART_IRQHandler(&UART1_Handler);
-////	u32 timeout=0;
-////	u32 maxDelay=0x1FFFF;
-////#if SYSTEM_SUPPORT_OS	 	//使用OS
-////	OSIntEnter();
-////#endif
-////
-////	HAL_UART_IRQHandler(&UART1_Handler);	//调用HAL库中断处理公用函数
-////
-////	timeout=0;
-////    while (HAL_UART_GetState(&UART1_Handler) != HAL_UART_STATE_READY)//等待就绪
-////	{
-////	 timeout++;////超时处理
-////     if(timeout>maxDelay) break;
-////	}
-////
-////	timeout=0;
-////	while(HAL_UART_Receive_IT(&UART1_Handler, (u8 *)aRxBuffer, RXBUFFERSIZE) != HAL_OK)//一次处理完成之后，重新开启中断并设置RxXferCount为1
-////	{
-////	 timeout++; //超时处理
-////	 if(timeout>maxDelay) break;
-////	}
-////#if SYSTEM_SUPPORT_OS	 	//使用OS
-////	OSIntExit();
-////#endif
-//}
 // 全局变量定义
 uint8_t uart1_rx_byte;
 uint32_t uart1_error_count = 0;
@@ -474,7 +424,6 @@ extern int ftimer;
 
 u16 testcount = 0;
 extern u8 flagpw;
-extern int nowdr;
 
 // 处理已接收完整协议帧的数据，分发不同功能码
 // 本函数依赖全局变量 USART_RX_BUF 与 freceive

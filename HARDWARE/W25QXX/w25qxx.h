@@ -122,7 +122,20 @@ extern u16 W25QXX_TYPE;					//定义W25QXX芯片型号
 
 #define MAX_COUNT 			 MAX_DATA_COUNT    //436906
 
-extern uint64_t datacount;
+//////// 前段早期无用数据待后删除，先确认新代码可以运行。
+
+////// 可配置数据相关数据与函数
+/// @brief 所有可配置参数
+typedef struct {
+    int64_t buzzThreshold;  //蜂鸣器开启门限，单位nGy/h
+    double adjustRate[6];   //各分段的调整系数，默认1，共5点分成6段
+    int64_t password;      //密码为8位十进制数字，转换为数值存储
+} __attribute__((aligned(8))) ConfigParams; // 强制8字节对齐的结构体（解决内存错位核心）
+extern ConfigParams gConfigParams; //可配置参数的当前值
+void LoadConfigParams(void);
+void SaveConfigParams(void);
+
+//////W25QXX驱动相关函数声明
 void W25QXX_Init(void);
 u16  W25QXX_ReadID(void);  	    		//读取FLASH ID
 u8 W25QXX_ReadSR(u8 regno);             //读取状态寄存器 
@@ -146,9 +159,8 @@ void read_data(uint64_t count,double*data,int64_t *time);
 uint8_t  write_data_count(double data, uint64_t time, uint64_t count);
 void W25QXX_Write_NoCopy(u8* pBuffer,u32 WriteAddr,u16 NumByteToWrite);
 
-
-
-// 全局变量（uint64_t类型）
+//////// 测试数据存储相关变量
+extern uint64_t datacount;
 extern DATACOUNT_TYPE g_datacount ;  // 当前计数（RAM缓存，掉电前写入Flash）
 static uint32_t g_current_count_addr = COUNT_SECTOR_START;  // 下一个计数写入地址
 DATACOUNT_TYPE datacount_update(void);

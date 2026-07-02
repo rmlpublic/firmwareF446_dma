@@ -117,9 +117,9 @@ void downpage()
 extern u32 nowadpulse;
 void pbclicked(int scid, int cid)
 {
+	ftimer = 0;
 	if (scid == 0)// 主界面
 	{
-		ftimer = 0;
 		if (cid == 1)//脉冲模式
 		{
 			change_gain(GAIN_LEVEL_1);
@@ -143,7 +143,7 @@ void pbclicked(int scid, int cid)
 			fpulse = 1;
 			fflash = 1;
 		}
-		else if (cid == 52)//设置界面
+		else if (cid == 13)//设置界面
 		{
 			fflash = 4;
 			SetScreen(9);
@@ -152,86 +152,35 @@ void pbclicked(int scid, int cid)
 	}
 	else if (scid == 1)// 设置界面
 	{
-		if (cid == 53)//返回主界面
-		{
-			ftimer = 1;
-			startTimer();
-			SetScreen(0);
-		}
-		else
-		{
-			ftimer = 0;
-		}
-		if (cid == 1)
+		if (cid == 1)//Ad显示
 		{
 			fflash = 3;
 			SetScreen(14);
 		}
-
-		else if (cid == 3)
+		else if (cid == 2)//返回主界面
 		{
-			// Gear_Data_All_Init_From_W25QXX(1);
-			fflash = 4;
-			readpage(nowpage, nowgaintx);
-			SetScreen(13);
+			ftimer = 1;
+			startTimer();
+			SetScreen(0);
 		}
-		else if (cid == 4)
-		{
-
-			SetScreen(3);
-		}
-		else if (cid == 5)
+		else if (cid == 5)//修改时间
 		{
 
 			SetScreen(4);
 		}
-		else if (cid == 6)
-		{			
-			int dr = generate6DigitRandom();
-			nowdr = dr;
-			flagpw = 1;
-			SetTextInt32(5, 3, dr, 1, 1);
-			SetScreen(5);
-		}
-		else if (cid == 7)
+		else if (cid == 7)//报警设置
 		{
 
 			SetScreen(7);
 		}
-		else if (cid == 8)
-		{
-			SetScreen(16);
-		}
 	}
-	else if (scid == 2)// AD放大界面 未用
+	else if (scid == 3)// 4G设置界面 暂未用
 	{
 		if (cid == 33)
 		{
 			ftimer = 1;
 			startTimer();
 			SetScreen(0);
-		}
-		else
-		{
-			ftimer = 0;
-		}
-		if (cid == 13)
-		{
-			fflash = 2;
-			SetScreen(1);
-		}
-	}
-	else if (scid == 3)// 4G设置界面 未用
-	{
-		if (cid == 33)
-		{
-			ftimer = 1;
-			startTimer();
-			SetScreen(0);
-		}
-		else
-		{
-			ftimer = 0;
 		}
 		if (cid == 13)
 		{
@@ -241,58 +190,25 @@ void pbclicked(int scid, int cid)
 	}
 	else if (scid == 4)// 时间设置界面
 	{
-		if (cid == 33)
-		{
-			ftimer = 1;
-			startTimer();
-			SetScreen(0);
-		}
-		else
-		{
-			ftimer = 0;
-		}
-
-		if (cid == 3)
+		if (cid == 3) //写入
 		{
 			ReadRTC();
-		}
-		if (cid == 13)
-		{
-			fflash = 2;
-			SetScreen(1);
-		}
-	}
-	else if (scid == 5)// 随机码界面
-	{
-		if (cid == 33)
-		{
-			ftimer = 1;
-			startTimer();
-			SetScreen(0);
 		}
 		else if (cid == 13)
 		{
 			fflash = 2;
 			SetScreen(1);
 		}
-		else
-		{
-			ftimer = 0;
-		}
-	}
-	else if (scid == 7)// 蜂鸣设置界面
-	{
-		if (cid == 33)
+		else if (cid == 33)//回主页
 		{
 			ftimer = 1;
 			startTimer();
 			SetScreen(0);
 		}
-		else
-		{
-			ftimer = 0;
-		}
-		if (cid == 3)
+	}
+	else if (scid == 7)// 蜂鸣设置界面
+	{
+		if (cid == 3)//保存
 		{
 			SaveConfigParams();
 			SetTextInt32(7, 2, gConfigParams.buzzThreshold, 0, 0);
@@ -302,57 +218,30 @@ void pbclicked(int scid, int cid)
 			SetTextValue(7, 4, " ");
 			// WriteUserFlash(0,40,(unsigned char *) coe);
 		}
-		if (cid == 13)
+		if (cid == 13)//回设置		
 		{
 			fflash = 2;
 			SetScreen(1);
 		}
-	}
-	else if (scid == 8) //未用
-	{
-		if (cid == 33)
+		if (cid == 33)//回主页
 		{
 			ftimer = 1;
 			startTimer();
 			SetScreen(0);
-		}
-		else
-		{
-			ftimer = 0;
 		}
 	}
 	else if (scid == 9)// 密码界面
 	{
-		if (cid == 33)
+		if (cid == 33)//回主页
 		{
 			ftimer = 1;
 			startTimer();
 			SetScreen(0);
-		}
-		else
-		{
-			ftimer = 0;
 		}
 		if (cid == 3)
 		{
 			GetControlValue(9, 2);
 		}
-	}
-	else if (scid == 10)// 档位设置界面 无用
-	{
-		if (cid == 4)
-		{
-			ftimer = 1;
-			startTimer();
-			SetScreen(0);
-		}
-		else
-		{
-			ftimer = 0;
-		}
-	}
-	else if (scid == 11)// Screen11界面 未用
-	{
 	}
 	else if (scid == 12)// 脉冲界面 未完成
 	{
@@ -370,109 +259,14 @@ void pbclicked(int scid, int cid)
 
 		}
 	}
-	else if (scid == 13)// Screen13界面	
-	{
-		if (cid == 21)
-		{
-		}
-		else if (cid == 22)
-		{
-			savegear();
-			datacount_clear();
-			datacount_update();
-			g_datacount = 0;
-		}
-		else if (cid == 16)
-		{
-			downpage();
-		}
-		else if (cid == 17)
-		{
-			uppage();
-		}
-		else if (cid == 18)
-		{
-			fflash = 2;
-			SetScreen(1);
-		}
-		else if (cid == 19)
-		{
-			SetScreen(15);
-		}
-		else if (cid == 24)
-		{
-			//cleargain();
-		}
-	}
 	else if (scid == 14)// AD显示界面
 	{
-		if (cid == 5)
+		if (cid == 5)//返回设置
 		{
 			fflash = 1;
 			SetScreen(1);
 		}
 	}	
-	else if (scid == 15)// Screen15界面 未用
-	{
-		if (cid == 5)
-		{
-			SetScreen(13);
-			readpage(nowpage, nowgaintx);
-		}
-		else if (cid == 1)
-		{
-			nowgaintx = 1;
-			SetTextValue(15, 6, "1");
-			SetTextValue(13, 20, "1");
-		}
-		else if (cid == 2)
-		{
-			nowgaintx = 2;
-			SetTextValue(15, 6, "2");
-			SetTextValue(13, 20, "2");
-		}
-		else if (cid == 3)
-		{
-			nowgaintx = 3;
-			SetTextValue(15, 6, "3");
-			SetTextValue(13, 20, "3");
-		}
-	}
-	else if (scid == 16)// Screen16界面 未用
-	{
-		if (cid == 5)
-		{
-			SetScreen(1);
-		}
-		else if (cid == 6)
-		{
-			W25QXX_Read((u8 *)&mnormol, ADDR_MN, 8);
-			W25QXX_Read((u8 *)&mpulse, ADDR_MP, 8);
-			if (mnormol == 0xFFFFFFFFFFFFFFFF)
-			{
-				// 空数据，未写入过
-				mnormol = 1; // 设置默认值
-			}
-			if (mpulse == 0xFFFFFFFFFFFFFFFF)
-			{
-				// 空数据，未写入过
-				mpulse = 1; // 设置默认值
-			}
-			SetTextFloat(16, 3, mnormol, 3, 0);
-			SetTextFloat(16, 4, mpulse, 3, 0);
-			SetTextValue(16, 8, "读取成功");
-			delay_ms(100);
-			SetTextValue(16, 8, " ");
-		}
-		else if (cid == 7)
-		{
-			W25QXX_Write((u8 *)&mnormol, ADDR_MN, 8);
-			W25QXX_Write((u8 *)&mpulse, ADDR_MP, 8);
-			SetTextValue(16, 8, "保存成功");
-			delay_ms(100);
-			SetTextValue(16, 8, " ");
-		}
-	}
 }
 
 void getnowtxid(int cid, double value)

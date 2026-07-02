@@ -1101,8 +1101,6 @@ void readConfig(void)
 	}
 	SetTextFloat(16, 3, mnormol, 3, 0);
 	SetTextFloat(16, 4, mpulse, 3, 0);
-	u8 index = 1;
-	W25QXX_Read(&index, COE_INDEX, 1);
 }
 u16 nowadcount = 0;
 extern uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];

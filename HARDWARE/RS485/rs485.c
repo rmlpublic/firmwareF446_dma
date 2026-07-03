@@ -373,7 +373,7 @@ void printTokensLineByLine(uint8_t *tokens[MAX_TOKENS], uint8_t count)
 	Uart4send((uint8_t *)dbg_buf, strlen(dbg_buf));
 }
 
-u8 fpw = 1;//密码通过标识
+u8 fpw = 1; // 密码通过标识
 u8 nowid = '1';
 
 void processGear(uint8_t **tokens, u16 len)
@@ -382,7 +382,7 @@ void processGear(uint8_t **tokens, u16 len)
 
 void processPassword(uint8_t **tokens, u16 len)
 {
-	fpw = 1;//密码通过标识，忽略动态密码检查
+	fpw = 1; // 密码通过标识，忽略动态密码检查
 }
 
 extern u8 cd4051now;
@@ -473,11 +473,11 @@ const uint8_t *combineTimeTokenAndPrint(uint8_t *tokens[MAX_TOKENS], uint8_t tok
 	return g_timeCombineBuf;
 }
 /// @brief 查找与指定计数后面紧接的记录
-/// @param tokens 
-/// @param tokenCount 
-/// @param idx1 
-/// @param idx2 
-/// @return 
+/// @param tokens
+/// @param tokenCount
+/// @param idx1
+/// @param idx2
+/// @return
 int64_t findborder(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount, uint8_t idx1, uint8_t idx2)
 {
 	char buf[100] = {0};
@@ -921,7 +921,7 @@ static uint8_t RTC_GetWeekFromDate(uint16_t year, uint8_t month, uint8_t day)
 	return (week == 0) ? 7 : week; // 转换为 1=周一，7=周日（STM32 RTC 兼容）
 }
 
-/// @brief 处理查询指令 #Q 
+/// @brief 处理查询指令 #Q
 /// @param tokens 收到的指令数组
 /// @param len 指令个数
 void processQuery(uint8_t **tokens, u16 len)
@@ -1131,43 +1131,48 @@ void changeadstate()
 	}
 }
 /// @brief 处理 '#S' 命令后续
-/// @param tokens 
-/// @param len 
+/// @param tokens
+/// @param len
 void processSet(uint8_t **tokens, u16 len)
 {
-	u16 type = tokens[1][0];
-	u16 id = tokens[2][0];
-	u16 index = tokens[3][0];
-
-	if (type == '0')//读系统配置
+	switch (tokens[1][0])
 	{
+	case '0': // 读系统配置
 		RS485_Printf(
-			"Cfgs:%lld,[%.2f,%.2f,%.2f,%.2f,%.2f,%.2f]\r\nP%lld, A%d, V%d\r\n",
-            (long long)gConfigParams.buzzThreshold,
-            gConfigParams.adjustRate[0], gConfigParams.adjustRate[1], gConfigParams.adjustRate[2],
-            gConfigParams.adjustRate[3], gConfigParams.adjustRate[4], gConfigParams.adjustRate[5],
-            (long long)gConfigParams.password,
-            gConfigParams.deviceAddr,
-            gConfigParams.validFlag);	
-	}
-	else if (type == '1')
-	{
-	}
-	else if (type == '2')
-	{
-	}
-	else if (type == '3')
-	{
-	}
-	else if (type == '4')
-	{
+			"Cfgs:%lld,[%.2f,%.2f,%.2f,%.2f,%.2f,%.2f]\r\nP:%lld, A:%d, V:0x%X\r\n",
+			(long long)gConfigParams.buzzThreshold,
+			gConfigParams.adjustRate[0], gConfigParams.adjustRate[1], gConfigParams.adjustRate[2],
+			gConfigParams.adjustRate[3], gConfigParams.adjustRate[4], gConfigParams.adjustRate[5],
+			(long long)gConfigParams.password,
+			gConfigParams.deviceAddr,
+			gConfigParams.validFlag);
+		break;
+	case '1': // 设置调整系数
+		if(len < 7) //参数太少
+		{
+
+		}
+		for(int i = 0; i < 6; i++)
+		{
+			gConfigParams.adjustRate[i]= strToFloat(tokens[i+2]);
+			RS485_Printf("%d:%s",i,tokens[i+2]);
+		}
+		SaveConfigParams();
+		break;
+	case '2': // 设置密码
+		gConfigParams.password = strToUInt(tokens[2]);
+		SaveConfigParams();
+		HAL_Delay(20);
+		break;
+	case '3':
+		break;
+	case '4':
 		g4now = strToInt(tokens[3]);
 		set4g(g4now);
 		// W25QXX_Read(&g4now,ADDR_4G,8);
 		W25QXX_Write(&g4now, ADDR_4G, 8);
-	}
-	else if (type == '5')
-	{
+		break;
+	case '5':
 		uint16_t year;
 		uint8_t month, day, hour, min, sec, week;
 		// char dateBuf[16], timeBuf[16];
@@ -1184,28 +1189,19 @@ void processSet(uint8_t **tokens, u16 len)
 		HAL_RTC_GetTime(&RTC_Handler, &RTC_TimeStruct, RTC_FORMAT_BIN);
 		HAL_RTC_GetDate(&RTC_Handler, &RTC_DateStruct, RTC_FORMAT_BIN);
 		WriteRTC(hour_to_cmd6(RTC_DateStruct.Year), hour_to_cmd6(RTC_DateStruct.Month), hour_to_cmd6(RTC_DateStruct.WeekDay), hour_to_cmd6(RTC_DateStruct.Date), hour_to_cmd6(RTC_TimeStruct.Hours), hour_to_cmd6(RTC_TimeStruct.Minutes), hour_to_cmd6(RTC_TimeStruct.Seconds));
-	}
-	else if (type == '6')
-	{
+		break;
+	case '6':
 		gate1 = strToFloat(tokens[3]);
 		gatemulti = strToFloat(tokens[4]);
-	}
+		break;
 	// 设置蜂鸣器阈值
-	else if (type == '7')
-	{
+	case '7':
 		gConfigParams.buzzThreshold = strToFloat(tokens[3]);
 		SaveConfigParams();
-	}
-	else if (type == '8') //设置调整系数
-	{
-		if (index >= '0' && index <= '5')
-		{
-			gConfigParams.adjustRate[index-'0'] = strToFloat(tokens[4]);
-			SaveConfigParams();
-		}
-	}
-	else if (type == '9')
-	{
+		break;
+	case '8':
+		break;
+	case '9':
 		u8 index = strToFloat(tokens[3]);
 		W25QXX_Write((u8 *)&index, COE_INDEX, 8);
 		for (int i = 0; i < 4; i++)
@@ -1231,31 +1227,27 @@ void processSet(uint8_t **tokens, u16 len)
 				GPIO_GAIN_500 = 1;
 			}
 		}
-	}
-	else if (type == 'a')
-	{
+		break;
+	case 'a':
 		datacount_clear();
 		datacount_update();
 		g_datacount = 0;
-	}
-	else if (type == 'g')
-	{
+	case 'g':
 		nowgear_idx = strToInt(tokens[3]);
-	}
-	else if (type == 'b')
-	{
+		break;
+	case 'b':
 		nowshowadmode = strToInt(tokens[3]);
 		nowgain = strToInt(tokens[4]);
 		changeadstate();
-	}
-	else if (type == 'c')
-	{
+		break;
+	case 'c':
 		mnormol = strToFloat(tokens[3]);
 		mpulse = strToFloat(tokens[4]);
 		W25QXX_Write((u8 *)&mnormol, ADDR_MN, 8);
 		W25QXX_Write((u8 *)&mpulse, ADDR_MP, 8);
+		break;
 	}
-	Uart4SendString("#R s Write successful!!! \r\n");
+	RS485_Printf("OK Len:%d\r\n",len);
 }
 
 // 每个月的天数（非闰年）

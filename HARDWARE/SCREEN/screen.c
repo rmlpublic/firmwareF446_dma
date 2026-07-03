@@ -598,3 +598,10 @@ void main_call_pwd_check(void)
 		}
 	}
 }
+/// @brief 显示当前配置数据到屏幕上
+void ShowConfigValue(void)
+{
+    SetTextValue(17, 9, gConfigParams.deviceAddr);
+    SetTextValue(7, 2, gConfigParams.buzzThreshold);
+}
+

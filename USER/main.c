@@ -87,6 +87,7 @@ int main(void)
 
 	readConfig();//可能无用，暂保留。
 	LoadConfigParams();
+	ShowConfigValue();
 
 	SetScreen(6);
 	for (int i = 0; i < 150; i++)

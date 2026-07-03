@@ -138,49 +138,13 @@ int main(void)
 	GPIO_GAIN_30 = 0;
 	GPIO_GAIN_500 = 0;
 
-	///密码处理
-	uint32_t g_pwdTick = 0;
-
 	while (1)
 	{
 		for (int i = 0; i < 60; i++)
 		{
 			// 1. 处理串口指令（在主循环中执行，不阻塞中断）
 			rs485_rx_handle();
-			////处理密码检查
-			if (g_pwdCheckState != PWD_CHECK_IDLE)
-			{
-				if (g_pwdTick == 0)
-				{
-					g_pwdTick = HAL_GetTick();
-					if (g_pwdCheckState == PWD_CHECK_RIGHT)
-					{
-						SetTextValue(9, 4, "密码正确");
-					}
-					else if (g_pwdCheckState == PWD_CHECK_WRONG)
-					{
-						SetTextValue(9, 4, "密码错误");
-						// 清空密码输入框控件，避免残留数字
-						SetTextValue(9, 2, "***");
-					}
-				}
-				// 等待500ms
-				if (HAL_GetTick() - g_pwdTick >= 500)
-				{
-					SetTextValue(9, 4, ""); // 清空提示文字
-					if (g_pwdCheckState == PWD_CHECK_RIGHT)
-					{
-						SetScreen(1); // 密码正确跳转主页
-					}
-					else
-					{
-						//SetScreen(9); // 错误刷新登录页
-					}
-					// 状态复位
-					g_pwdCheckState = PWD_CHECK_IDLE;
-					g_pwdTick = 0;
-				}
-			}
+			main_call_pwd_check();
 
 			delay_ms(10);
 			if (fsavegear > 0)

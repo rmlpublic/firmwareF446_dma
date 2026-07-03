@@ -34,6 +34,17 @@ int nowpulsegain = 1;
 extern u8 flagpw;
 extern u8 initstate;
 
+///// 密码检查全局状态定义
+typedef enum
+{
+    PWD_CHECK_IDLE = 0,    // 空闲
+    PWD_CHECK_RIGHT,       // 密码正确
+    PWD_CHECK_WRONG        // 密码错误
+} PwdCheckState_e;
+static uint32_t g_pwdTick = 0; //密码处理tick计数
+static PwdCheckState_e g_pwdCheckState;
+static uint64_t g_inputPwd;
+
 enum CtrlType
 {
 	kCtrlUnknown = 0x0,
@@ -64,7 +75,6 @@ void readpage(int page, int gain)
 {
 
 	SetTextValue(13, 23, " ");
-
 }
 volatile int fsavegear = 0;
 void savegear()
@@ -98,16 +108,16 @@ void downpage()
 3	4G设置.tft
 4	时间设置.tft
 5	随机码.tft
-6	启动界面.tft 
-7	蜂鸣设置.tft 
+6	启动界面.tft
+7	蜂鸣设置.tft
 8	运放.tft
 9	Screen9.tft
-10	档位设置.tft 
-11	Screen11.tft 
-12	Screen12.tft 
-13	Screen13.tft 
-14	Screen14.tft 
-15	Screen15.tft 
+10	档位设置.tft
+11	Screen11.tft
+12	Screen12.tft
+13	Screen13.tft
+14	Screen14.tft
+15	Screen15.tft
 16	Screen16.tft
 */
 
@@ -118,9 +128,9 @@ extern u32 nowadpulse;
 void pbclicked(int scid, int cid)
 {
 	ftimer = 0;
-	if (scid == 0)// 主界面
+	if (scid == 0) // 主界面
 	{
-		if (cid == 1)//脉冲模式
+		if (cid == 1) // 脉冲模式
 		{
 			change_gain(GAIN_LEVEL_1);
 			SetScreen(12);
@@ -143,42 +153,41 @@ void pbclicked(int scid, int cid)
 			fpulse = 1;
 			fflash = 1;
 		}
-		else if (cid == 13)//密码界面
+		else if (cid == 13) // 密码界面
 		{
 			fflash = 4;
 			SetScreen(9);
 		}
-		
 	}
-	else if (scid == 1)// 设置界面
+	else if (scid == 1) // 设置界面
 	{
-		if (cid == 1)//Ad显示
+		if (cid == 1) // Ad显示
 		{
 			fflash = 3;
 			SetScreen(14);
 		}
-		else if (cid == 2)//返回主界面
+		else if (cid == 2) // 返回主界面
 		{
 			ftimer = 1;
 			startTimer();
 			SetScreen(0);
 		}
-		else if (cid == 4)//设备地址
+		else if (cid == 4) // 设备地址
 		{
 			SetScreen(17);
 		}
-		else if (cid == 5)//修改时间
+		else if (cid == 5) // 修改时间
 		{
 
 			SetScreen(4);
 		}
-		else if (cid == 7)//报警设置
+		else if (cid == 7) // 报警设置
 		{
 
 			SetScreen(7);
 		}
 	}
-	else if (scid == 3)// 4G设置界面 暂未用
+	else if (scid == 3) // 4G设置界面 暂未用
 	{
 		if (cid == 33)
 		{
@@ -192,9 +201,9 @@ void pbclicked(int scid, int cid)
 			SetScreen(1);
 		}
 	}
-	else if (scid == 4)// 时间设置界面
+	else if (scid == 4) // 时间设置界面
 	{
-		if (cid == 3) //写入
+		if (cid == 3) // 写入
 		{
 			ReadRTC();
 		}
@@ -203,37 +212,37 @@ void pbclicked(int scid, int cid)
 			fflash = 2;
 			SetScreen(1);
 		}
-		else if (cid == 33)//回主页
+		else if (cid == 33) // 回主页
 		{
 			ftimer = 1;
 			startTimer();
 			SetScreen(0);
 		}
 	}
-	else if (scid == 7)// 蜂鸣设置界面
+	else if (scid == 7) // 蜂鸣设置界面
 	{
-		if (cid == 3)//保存
+		if (cid == 3) // 保存
 		{
 			SaveConfigParams();
 			SetTextValue(7, 4, "设置成功");
 			delay_ms(500);
 			SetTextValue(7, 4, " ");
 		}
-		if (cid == 13)//回设置		
+		if (cid == 13) // 回设置
 		{
 			fflash = 2;
 			SetScreen(1);
 		}
-		if (cid == 33)//回主页
+		if (cid == 33) // 回主页
 		{
 			ftimer = 1;
 			startTimer();
 			SetScreen(0);
 		}
 	}
-	else if (scid == 9)// 密码界面
+	else if (scid == 9) // 密码界面
 	{
-		if (cid == 33)//回主页
+		if (cid == 33) // 回主页
 		{
 			ftimer = 1;
 			startTimer();
@@ -244,7 +253,7 @@ void pbclicked(int scid, int cid)
 			GetControlValue(9, 2);
 		}
 	}
-	else if (scid == 12)// 脉冲界面 未完成
+	else if (scid == 12) // 脉冲界面 未完成
 	{
 
 		clar_ad_max_three();
@@ -257,32 +266,31 @@ void pbclicked(int scid, int cid)
 			nowpulsegain = 1;
 			current_pga = PGA_GAIN_1;
 			change_pga(current_pga);
-
 		}
 	}
-	else if (scid == 14)// AD显示界面
+	else if (scid == 14) // AD显示界面
 	{
-		if (cid == 5)//返回设置
+		if (cid == 5) // 返回设置
 		{
 			fflash = 1;
 			SetScreen(1);
 		}
 	}
-	else if (scid == 17) //设备地址设置
+	else if (scid == 17) // 设备地址设置
 	{
-		if (cid == 10)//保存
+		if (cid == 10) // 保存
 		{
 			SaveConfigParams();
 			SetTextValue(7, 4, "设置成功");
 			delay_ms(500);
 			SetTextValue(7, 4, " ");
 		}
-		else if (cid == 13)//返回设置
+		else if (cid == 13) // 返回设置
 		{
 			fflash = 1;
 			SetScreen(1);
 		}
-		else if (cid == 33)//返回主页
+		else if (cid == 33) // 返回主页
 		{
 			ftimer = 1;
 			startTimer();
@@ -293,7 +301,6 @@ void pbclicked(int scid, int cid)
 
 void getnowtxid(int cid, double value)
 {
-
 }
 /// @brief 处理文本变化事件
 /// @param scid 屏幕ID，用于区分不同的屏幕界面
@@ -303,7 +310,7 @@ void textChanged(int scid, int cid, double value)
 {
 	if (scid == 7) // 蜂鸣设置界面
 	{
-		if (cid == 2)//门限
+		if (cid == 2) // 门限
 		{
 			gConfigParams.buzzThreshold = value;
 		}
@@ -313,7 +320,7 @@ void textChanged(int scid, int cid, double value)
 		if (cid == 2)
 		{
 			g_inputPwd = (uint64_t)value;
-			if (g_inputPwd == gConfigParams.password )
+			if (g_inputPwd == gConfigParams.password)
 			{
 				g_pwdCheckState = PWD_CHECK_RIGHT;
 			}
@@ -347,7 +354,7 @@ void textChanged(int scid, int cid, double value)
 	}
 	else if (scid == 17)
 	{
-		if(cid == 9)
+		if (cid == 9)
 		{
 			gConfigParams.deviceAddr = value;
 		}
@@ -535,7 +542,7 @@ void ProcessMessageUart1(uint8 *cmd, int size)
 				}
 				double v = string_to_double(str, size - 13);
 
-				//处理文本值改变
+				// 处理文本值改变
 				textChanged(screen_id, control_id, v);
 			}
 			// 0x1b 滑动选择控件
@@ -547,7 +554,7 @@ void ProcessMessageUart1(uint8 *cmd, int size)
 		}
 	}
 	// 0xf7 rtc
-	else if (cmd[1] == 0xf7)///???这个命令为何来自屏幕？？
+	else if (cmd[1] == 0xf7) ///???这个命令为何来自屏幕？？
 	{
 		__HAL_RTC_WRITEPROTECTION_DISABLE(&RTC_Handler);
 		u8 hour;
@@ -573,5 +580,42 @@ void ProcessMessageUart1(uint8 *cmd, int size)
 	else if (cmd[1] == 0x0b) // 0x0b 读flash ???这个命令为何来自屏幕？？
 	{
 		NotifyReadFlash(1, cmd_buffer + 2, size - 6);
+	}
+}
+void main_call_pwd_check(void)
+{
+	////处理密码检查
+	if (g_pwdCheckState != PWD_CHECK_IDLE)
+	{
+		if (g_pwdTick == 0)
+		{
+			g_pwdTick = HAL_GetTick();
+			if (g_pwdCheckState == PWD_CHECK_RIGHT)
+			{
+				SetTextValue(9, 4, "密码正确");
+			}
+			else if (g_pwdCheckState == PWD_CHECK_WRONG)
+			{
+				SetTextValue(9, 4, "密码错误");
+				// 清空密码输入框控件，避免残留数字
+				SetTextValue(9, 2, "***");
+			}
+		}
+		// 等待500ms
+		if (HAL_GetTick() - g_pwdTick >= 500)
+		{
+			SetTextValue(9, 4, ""); // 清空提示文字
+			if (g_pwdCheckState == PWD_CHECK_RIGHT)
+			{
+				SetScreen(1); // 密码正确跳转主页
+			}
+			else
+			{
+				// SetScreen(9); // 错误刷新登录页
+			}
+			// 状态复位
+			g_pwdCheckState = PWD_CHECK_IDLE;
+			g_pwdTick = 0;
+		}
 	}
 }

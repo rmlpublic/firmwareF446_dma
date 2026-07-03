@@ -841,7 +841,10 @@ void LoadConfigParams(void)
         for (int i = 0; i < 6; i++)
             gConfigParams.adjustRate[i] = 1.0f;
         gConfigParams.password = 88888888;
+        gConfigParams.deviceAddr = 121;
         gConfigParams.validFlag = VALID_MAGIC;
+        SaveConfigParams();
+        HAL_Delay(20);
     }
 }
 /// @brief 将当前配置写入FLASH

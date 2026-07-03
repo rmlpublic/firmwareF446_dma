@@ -263,34 +263,6 @@ void receive485(u8 res)
 	}
 }
 
-// 分割字符串并返回子字符串数量
-// uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS]) {
-//    uint8_t tokenCount = 0;
-//    uint8_t inToken = 0;  // 标记是否在一个子字符串中
-//
-//    // 初始化所有令牌指针为NULL
-//    for (uint8_t i = 0; i < MAX_TOKENS; i++) {
-//        tokens[i] = NULL;
-//    }
-//
-//    // 遍历字符串
-//    for (uint8_t i = 0; buf[i] != '\0' && tokenCount < MAX_TOKENS; i++) {
-//        // 如果当前字符不是空格且不在令牌中
-//        if (buf[i] != ' ' && !inToken) {
-//            // 记录新令牌的起始位置
-//            tokens[tokenCount++] = &buf[i];
-//            inToken = 1;
-//        }
-//        // 如果当前字符是空格且在令牌中
-//        else if (buf[i] == ' ' && inToken) {
-//            // 用结束符替换空格，分割字符串
-//            buf[i] = '\0';
-//            inToken = 0;
-//        }
-//    }
-//
-//    return tokenCount;
-//}
 uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS])
 {
 	uint8_t tokenCount = 0;

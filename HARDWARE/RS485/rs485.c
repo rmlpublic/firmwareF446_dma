@@ -1139,7 +1139,7 @@ void processSet(uint8_t **tokens, u16 len)
 	{
 	case '0': // 读系统配置
 		RS485_Printf(
-			"Cfgs:%lld,[%.2f,%.2f,%.2f,%.2f,%.2f,%.2f]\r\nP:%lld, A:%d, V:0x%X\r\n",
+			"\r\nCfgs:%lld,[%.2f,%.2f,%.2f,%.2f,%.2f,%.2f]\r\nP:%lld, A:%d, V:0x%X\r\n",
 			(long long)gConfigParams.buzzThreshold,
 			gConfigParams.adjustRate[0], gConfigParams.adjustRate[1], gConfigParams.adjustRate[2],
 			gConfigParams.adjustRate[3], gConfigParams.adjustRate[4], gConfigParams.adjustRate[5],
@@ -1150,7 +1150,7 @@ void processSet(uint8_t **tokens, u16 len)
 	case '1': // 设置调整系数
 		if(len < 7) //参数太少
 		{
-			RS485_Printf("参数太少 Len:%d\r\n",len);
+			RS485_Printf("\r\nNeed 6 params. Got:%d\r\n",len-2);
 			break;
 		}
 		for(int i = 0; i < 6; i++)
@@ -1166,11 +1166,13 @@ void processSet(uint8_t **tokens, u16 len)
 		HAL_Delay(20);
 		break;
 	case '3':
+		// 设置蜂鸣器阈值
+		gConfigParams.buzzThreshold = strToUInt(tokens[2]);
+		SaveConfigParams();
 		break;
 	case '4':
 		g4now = strToInt(tokens[3]);
 		set4g(g4now);
-		// W25QXX_Read(&g4now,ADDR_4G,8);
 		W25QXX_Write(&g4now, ADDR_4G, 8);
 		break;
 	case '5':
@@ -1197,10 +1199,7 @@ void processSet(uint8_t **tokens, u16 len)
 		gate1 = strToFloat(tokens[3]);
 		gatemulti = strToFloat(tokens[4]);
 		break;
-	// 设置蜂鸣器阈值
 	case '7':
-		gConfigParams.buzzThreshold = strToFloat(tokens[3]);
-		SaveConfigParams();
 		break;
 	case '8':
 		break;
@@ -1225,7 +1224,7 @@ void processSet(uint8_t **tokens, u16 len)
 		W25QXX_Write((u8 *)&mpulse, ADDR_MP, 8);
 		break;
 	}
-	RS485_Printf("OK Len:%d\r\n",len);
+	RS485_Printf("\r\nOK Len:%d\r\n",len);
 }
 
 // 每个月的天数（非闰年）

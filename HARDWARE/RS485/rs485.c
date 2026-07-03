@@ -1150,7 +1150,8 @@ void processSet(uint8_t **tokens, u16 len)
 	case '1': // 设置调整系数
 		if(len < 7) //参数太少
 		{
-
+			RS485_Printf("参数太少 Len:%d\r\n",len);
+			break;
 		}
 		for(int i = 0; i < 6; i++)
 		{
@@ -1173,6 +1174,7 @@ void processSet(uint8_t **tokens, u16 len)
 		W25QXX_Write(&g4now, ADDR_4G, 8);
 		break;
 	case '5':
+	{
 		uint16_t year;
 		uint8_t month, day, hour, min, sec, week;
 		// char dateBuf[16], timeBuf[16];
@@ -1190,6 +1192,7 @@ void processSet(uint8_t **tokens, u16 len)
 		HAL_RTC_GetDate(&RTC_Handler, &RTC_DateStruct, RTC_FORMAT_BIN);
 		WriteRTC(hour_to_cmd6(RTC_DateStruct.Year), hour_to_cmd6(RTC_DateStruct.Month), hour_to_cmd6(RTC_DateStruct.WeekDay), hour_to_cmd6(RTC_DateStruct.Date), hour_to_cmd6(RTC_TimeStruct.Hours), hour_to_cmd6(RTC_TimeStruct.Minutes), hour_to_cmd6(RTC_TimeStruct.Seconds));
 		break;
+	}
 	case '6':
 		gate1 = strToFloat(tokens[3]);
 		gatemulti = strToFloat(tokens[4]);
@@ -1202,31 +1205,6 @@ void processSet(uint8_t **tokens, u16 len)
 	case '8':
 		break;
 	case '9':
-		u8 index = strToFloat(tokens[3]);
-		W25QXX_Write((u8 *)&index, COE_INDEX, 8);
-		for (int i = 0; i < 4; i++)
-		{
-			if (index == 1)
-			{
-				GPIO_GAIN_30 = 0;
-				GPIO_GAIN_500 = 0;
-			}
-			else if (index == 2)
-			{
-				GPIO_GAIN_30 = 0;
-				GPIO_GAIN_500 = 1;
-			}
-			else if (index == 3)
-			{
-				GPIO_GAIN_30 = 1;
-				GPIO_GAIN_500 = 0;
-			}
-			else if (index == 4)
-			{
-				GPIO_GAIN_30 = 1;
-				GPIO_GAIN_500 = 1;
-			}
-		}
 		break;
 	case 'a':
 		datacount_clear();
@@ -1534,9 +1512,8 @@ void rs485_rx_handle(void)
 		u16 len = USART4_RX_STA & 0x3fff;
 		u16 count = splitStringBySpace(USART4_RX_BUF, (uint8_t **)tokens);
 
+		Uart4send(USART4_RX_BUF, len);//回送收到的指令。
 		int r = rs485_received((uint8_t **)tokens, count);
-		if (r < 0)
-			Uart4send(USART4_RX_BUF, len);
 
 		if (fquery == 1)
 		{
@@ -1577,25 +1554,14 @@ int rs485_received(uint8_t **tokens, u16 len)
 
 		if (tokens[0][1] == 'Q')
 		{
-			// Uart4SendString("#Q.\r\n");
 			processQuery(tokens, len);
 		}
 		else if (tokens[0][1] == 'S')
 		{
-			if (fpw == 0)
-			{
-				Uart4SendString("#R 1 p Please Enter Password!!! \r\n");
-				return 0;
-			}
 			processSet(tokens, len);
 		}
 		else if (tokens[0][1] == 'C')
 		{
-			if (fpw == 0)
-			{
-				Uart4SendString("#R 1 p Please Enter Password!!! \r\n");
-				return 0;
-			}
 			processClear(tokens, len);
 		}
 		else if (tokens[0][1] == 'P')
@@ -1604,16 +1570,10 @@ int rs485_received(uint8_t **tokens, u16 len)
 		}
 		else if (tokens[0][1] == 'T')
 		{
-			// Uart4SendString("#t.\r\n");
 			processTest(tokens, len);
 		}
 		else if (tokens[0][1] == 'G')
 		{
-			if (fpw == 0)
-			{
-				Uart4SendString("#R 1 p Please Enter Password!!! \r\n");
-				return 0;
-			}
 			processGear(tokens, len);
 		}
 		else

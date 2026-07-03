@@ -119,7 +119,7 @@ int main(void)
 	datacount_init();
 	nowdr = generate6DigitRandom();
 	// char buf[100] = {0};
-	uint8_t count;
+//	uint8_t count;
 
 	SetTextValue(12, 7, "¦ÌGy");
 	SetTextValue(12, 8, "¦ÌGy");

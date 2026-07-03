@@ -69,19 +69,7 @@ int main(void)
 	W25QXX_Init();
 	ads1256_Init();
 	delay_ms(10);
-	{
-		uint8_t id;
-
-		id = ADS1256_ReadChipID();
-
-		if (id != 3)
-		{
-		}
-		else
-		{
-		}
-	}
-
+	//uint8_t id = ADS1256_ReadChipID();
 	ADS1256_CfgADC(ADS1256_GAIN_1, ADS1256_100SPS);
 
 	EXTI_Init();
@@ -92,12 +80,9 @@ int main(void)
 
 	delay_ms(1600); // 等待初始化完成
 
-	// u8 tbuf[40];
-	// u8 t = 0;
 	PBout(4) = 1;
 	GPIO_BUZZ = 0; // buzzer off
 
-	// PAout(5)=1;
 	initrtc();
 
 	readConfig();//可能无用，暂保留。
@@ -118,8 +103,6 @@ int main(void)
 	SetScreen(0);
 	datacount_init();
 	nowdr = generate6DigitRandom();
-	// char buf[100] = {0};
-//	uint8_t count;
 
 	SetTextValue(12, 7, "μGy");
 	SetTextValue(12, 8, "μGy");
@@ -143,7 +126,7 @@ int main(void)
 		for (int i = 0; i < 60; i++)
 		{
 			// 1. 处理串口指令（在主循环中执行，不阻塞中断）
-			rs485_rx_handle();
+			main_call_rs485_rx_handle();
 			main_call_pwd_check();
 
 			delay_ms(10);

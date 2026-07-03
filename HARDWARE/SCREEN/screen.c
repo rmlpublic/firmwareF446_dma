@@ -43,7 +43,6 @@ typedef enum
 } PwdCheckState_e;
 static uint32_t g_pwdTick = 0; //密码处理tick计数
 static PwdCheckState_e g_pwdCheckState;
-static uint64_t g_inputPwd;
 
 enum CtrlType
 {
@@ -319,37 +318,15 @@ void textChanged(int scid, int cid, double value)
 	{
 		if (cid == 2)
 		{
-			g_inputPwd = (uint64_t)value;
-			if (g_inputPwd == gConfigParams.password)
+			if ( (uint64_t)value == gConfigParams.password)
 			{
 				g_pwdCheckState = PWD_CHECK_RIGHT;
+				SetTextValue(9, 2, "123");
 			}
 			else
 			{
 				g_pwdCheckState = PWD_CHECK_WRONG;
 			}
-
-			/*
-			if ((uint64_t)value == gConfigParams.password )
-			{
-				SetTextValue(9, 4, "密码正确");
-				delay_ms(500);
-				SetTextValue(9, 4, "  ");
-				fflash = 2;
-				SetScreen(1);
-			}
-			else
-			{
-				char buf[500];
-				sprintf(buf, "%llu != %llu", (uint64_t)value, gConfigParams.password);
-
-				SetTextValue(9, 4, buf);// "密码错误");
-				delay_ms(500);
-				SetTextInt32(9, 4, value, 0, 0);
-				delay_ms(500); //？？？中断处理里面延时，会不会阻断数据采集？
-				SetTextValue(9, 4, "  ");
-				SetScreen(9);
-			}*/
 		}
 	}
 	else if (scid == 17)
@@ -582,6 +559,7 @@ void ProcessMessageUart1(uint8 *cmd, int size)
 		NotifyReadFlash(1, cmd_buffer + 2, size - 6);
 	}
 }
+/// @brief 密码检查，main调用，不忌讳慢
 void main_call_pwd_check(void)
 {
 	////处理密码检查
@@ -592,6 +570,7 @@ void main_call_pwd_check(void)
 			g_pwdTick = HAL_GetTick();
 			if (g_pwdCheckState == PWD_CHECK_RIGHT)
 			{
+				SetTextValue(9, 2, "***");
 				SetTextValue(9, 4, "密码正确");
 			}
 			else if (g_pwdCheckState == PWD_CHECK_WRONG)

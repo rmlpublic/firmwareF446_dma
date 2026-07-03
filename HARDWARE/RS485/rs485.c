@@ -581,7 +581,7 @@ void sendDataTime(int i)
 	sprintf(buf, "#R 1 0 1 %s %f %d\r\n", buf2, data22, i);
 	Uart4send((uint8_t *)buf, strlen((char *)buf));
 
-	rs485_rx_handle();
+	main_call_rs485_rx_handle();
 }
 void sendDataTimeMulti(int i, int m)
 {
@@ -1503,7 +1503,7 @@ void processTest(uint8_t **tokens, u16 len)
 }
 
 /// @brief 主函数中调用，处理数据，可以耗时，不阻断中断。
-void rs485_rx_handle(void)
+void main_call_rs485_rx_handle(void)
 {
 	uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];
 	if (USART4_RX_STA & 0x8000) // 检测到接收完成标志

@@ -31,7 +31,7 @@ uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS]);
 int rs485_received(uint8_t **tokens,u16 len);
 void clearTokens(uint8_t **tokens);
 void  printFormattedTime(Time64_Struct *time,char* buf);
-void rs485_rx_handle(void);
+void main_call_rs485_rx_handle(void);
 void queryAll(void);
 extern u8 fquery;
 void queryAfter(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount);

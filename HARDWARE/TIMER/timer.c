@@ -1130,26 +1130,6 @@ void change_gain(GainLevel gain)
 }
 
 /**
- * @brief 获取档位对应的倍数
- * @param gain 档位
- * @return 倍数（1/42/21000/210000）
- */
-static uint32_t get_gain_multiple(GainLevel gain)
-{
-	switch (gain)
-	{
-	case GAIN_LEVEL_1:
-		return 1;
-	case GAIN_LEVEL_2:
-		return GAIN_GPIO_PB7;
-	case GAIN_LEVEL_3:
-		return GAIN_GPIO_PB7 * GAIN_4051_CH0;
-	default:
-		return 1;
-	}
-}
-
-/**
  * @brief 切换 PGA 增益并重新配置 ADS1256
  * @param pga 目标 PGA 增益
  */

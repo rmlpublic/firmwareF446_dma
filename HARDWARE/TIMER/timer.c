@@ -1077,10 +1077,6 @@ u8 flagwake = 1;
  */
 void readConfig(void)
 {
-	LoadConfigParams();
-	SetTextInt32(7, 2, gConfigParams.buzzThreshold, 0, 0);
-	SetTextInt32(9, 6, gConfigParams.buzzThreshold, 0, 0);
-
 	W25QXX_Read(&g4now, ADDR_4G, 8);
 	set4g(g4now);
 
@@ -1313,19 +1309,23 @@ void Timer2ms_Callback(void)
 		break;
 
 	case STATE_COLLECT_AVG:
-		// 每10个2ms采集一次，采集40次（约8秒）计数400后计算平均值
-		if (collect_cnt % 10 == 0)
 		{
-			ad_unscaled_sum += (current_pga == PGA_GAIN_16) ? ad_raw / 16 : ad_raw; // 累计未经过PGA缩放的AD值
-		}
-		collect_cnt++;
+			// 每sample_times个2ms采集一次，采集sample_times次（约1秒）后计算平均值
+			int sample_times = 7; //7个2ms采样一次
+			int add_times = 70;//70个采样平均，约1秒
+			if (collect_cnt % sample_times == 0)
+			{
+				ad_unscaled_sum += (current_pga == PGA_GAIN_16) ? ad_raw / 16 : ad_raw; // 累计未经过PGA缩放的AD值
+			}
+			collect_cnt++;
 
-		if (collect_cnt >= 400)
-		{
-			final_ad_unscaled_avg = ad_unscaled_sum / 40.0;
-			collect_cnt = 0;
-			ad_unscaled_sum = 0;
-			work_state = STATE_OUTPUT_RESULT;
+			if (collect_cnt >= add_times*sample_times)
+			{
+				final_ad_unscaled_avg = ad_unscaled_sum / add_times;
+				collect_cnt = 0;
+				ad_unscaled_sum = 0;
+				work_state = STATE_OUTPUT_RESULT;
+			}
 		}
 		break;
 
@@ -1404,7 +1404,6 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 	}
 	else if (htim == (&TIM4_Handler))
 	{
-
 		screencount++;
 		IWDG_Feed();
 		if (fflash == 1)
@@ -1420,18 +1419,11 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		}
 		else if (fflash == 2)
 		{
-
 			SetTextInt32(1, 23, nowad, 1, 1);
 		}
 		else if (fflash == 3)
 		{
 			sendalldatatodebug();
-		}
-		else if (fflash == 4)
-		{
-		}
-		if (fflash == 3)
-		{
 		}
 
 		if (fpw == 1)

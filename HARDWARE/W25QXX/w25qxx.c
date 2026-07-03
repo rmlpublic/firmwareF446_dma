@@ -11,7 +11,7 @@
 
 DATACOUNT_TYPE g_datacount = 0UL;
 uint32_t current_addr=FLASH_START_ADDR;
-ConfigParams gConfigParams = {16000, {1.0f}, 88888888,121,VALID_MAGIC}; //可配置变量全局集中保存。
+ConfigParams gConfigParams = {16000, {1.0f}, 888888,121,VALID_MAGIC}; //可配置变量全局集中保存。
 
 //////////////////////////////////////////////////////////////////////////////////	 
 //本程序只供学习使用，未经作者许可，不得用于其它任何用途
@@ -840,7 +840,7 @@ void LoadConfigParams(void)
         gConfigParams.buzzThreshold = 16000;
         for (int i = 0; i < 6; i++)
             gConfigParams.adjustRate[i] = 1.0f;
-        gConfigParams.password = 88888888;
+        gConfigParams.password = 888888;
         gConfigParams.deviceAddr = 121;
         gConfigParams.validFlag = VALID_MAGIC;
         SaveConfigParams();

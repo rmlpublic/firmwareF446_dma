@@ -373,7 +373,7 @@ void printTokensLineByLine(uint8_t *tokens[MAX_TOKENS], uint8_t count)
 	Uart4send((uint8_t *)dbg_buf, strlen(dbg_buf));
 }
 
-u8 fpw = 0;
+u8 fpw = 1;//密码通过标识
 u8 nowid = '1';
 
 void processGear(uint8_t **tokens, u16 len)
@@ -382,28 +382,7 @@ void processGear(uint8_t **tokens, u16 len)
 
 void processPassword(uint8_t **tokens, u16 len)
 {
-	u16 type = tokens[2][0];
-	u16 id = tokens[1][0];
-	char buf[100];
-	if (id != nowid)
-	{
-		return;
-	}
-	if (type == '0')
-	{
-		u32 pw = strToInt(tokens[3]);
-		if (pw == nowdr)
-		{
-			fpw = 1;
-			Uart4SendString("The password is correct!!!\r\n");
-		}
-		else
-		{
-			// Uart4SendString("WRONG PASSWORD!!!\r\n");
-			sprintf(buf, "WRONG PASSWORD!!!%d %d\r\n", pw, nowdr);
-			Uart4send((uint8_t *)buf, strlen((char *)buf));
-		}
-	}
+	fpw = 1;//密码通过标识，忽略动态密码检查
 }
 
 extern u8 cd4051now;
@@ -942,7 +921,7 @@ static uint8_t RTC_GetWeekFromDate(uint16_t year, uint8_t month, uint8_t day)
 	return (week == 0) ? 7 : week; // 转换为 1=周一，7=周日（STM32 RTC 兼容）
 }
 
-/// @brief 处理查询指令
+/// @brief 处理查询指令 #Q 
 /// @param tokens 收到的指令数组
 /// @param len 指令个数
 void processQuery(uint8_t **tokens, u16 len)
@@ -1151,76 +1130,34 @@ void changeadstate()
 		cd4051_change_channal(1);
 	}
 }
+/// @brief 处理 '#S' 命令后续
+/// @param tokens 
+/// @param len 
 void processSet(uint8_t **tokens, u16 len)
 {
 	u16 type = tokens[1][0];
 	u16 id = tokens[2][0];
 	u16 index = tokens[3][0];
 
-	if (type == '0')
+	if (type == '0')//读系统配置
 	{
-		Uart4SendString("set 0!!!");
+		RS485_Printf(
+			"Cfgs:%lld,[%.2f,%.2f,%.2f,%.2f,%.2f,%.2f]\r\nP%lld, A%d, V%d\r\n",
+            (long long)gConfigParams.buzzThreshold,
+            gConfigParams.adjustRate[0], gConfigParams.adjustRate[1], gConfigParams.adjustRate[2],
+            gConfigParams.adjustRate[3], gConfigParams.adjustRate[4], gConfigParams.adjustRate[5],
+            (long long)gConfigParams.password,
+            gConfigParams.deviceAddr,
+            gConfigParams.validFlag);	
 	}
 	else if (type == '1')
 	{
-		fmulti = strToInt(tokens[3]);
-		if (fmulti == 0)
-		{
-			if (nowgear_idx == 0)
-			{
-				GPIO_GAIN_30 = 0;
-				GPIO_GAIN_500 = 0;
-			}
-			else if (nowgear_idx == 1)
-			{
-				GPIO_GAIN_30 = 1;
-				GPIO_GAIN_500 = 0;
-			}
-			else if (nowgear_idx == 2)
-			{
-				GPIO_GAIN_30 = 1;
-				GPIO_GAIN_500 = 1;
-			}
-		}
-		else
-		{
-			int m = strToInt(tokens[4]);
-			if (m == 0)
-			{
-				GPIO_GAIN_30 = 0;
-				GPIO_GAIN_500 = 0;
-			}
-			else if (m == 1)
-			{
-				GPIO_GAIN_30 = 1;
-				GPIO_GAIN_500 = 0;
-			}
-			else if (m == 2)
-			{
-				GPIO_GAIN_30 = 1;
-				GPIO_GAIN_500 = 1;
-			}
-		}
 	}
 	else if (type == '2')
 	{
-		if (len >= 7)
-		{
-		}
-		else
-		{
-			Uart4SendString("#R %d t There is too little data. \r\n");
-		}
 	}
 	else if (type == '3')
 	{
-		//		u8 adcoe = 0;
-		// u8 g4state=0;
-		// double timet=0;
-		// double gate1=0;;
-		// double gatemulti=0;
-		// double buzzer = 0;
-		adcoe = strToFloat(tokens[3]);
 	}
 	else if (type == '4')
 	{

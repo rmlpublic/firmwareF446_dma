@@ -1100,7 +1100,6 @@ void readConfig(void)
 }
 u16 nowadcount = 0;
 extern uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];
-u16 pwcount = 0;
 u16 countcd4051 = 0;
 
 /**
@@ -1424,20 +1423,6 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		else if (fflash == 3)
 		{
 			sendalldatatodebug();
-		}
-
-		if (fpw == 1)
-		{
-			pwcount++;
-			if (pwcount > 1000)
-			{
-				fpw = 0;
-				nowdr = generate6DigitRandom();
-			}
-		}
-		else
-		{
-			pwcount = 0;
 		}
 	}
 	else if (htim == (&TIM2_Handler))

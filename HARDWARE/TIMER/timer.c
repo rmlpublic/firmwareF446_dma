@@ -718,8 +718,7 @@ void updatedata()
 	//// 根据nowad值通过线性插值获取辐射数据
 	radio_value = Get_Rad_By_Linear_Interp(current_gain - 1, nowad);
 
-    RS485_Printf(" Adc:%d Rad:%f",radio_value,nowad);
-
+    //RS485_Printf(" Updata Adc:%f Rad:%f\r\n",nowad,radio_value);
 
 	vdata[vcount++] = radio_value;
 
@@ -826,9 +825,9 @@ void sendalldatatomain(void)
 	// SetTextFloat(0,8,(float)height,1,1);
 	double vv2 = 0;
 	int mmax = 200;
-	if (radio_value < 1)
+	if (radio_value < 1000)
 	{
-		vv2 = radio_value * 1000;
+		vv2 = radio_value;
 		SetTextValue(0, 14, (unsigned char *)"nGy/h");
 		if (vv2 < 200)
 		{
@@ -841,30 +840,34 @@ void sendalldatatomain(void)
 			mmax = 1000;
 		}
 	}
-	else if (radio_value > 1000000)
+	else if (radio_value > 1000000000)
 	{
-		vv2 = radio_value / 1000000.000;
+		vv2 = radio_value / 1000000000.000;
 		mmax = 1000;
 		SetTextInt32(0, 17, 1000, 1, 1);
 		SetTextValue(0, 14, (unsigned char *)"Gy/h");
 	}
-	else if (radio_value > 1000)
+	else if (radio_value > 1000000)
 	{
-		vv2 = radio_value / 1000.000;
+		vv2 = radio_value / 1000000.000;
 		mmax = 1000;
 		SetTextInt32(0, 17, 1000, 1, 1);
 		SetTextValue(0, 14, (unsigned char *)"mGy/h");
 	}
 	else
 	{
-		vv2 = radio_value;
+		vv2 = radio_value/1000;
 		mmax = 1000;
 		SetTextInt32(0, 17, 1000, 1, 1);
 		SetTextValue(0, 14, (unsigned char *)"μGy/h");
 	}
 	int slider = vv2 * 100 / mmax;
 	SetSliderValue(0, 7, slider);
-	SetTextFloat(0, 21, vv2, 3, 1);
+
+	char strBuf[32];
+	FloatTo4DigitStr(vv2, strBuf, 32)
+	SetTextValue(0, 21, strBuf);
+
 	SetTextFloat(0, 11, temp_humi[0], 1, 1);
 	SetTextFloat(0, 12, temp_humi[1], 1, 0);
 
@@ -876,31 +879,35 @@ void sendalldatatodebug(void)
 	SetTextInt32(14, 1, nowad, 1, 1);
 	SetTextInt32(14, 3, current_gain, 1, 1);
 
-	double vv2 = 0;
-	if (radio_value < 1)
+	double vv2 = 0; //显示数值
+	if (radio_value < 1000)
 	{
-		vv2 = radio_value * 1000;
+		vv2 = radio_value;
 		SetTextValue(14, 7, (unsigned char *)"nGy/h");
+	}
+	else if (radio_value > 1000000000)
+	{
+		vv2 = radio_value / 1000000000.000;
+
+		SetTextValue(14, 7, (unsigned char *)"Gy/h");
 	}
 	else if (radio_value > 1000000)
 	{
 		vv2 = radio_value / 1000000.000;
 
-		SetTextValue(14, 7, (unsigned char *)"Gy/h");
-	}
-	else if (radio_value > 1000)
-	{
-		vv2 = radio_value / 1000.000;
-
 		SetTextValue(14, 7, (unsigned char *)"mGy/h");
 	}
 	else
 	{
-		vv2 = radio_value;
+		vv2 = radio_value/1000;
 
 		SetTextValue(14, 7, (unsigned char *)"μGy/h");
 	}
-	SetTextFloat(14, 6, vv2, 3, 1);
+
+	char strBuf[32];
+	FloatTo4DigitStr(vv2, strBuf, 32)
+	SetTextValue(14, 6, strBuf);
+
 	if (current_gain == 1)
 	{
 		SetTextValue(14, 4, (unsigned char *)"X1");
@@ -1304,7 +1311,8 @@ void Timer2ms_Callback(void)
 
 			if (collect_cnt >= add_times*sample_times)
 			{
-				final_ad_unscaled_avg = ad_unscaled_sum / add_times;
+				final_ad_unscaled_avg = ad_unscaled_sum / add_times ;
+				//RS485_Printf(" ad_raw:%f avg:%f ",ad_raw,final_ad_unscaled_avg);
 				collect_cnt = 0;
 				ad_unscaled_sum = 0;
 				work_state = STATE_OUTPUT_RESULT;

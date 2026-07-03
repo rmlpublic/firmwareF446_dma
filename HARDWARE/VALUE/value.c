@@ -169,8 +169,38 @@ double Get_Rad_By_Linear_Interp(uint8_t gear_idx, double nopga_adc)
     // 3. 通过插值计算辐射值
     float radio = adc_to_radiation(adc_before_gain);
 
-    RS485_Printf(" Adc:%d Rad:%f",adc_before_gain,radio);
-
     // 4. 根据分段调整辐射值
     return adjusted_radio(radio);
+}
+
+/**
+ * @brief 将无符号浮点数转换为特定格式的字符串
+ * @param value 输入的浮点数（必须 >= 0）
+ * @param buffer 用于存储结果的字符数组
+ * @param bufferSize 缓冲区大小，防止溢出
+ */
+void FloatTo4DigitStr(double value, char *buffer, int bufferSize) 
+{
+    int precision = 0; // 默认不显示小数
+    
+    // 直接根据数值大小判断整数部分的位数
+    if (value >= 1000.0) {
+        // 整数部分 >= 4位 (1000及以上)，不显示小数
+        precision = 0;
+    } else if (value >= 100.0) {
+        // 3位整数 (100-999)，留1位小数
+        precision = 1;
+    } else if (value >= 10.0) {
+        // 2位整数 (10-99)，留2位小数
+        precision = 2;
+    } else {
+        // 1位整数 (0-9)，留3位小数
+        precision = 3;
+    }
+    
+    // 动态生成格式化字符串并写入缓冲区
+    // 使用 snprintf 防止缓冲区溢出
+    char fmtStr[8];
+    snprintf(fmtStr, sizeof(fmtStr), "%%.%df", precision);
+    snprintf(buffer, bufferSize, fmtStr, value);
 }

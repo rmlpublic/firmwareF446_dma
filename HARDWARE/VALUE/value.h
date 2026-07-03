@@ -9,4 +9,5 @@
 #include <math.h>
 
 double Get_Rad_By_Linear_Interp(uint8_t gear_idx, double nopga_adc);
+void FloatTo4DigitStr(double value, char *buffer, int bufferSize);
 #endif

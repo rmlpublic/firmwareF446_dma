@@ -129,7 +129,8 @@ extern u16 W25QXX_TYPE;					//定义W25QXX芯片型号
 typedef struct {
     int64_t buzzThreshold;  //蜂鸣器开启门限，单位nGy/h
     double adjustRate[6];   //各分段的调整系数，默认1，共5点分成6段
-    int64_t password;      //密码为8位十进制数字，转换为数值存储
+    int64_t password;       //密码为8位十进制数字，转换为数值存储，未用
+    int64_t deviceAddr;     //设备地址，用于485多设备通信
 } __attribute__((aligned(8))) ConfigParams; // 强制8字节对齐的结构体（解决内存错位核心）
 extern ConfigParams gConfigParams; //可配置参数的当前值
 void LoadConfigParams(void);

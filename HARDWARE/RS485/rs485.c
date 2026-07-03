@@ -1264,18 +1264,10 @@ void changeadstate()
 void processSet(uint8_t **tokens, u16 len)
 {
 	u16 id = tokens[1][0];
-	u16 index = tokens[3][0];
-	if (id != nowid)
-	{
-		return;
-	}
-	//	if(fpw==0)
-	//	{
-	//		Uart4SendString("#R 1 p Please Enter Password!!! \r\n");
-	//		return;
-	//	}
-
+	if (id != nowid) return;
 	u16 type = tokens[2][0];
+	u16 index = tokens[3][0];
+
 	if (type == '0')
 	{
 		Uart4SendString("set 0!!!");
@@ -1334,12 +1326,6 @@ void processSet(uint8_t **tokens, u16 len)
 	}
 	else if (type == '3')
 	{
-		//		u8 adcoe = 0;
-		// u8 g4state=0;
-		// double timet=0;
-		// double gate1=0;;
-		// double gatemulti=0;
-		// double buzzer = 0;
 		adcoe = strToFloat(tokens[3]);
 	}
 	else if (type == '4')
@@ -1373,26 +1359,17 @@ void processSet(uint8_t **tokens, u16 len)
 		gate1 = strToFloat(tokens[3]);
 		gatemulti = strToFloat(tokens[4]);
 	}
-	// 设置蜂鸣器阈值
-	else if (type == '7')
+	else if (type == '7')// 设置蜂鸣器阈值
 	{
 		gConfigParams.buzzThreshold = strToFloat(tokens[3]);
 		SaveConfigParams();
 	}
-	else if (type == '8')
+	else if (type == '8') //设置调整系数
 	{
-		if (index == '1')
+		if (index >= '0' && index <= '5')
 		{
-
-		}
-		else if (index == '2')
-		{
-		}
-		else if (index == '3')
-		{
-		}
-		else if (index == '4')
-		{
+			gConfigParams.adjustRate[index-'0'] = strToFloat(tokens[4]);
+			SaveConfigParams();
 		}
 	}
 	else if (type == '9')

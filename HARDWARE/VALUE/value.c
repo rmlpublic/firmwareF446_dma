@@ -33,7 +33,12 @@ float adjusted_radio(float radio)
 /// @brief 从FLASH里面读取配置
 void LoadConfigParams(void)
 {
+    //从FLASH里面读取配置
     W25QXX_Read((u8 *)&gConfigParams, ADDR_CONFIG, sizeof(ConfigParams));
+
+    //刷新显示数据
+	SetTextInt32(7, 2, gConfigParams.buzzThreshold, 0, 0);
+	SetTextInt32(17, 9, gConfigParams.deviceAddr, 0, 0);
 }
 /// @brief 将当前配置写入FLASH
 void SaveConfigParams(void)

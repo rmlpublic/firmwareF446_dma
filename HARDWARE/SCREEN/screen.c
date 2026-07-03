@@ -143,7 +143,7 @@ void pbclicked(int scid, int cid)
 			fpulse = 1;
 			fflash = 1;
 		}
-		else if (cid == 13)//设置界面
+		else if (cid == 13)//密码界面
 		{
 			fflash = 4;
 			SetScreen(9);
@@ -162,6 +162,10 @@ void pbclicked(int scid, int cid)
 			ftimer = 1;
 			startTimer();
 			SetScreen(0);
+		}
+		else if (cid == 4)//设备地址
+		{
+			SetScreen(17);
 		}
 		else if (cid == 5)//修改时间
 		{
@@ -211,12 +215,9 @@ void pbclicked(int scid, int cid)
 		if (cid == 3)//保存
 		{
 			SaveConfigParams();
-			SetTextInt32(7, 2, gConfigParams.buzzThreshold, 0, 0);
-			SetTextInt32(9, 6, gConfigParams.buzzThreshold, 0, 0);
 			SetTextValue(7, 4, "设置成功");
 			delay_ms(500);
 			SetTextValue(7, 4, " ");
-			// WriteUserFlash(0,40,(unsigned char *) coe);
 		}
 		if (cid == 13)//回设置		
 		{
@@ -266,7 +267,28 @@ void pbclicked(int scid, int cid)
 			fflash = 1;
 			SetScreen(1);
 		}
-	}	
+	}
+	else if (scid == 17) //设备地址设置
+	{
+		if (cid == 10)//保存
+		{
+			SaveConfigParams();
+			SetTextValue(7, 4, "设置成功");
+			delay_ms(500);
+			SetTextValue(7, 4, " ");
+		}
+		else if (cid == 13)//返回设置
+		{
+			fflash = 1;
+			SetScreen(1);
+		}
+		else if (cid == 33)//返回主页
+		{
+			ftimer = 1;
+			startTimer();
+			SetScreen(0);
+		}
+	}
 }
 
 void getnowtxid(int cid, double value)
@@ -281,23 +303,29 @@ void textChanged(int scid, int cid, double value)
 {
 	if (scid == 7) // 蜂鸣设置界面
 	{
-		if (cid == 2)
+		if (cid == 2)//门限
 		{
 			gConfigParams.buzzThreshold = value;
 		}
 	}
-	for (int i = 0; i < 8; i++)
-	{
-		// printf("xvalue[%d]:%f,yvalue[%d]:%f\r\n",i,xvalue[i],i,yvalue[i]);
-	}
-	if (scid == 9) // 密码界面
+	else if (scid == 9) // 密码界面
 	{
 		if (cid == 2)
 		{
-			if (value == 135246)
+			g_inputPwd = (uint64_t)value;
+			if (g_inputPwd == gConfigParams.password )
+			{
+				g_pwdCheckState = PWD_CHECK_RIGHT;
+			}
+			else
+			{
+				g_pwdCheckState = PWD_CHECK_WRONG;
+			}
+
+			/*
+			if ((uint64_t)value == gConfigParams.password )
 			{
 				SetTextValue(9, 4, "密码正确");
-
 				delay_ms(500);
 				SetTextValue(9, 4, "  ");
 				fflash = 2;
@@ -305,51 +333,23 @@ void textChanged(int scid, int cid, double value)
 			}
 			else
 			{
-				SetTextValue(9, 4, "密码错误");
+				char buf[500];
+				sprintf(buf, "%llu != %llu", (uint64_t)value, gConfigParams.password);
+
+				SetTextValue(9, 4, buf);// "密码错误");
 				delay_ms(500);
 				SetTextInt32(9, 4, value, 0, 0);
-				delay_ms(500);
+				delay_ms(500); //？？？中断处理里面延时，会不会阻断数据采集？
 				SetTextValue(9, 4, "  ");
-			}
+				SetScreen(9);
+			}*/
 		}
 	}
-	if (scid == 10) // 档位设置界面 未用
+	else if (scid == 17)
 	{
-
-	}
-	if (scid == 11) // Screen11界面 未用
-	{
-		if (cid == 3)
+		if(cid == 9)
 		{
-			pa5multi2[0] = value;
-		}
-		else if (cid == 4)
-		{
-			pa5multi2[1] = value;
-		}
-		//	printf("scid:%d,cid:%d,%f\r\n",scid,cid,value);
-	}
-	if (scid == 13) //未用
-	{
-		getnowtxid(cid, value);
-	}
-	if (scid == 16) //未用
-	{
-		if (cid == 3)
-		{
-			mnormol = value;
-			SetTextValue(16, 8, " ");
-			SetTextFloat(16, 8, value, 3, 0);
-			delay_ms(500);
-			SetTextValue(16, 8, " ");
-		}
-		else if (cid == 4)
-		{
-			mpulse = value;
-			SetTextValue(16, 8, " ");
-			SetTextFloat(16, 8, value, 3, 0);
-			delay_ms(500);
-			SetTextValue(16, 8, " ");
+			gConfigParams.deviceAddr = value;
 		}
 	}
 }
@@ -359,12 +359,6 @@ void NotifyReadFlash(uint8 status, uint8 *_data, uint16 length)
 	//		CDC_Transmit_FS((uint8_t*)_data,40);
 
 	// TODO: 添加用户代码
-//	memcpy(coe, _data, length); //????rml
-//	SetTextFloat(10, 29, coe2[0], 5, 1);
-//	SetTextFloat(10, 30, coe2[1], 5, 1);
-//	SetTextFloat(10, 31, coe2[2], 5, 1);
-//	SetTextFloat(10, 32, coe2[3], 5, 1);
-//	SetTextInt32(7, 2, coe[4], 0, 0);
 
 	initstate = 1;
 }
@@ -533,17 +527,15 @@ void ProcessMessageUart1(uint8 *cmd, int size)
 			{
 				// 文本长度为size-13
 				char str[size - 13];
+
+				// 将文本值转换成double
 				for (int j = 0; j < size - 13; j++)
 				{
 					str[j] = cmd[j + 8];
 				}
-				// printf("\r\n");
-				// print_char_array_as_hex(str, size-13, 1, 1);
 				double v = string_to_double(str, size - 13);
-				//int length = sizeof(str) / sizeof(str[0]);
-				// printf("screen_id:%d,control_id:%d,v:%f,size:%d",screen_id,control_id,v,length);
-				// printf("\r\n");
-				// print_char_array_as_hex(cmd, size, 1, 1);
+
+				//处理文本值改变
 				textChanged(screen_id, control_id, v);
 			}
 			// 0x1b 滑动选择控件

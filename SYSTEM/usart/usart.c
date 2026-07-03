@@ -281,8 +281,8 @@ u16 _data_len = 0;
 u16 _data_cnt = 0;
 
 // 发送缓冲区：系数包、AD 数据包、密码校验应答包
-static u8 sendcoe[100];
-static u8 sendAD[405];
+//static u8 sendcoe[100];
+//static u8 sendAD[405];
 //static u8 sendpw[7] = {0xfd, 0x15, 0x00, 0x02, 0x00, 0x00, 0xff};
 
 // 将浮点数转换为科学计数法字符串表示

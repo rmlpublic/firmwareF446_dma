@@ -11,7 +11,7 @@
 
 DATACOUNT_TYPE g_datacount = 0UL;
 uint32_t current_addr=FLASH_START_ADDR;
-ConfigParams gConfigParams = {16000, {1.0f}, 88888888}; //可配置变量全局集中保存。
+ConfigParams gConfigParams = {16000, {1.0f}, 88888888,121}; //可配置变量全局集中保存。
 
 //////////////////////////////////////////////////////////////////////////////////	 
 //本程序只供学习使用，未经作者许可，不得用于其它任何用途

@@ -1,6 +1,6 @@
 /// RS485驱动代码
-
 #include "usart.h"
+#include "rs485.h"
 #include "delay.h"
 #include "atk_mo1218.h"
 #include "cmd_queue.h"
@@ -13,13 +13,15 @@
 #include <stdlib.h> // 用于 strtod
 #include <string.h> // 用于 strchr
 #include "w25qxx.h"
-#include "rs485.h"
 #include "stm32f4xx_hal.h"
 #include <string.h>
 #include <stdio.h>
 #include "value.h"
-u8 USART4_RX_BUF[USART_REC_LEN];
-u16 USART4_RX_STA = 0;
+#include <stdarg.h>
+
+static u8 USART4_RX_BUF[USART_REC_LEN];
+static u16 USART4_RX_STA = 0;
+
 u8 aRx4Buffer[RXBUFFERSIZE];
 u16 f485 = 0;
 UART_HandleTypeDef huart4;
@@ -28,21 +30,19 @@ u8 adcoe = 0;
 u8 g4state = 0;
 double timet = 0;
 double gate1 = 0;
-;
 double gatemulti = 0;
 double buzzer = 0;
 int timeInterval = 0;
 extern double mnormol;
 extern double mpulse;
+
+/// @brief RS485串口初始化
 void MX_UART4_Init(void)
 {
 
 	/* USER CODE BEGIN UART4_Init 0 */
-
 	/* USER CODE END UART4_Init 0 */
-
 	/* USER CODE BEGIN UART4_Init 1 */
-
 	/* USER CODE END UART4_Init 1 */
 	huart4.Instance = UART4;
 	huart4.Init.BaudRate = 115200;
@@ -96,6 +96,27 @@ void Uart4send(uint8_t *data, int len)
 	delay_ms(10);
 	PBout(2) = 0;
 }
+
+// 封装的串口格式化打印函数
+void RS485_Printf(const char *format, ...)
+{
+	char buffer[1024]; // 定义一个足够大的缓冲区，可根据实际需求调整大小
+	va_list args;	   // 定义可变参数列表
+
+	// 1. 初始化可变参数列表，使其指向第一个可选参数
+	va_start(args, format);
+
+	// 2. 将格式化后的字符串写入缓冲区
+	// 使用 vsnprintf 代替 vsprintf 可以防止缓冲区溢出，更加安全
+	vsnprintf(buffer, sizeof(buffer), format, args);
+
+	// 3. 结束可变参数列表的获取
+	va_end(args);
+
+	// 4. 将缓冲区的内容通过串口发送出去
+	Uart4send((uint8_t *)buffer, strlen(buffer)); // Rs485送出
+}
+
 int32_t strToInt(uint8_t *str)
 {
 	int32_t result = 0;
@@ -242,7 +263,6 @@ void receive485(u8 res)
 	}
 }
 
-
 // 分割字符串并返回子字符串数量
 // uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS]) {
 //    uint8_t tokenCount = 0;
@@ -386,7 +406,6 @@ u8 nowid = '1';
 
 void processGear(uint8_t **tokens, u16 len)
 {
-
 }
 
 void processPassword(uint8_t **tokens, u16 len)
@@ -511,7 +530,7 @@ const uint8_t *combineTimeTokenAndPrint(uint8_t *tokens[MAX_TOKENS], uint8_t tok
 int64_t findborder(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount, uint8_t idx1, uint8_t idx2)
 {
 	char buf[100] = {0};
-	int64_t match_icount = -1;		   // 默认无匹配
+	int64_t match_icount = -1; // 默认无匹配
 	double data = 0.0;
 	int64_t timet = 0;
 
@@ -595,38 +614,12 @@ int64_t findborder(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount, uint8_t idx1
 	return match_icount;
 }
 
-uint8_t tokens2[MAX_TOKENS][MAX_TOKEN_LEN];
-/// @brief 检查485接收缓冲区是否有完整数据，并处理
-void check485(void)
-{
-	// return;
-	if (USART4_RX_STA & 0x8000)
-	{
-		u16 len = USART4_RX_STA & 0x3fff;
-
-		// Uart4send(USART4_RX_BUF,len);
-		uint8_t count = splitStringBySpace(USART4_RX_BUF, (uint8_t **)tokens2);
-
-		int r = rs485_received((uint8_t **)tokens2, count);
-		if (r < 0)
-		{
-			// 错误处理：从RS485回送收到的信息
-			Uart4send(USART4_RX_BUF, len);
-		}
-
-		if (fquery == 0)
-		{
-			clearTokens((uint8_t **)tokens2);
-		}
-		USART4_RX_STA = 0;
-	}
-}
 void sendDataTime(int i)
 {
 	char buf[100];
 	char buf2[100];
-	//Time64_Struct t3;
-	//Time64_Struct t4;
+	// Time64_Struct t3;
+	// Time64_Struct t4;
 	double data22;
 	int64_t time22;
 	Time64_Struct time_out;
@@ -637,14 +630,14 @@ void sendDataTime(int i)
 	sprintf(buf, "#R 1 0 1 %s %f %d\r\n", buf2, data22, i);
 	Uart4send((uint8_t *)buf, strlen((char *)buf));
 
-	check485();
+	rs485_rx_handle();
 }
 void sendDataTimeMulti(int i, int m)
 {
 	char buf[100];
 	char buf2[100];
-	//Time64_Struct t3;
-	//Time64_Struct t4;
+	// Time64_Struct t3;
+	// Time64_Struct t4;
 	double data22;
 	int64_t time22;
 	Time64_Struct time_out;
@@ -661,14 +654,6 @@ u8 fquery = 0;
 /// @brief 查询所有数据并按时间顺序打印
 void queryAll(void)
 {
-	//char buf[100];
-	//char buf2[100];
-	//Time64_Struct t3;
-	//Time64_Struct t4;
-	//double data22;
-	//int64_t time22;
-	//Time64_Struct time_out;
-
 	// 核心逻辑：按时间顺序遍历所有有效数据索引
 	if (g_datacount <= MAX_DATA_COUNT)
 	{
@@ -698,7 +683,7 @@ void queryAll(void)
 	else
 	{
 		// 核心：按扇区粒度计算打印范围（解决超过最大值后的顺序问题）
-		//#define DATA_PER_SECTOR 256 // 每个4KB扇区可存256个16字节数据（4096/16）
+		// #define DATA_PER_SECTOR 256 // 每个4KB扇区可存256个16字节数据（4096/16）
 
 		// 步骤1：计算已擦除的扇区数（即循环覆盖的轮数）
 		// 总覆盖数据数 = g_datacount - MAX_DATA_COUNT
@@ -756,76 +741,12 @@ void queryAll(void)
 		}
 	}
 }
-extern uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];
-// void queryAfter(uint8_t *date,uint8_t *time)
-//{
-//		char buf[100];
-//	char buf2[100];
-//	Time64_Struct t3;
-//	Time64_Struct t4;
-//		double data22;
-//	int64_t  time22;
-//	Time64_Struct time_out;
-//	//int start = findborder(date,time);
-//	int start =0;
-//	clearTokens((uint8_t **)tokens);
-//	if (g_datacount<MAX_DATA_COUNT){
-//		for(int i=start;i<g_datacount;i++)
-//		{
-//			if(fqstop)
-//				{
-//					fqstop=0;
-//					break;
-//				}
-//			sendDataTime(i);
-//			delay_ms(10);
-//		}
-//	}
-//	else
-//	{
-//		u32 start2 = ((u32)((g_datacount-MAX_DATA_COUNT)/4096)+1)*4096;
-//		if (start<g_datacount-MAX_DATA_COUNT){
-//			for(int i=start;i<g_datacount-MAX_DATA_COUNT;i++)
-//			{
-//				if(fqstop)
-//				{
-//					fqstop=0;
-//					break;
-//				}
-//				sendDataTime(i);
-//				delay_ms(10);
-//			}
-//		}else
-//		{
-//			for(int i=start;i<MAX_DATA_COUNT;i++)
-//			{
-//				if(fqstop)
-//				{
-//					fqstop=0;
-//					break;
-//				}
-//				sendDataTime(i);
-//				delay_ms(10);
-//			}
-//			for(int i=0;i<g_datacount-MAX_DATA_COUNT;i++)
-//			{
-//				if(fqstop)
-//				{
-//					fqstop=0;
-//					break;
-//				}
-//				sendDataTime(i);
-//				delay_ms(10);
-//			}
-//		}
-//	}
-// }
 void queryAfter(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount)
 {
 	char buf[100];
-	//Time64_Struct time_out;
-	//double data22;
-	//int64_t time22;
+	// Time64_Struct time_out;
+	// double data22;
+	// int64_t time22;
 
 	// 1. 获取指定时间对应的起始数据索引
 	int start_idx = findborder((uint8_t **)tokens, tokenCount, 3, 4);
@@ -943,10 +864,10 @@ void queryAfter(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount)
 // void queryInterval(uint8_t *date1,uint8_t *time1,uint8_t *date2,uint8_t *time2)
 void queryInterval(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount)
 {
-	//char buf[100];
-	//char buf2[100];
-	//Time64_Struct t3;
-	//Time64_Struct t4;
+	// char buf[100];
+	// char buf2[100];
+	// Time64_Struct t3;
+	// Time64_Struct t4;
 	int start = findborder((uint8_t **)tokens, tokenCount, 3, 4);
 	int end = 0;
 	if (tokenCount > 7)
@@ -961,9 +882,9 @@ void queryInterval(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount)
 	// int start =0;
 	// int end =0;
 	clearTokens((uint8_t **)tokens);
-	//double data22;
-	//int64_t time22;
-	//Time64_Struct time_out;
+	// double data22;
+	// int64_t time22;
+	// Time64_Struct time_out;
 
 	if (start < end)
 	{
@@ -1095,12 +1016,9 @@ void processQuery(uint8_t **tokens, u16 len)
 	}
 	else if (type == '1')
 	{
-
-
 	}
 	else if (type == '2')
 	{
-
 	}
 	else if (type == '3')
 	{
@@ -1148,7 +1066,8 @@ void processQuery(uint8_t **tokens, u16 len)
 		uint64_t start = 0;
 		uint64_t end = 0;
 		if (datacount == 0)
-		{			start = 0;
+		{
+			start = 0;
 			end = 0;
 		}
 		if (datacount > MAX_COUNT)
@@ -1185,7 +1104,7 @@ void processQuery(uint8_t **tokens, u16 len)
 		u32 pp = strToInt(tokens[3]);
 		if (pp == 135246)
 		{
-			sprintf(buf, "#R %d %d %d %s \r\n", nowid - 0x30, 'p' - 0x30, nowdr,"??");
+			sprintf(buf, "#R %d %d %d %s \r\n", nowid - 0x30, 'p' - 0x30, nowdr, "??");
 			Uart4send((uint8_t *)buf, strlen((char *)buf));
 		}
 	}
@@ -1214,7 +1133,6 @@ void processQuery(uint8_t **tokens, u16 len)
 	}
 	else if (type == 'g')
 	{
-
 	}
 	else if (type == 'a')
 	{
@@ -1263,9 +1181,8 @@ void changeadstate()
 }
 void processSet(uint8_t **tokens, u16 len)
 {
-	u16 id = tokens[1][0];
-	if (id != nowid) return;
-	u16 type = tokens[2][0];
+	u16 type = tokens[1][0];
+	u16 id = tokens[2][0];
 	u16 index = tokens[3][0];
 
 	if (type == '0')
@@ -1317,7 +1234,6 @@ void processSet(uint8_t **tokens, u16 len)
 	{
 		if (len >= 7)
 		{
-
 		}
 		else
 		{
@@ -1326,6 +1242,12 @@ void processSet(uint8_t **tokens, u16 len)
 	}
 	else if (type == '3')
 	{
+		//		u8 adcoe = 0;
+		// u8 g4state=0;
+		// double timet=0;
+		// double gate1=0;;
+		// double gatemulti=0;
+		// double buzzer = 0;
 		adcoe = strToFloat(tokens[3]);
 	}
 	else if (type == '4')
@@ -1339,12 +1261,12 @@ void processSet(uint8_t **tokens, u16 len)
 	{
 		uint16_t year;
 		uint8_t month, day, hour, min, sec, week;
-		//char dateBuf[16], timeBuf[16];
-		// 2. 解析日期（yyyy/MM/dd）
-		sscanf((char*)(tokens[3]), "%hu/%hhu/%hhu", &year, &month, &day);
+		// char dateBuf[16], timeBuf[16];
+		//  2. 解析日期（yyyy/MM/dd）
+		sscanf((char *)(tokens[3]), "%hu/%hhu/%hhu", &year, &month, &day);
 
 		// 3. 解析时间（hh:mm:ss）
-		sscanf((char*)(tokens[4]), "%hhu:%hhu:%hhu", &hour, &min, &sec);
+		sscanf((char *)(tokens[4]), "%hhu:%hhu:%hhu", &hour, &min, &sec);
 		// 5. 直接调用 RTC 设置函数
 
 		RTC_Set_Time(hour, min, sec, RTC_HOURFORMAT_24);
@@ -1359,7 +1281,8 @@ void processSet(uint8_t **tokens, u16 len)
 		gate1 = strToFloat(tokens[3]);
 		gatemulti = strToFloat(tokens[4]);
 	}
-	else if (type == '7')// 设置蜂鸣器阈值
+	// 设置蜂鸣器阈值
+	else if (type == '7')
 	{
 		gConfigParams.buzzThreshold = strToFloat(tokens[3]);
 		SaveConfigParams();
@@ -1539,7 +1462,7 @@ extern u16 adcx;
 /// @param len 字符串数组的长度
 void processTest(uint8_t **tokens, u16 len)
 {
-	//u16 id = tokens[1][0];
+	// u16 id = tokens[1][0];
 	u16 type = tokens[2][0];
 
 	Time64_Struct time;
@@ -1550,7 +1473,7 @@ void processTest(uint8_t **tokens, u16 len)
 
 	// sprintf(buf, "#T %d %d\r\n",id,type);
 	// Uart4send((uint8_t *)buf, strlen((char *)buf));
-	//int size = 20;
+	// int size = 20;
 	Time64_Struct time2 = {2025, 10, 25, 10, 15, 30};
 	if (type == '0')
 	{
@@ -1637,7 +1560,7 @@ void processTest(uint8_t **tokens, u16 len)
 		{
 			Time64_Struct t1;
 			uint8_t result_buf[100];
-			//uint8_t buf2[100];
+			// uint8_t buf2[100];
 			HAL_RTC_GetTime(&RTC_Handler, &RTC_TimeStruct, RTC_FORMAT_BIN);
 			HAL_RTC_GetDate(&RTC_Handler, &RTC_DateStruct, RTC_FORMAT_BIN);
 			sprintf((char *)result_buf, "%04d/%02d/%02d %02d:%02d:%02d", RTC_DateStruct.Year + 2000, RTC_DateStruct.Month, RTC_DateStruct.Date, RTC_TimeStruct.Hours, RTC_TimeStruct.Minutes, RTC_TimeStruct.Seconds);
@@ -1665,7 +1588,7 @@ void processTest(uint8_t **tokens, u16 len)
 	{
 		Time64_Struct t1;
 		uint8_t result_buf[100];
-		//uint8_t buf2[100];
+		// uint8_t buf2[100];
 		HAL_RTC_GetTime(&RTC_Handler, &RTC_TimeStruct, RTC_FORMAT_BIN);
 		HAL_RTC_GetDate(&RTC_Handler, &RTC_DateStruct, RTC_FORMAT_BIN);
 		sprintf((char *)result_buf, "%04d/%02d/%02d %02d:%02d:%02d", RTC_DateStruct.Year + 2000, RTC_DateStruct.Month, RTC_DateStruct.Date, RTC_TimeStruct.Hours, RTC_TimeStruct.Minutes, RTC_TimeStruct.Seconds);
@@ -1700,14 +1623,54 @@ void processTest(uint8_t **tokens, u16 len)
 	}
 	Uart4SendString("TEST WRITE SUCCESSED!!!\r\n");
 }
+
+/// @brief 主函数中调用，处理数据，可以耗时，不阻断中断。
+void rs485_rx_handle(void)
+{
+	uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];
+	if (USART4_RX_STA & 0x8000) // 检测到接收完成标志
+	{
+		u16 len = USART4_RX_STA & 0x3fff;
+		u16 count = splitStringBySpace(USART4_RX_BUF, (uint8_t **)tokens);
+
+		int r = rs485_received((uint8_t **)tokens, count);
+		if (r < 0)
+			Uart4send(USART4_RX_BUF, len);
+
+		if (fquery == 1)
+		{
+			fquery = 0;
+			queryAll();
+		}
+		else if (fquery == 2)
+		{
+			fquery = 0;
+
+			queryAfter((uint8_t **)tokens, count);
+		}
+		else if (fquery == 3)
+		{
+			fquery = 0;
+			queryInterval((uint8_t **)tokens, count);
+		}
+		else if (fquery == 4)
+		{
+			fquery = 0;
+			// Uart4SendString("queryInterval\r\n");
+			queryInterval((uint8_t **)tokens, count);
+		}
+		clearTokens((uint8_t **)tokens);
+
+		USART4_RX_STA = 0;
+	}
+}
 /// @brief 从485接收到的数据的处理函数
 /// @param tokens 指向多个字符串的指针数组，每个字符串为一个命令或参数
 /// @param len 字符串数量
 /// @return 0：成功处理，-1：命令错误
 int rs485_received(uint8_t **tokens, u16 len)
 {
-
-	//u16 type = 0;
+	// u16 type = 0;
 	if (tokens[0][0] == '#')
 	{
 

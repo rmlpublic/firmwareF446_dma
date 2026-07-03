@@ -28,7 +28,7 @@
 extern uint8_t ch_num;
 extern int32_t adc[8];
 extern int32_t volt[8];
-// extern double nowad;
+//extern double nowad;
 extern u8 timerinit;
 extern u16 screencount;
 extern u8 cd4051now;
@@ -50,9 +50,6 @@ extern DMA_HandleTypeDef hdma_usart2_tx; // USART2 TX DMA 句柄（全局定义）
 extern DMA_HandleTypeDef hdma_usart2_rx; // USART2 RX DMA 句柄（全局定义）
 
 extern u16 adcx;
-uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];
-PwdCheckState_e g_pwdCheckState = PWD_CHECK_IDLE;
-uint64_t g_inputPwd = 0;
 
 int main(void)
 {
@@ -67,6 +64,7 @@ int main(void)
 	LED_Init();
 	RTC_Set_WakeUp(RTC_WAKEUPCLOCK_CK_SPRE_16BITS, 0);
 	MX_UART4_Init();
+
 	AHT30_Init();
 	W25QXX_Init();
 	ads1256_Init();
@@ -102,11 +100,8 @@ int main(void)
 	// PAout(5)=1;
 	initrtc();
 
-	readConfig(); // 旧配置函数，可能无用，暂保留。
+	readConfig();//可能无用，暂保留。
 	LoadConfigParams();
-
-	// gConfigParams.password = 888888;
-	// SaveConfigParams();
 
 	SetScreen(6);
 	for (int i = 0; i < 150; i++)
@@ -139,7 +134,7 @@ int main(void)
 	TIM2_Init(1000 - 1, 8400 - 1);
 	TIM1_Init(200 - 1, 1680 - 1);
 
-	// 外部增益关闭
+	//外部增益关闭
 	GPIO_GAIN_30 = 0;
 	GPIO_GAIN_500 = 0;
 
@@ -151,23 +146,7 @@ int main(void)
 		for (int i = 0; i < 60; i++)
 		{
 			// 1. 处理串口指令（在主循环中执行，不阻塞中断）
-			if (USART4_RX_STA & 0x8000) // 检测到接收完成标志
-			{
-				u16 len = USART4_RX_STA & 0x3fff;
-
-				count = splitStringBySpace(USART4_RX_BUF, (uint8_t **)tokens);
-				// printTokensLineByLine((uint8_t **)tokens,count);
-
-				int r = rs485_received((uint8_t **)tokens, count);
-
-				if (r < 0)
-				{
-					Uart4send(USART4_RX_BUF, len);
-				}
-
-				USART4_RX_STA = 0;
-			}
-
+			rs485_rx_handle();
 			////处理密码检查
 			if (g_pwdCheckState != PWD_CHECK_IDLE)
 			{
@@ -203,35 +182,11 @@ int main(void)
 				}
 			}
 
-			////处理查询指令
-			if (fquery == 1)
-			{
-				fquery = 0;
-				queryAll();
-			}
-			else if (fquery == 2)
-			{
-				fquery = 0;
-
-				queryAfter((uint8_t **)tokens, count);
-			}
-			else if (fquery == 3)
-			{
-				fquery = 0;
-				queryInterval((uint8_t **)tokens, count);
-			}
-			else if (fquery == 4)
-			{
-				fquery = 0;
-				// Uart4SendString("queryInterval\r\n");
-				queryInterval((uint8_t **)tokens, count);
-			}
-			clearTokens((uint8_t **)tokens);
 			delay_ms(10);
 			if (fsavegear > 0)
 			{
 
-				SetTextValue(13, 23, "保存成功");
+				SetTextValue(13,23,"保存成功");
 				fsavegear = 0;
 			}
 		}

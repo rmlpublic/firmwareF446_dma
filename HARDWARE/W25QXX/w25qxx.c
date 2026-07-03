@@ -11,7 +11,7 @@
 
 DATACOUNT_TYPE g_datacount = 0UL;
 uint32_t current_addr=FLASH_START_ADDR;
-ConfigParams gConfigParams = {16000, {1.0f}, 88888888,121}; //可配置变量全局集中保存。
+ConfigParams gConfigParams = {16000, {1.0f}, 88888888,121,VALID_MAGIC}; //可配置变量全局集中保存。
 
 //////////////////////////////////////////////////////////////////////////////////	 
 //本程序只供学习使用，未经作者许可，不得用于其它任何用途
@@ -829,3 +829,24 @@ uint8_t Flash_Check_Valid_Flag(void)
     W25QXX_Read((uint8_t*)&magic, VALID_FLAG_ADDR, 4);
     return (magic == VALID_MAGIC) ? 0 : 1;
 }
+
+/// @brief 从FLASH里面读取配置
+void LoadConfigParams(void)
+{
+    W25QXX_Read((u8 *)&gConfigParams, ADDR_CONFIG, sizeof(ConfigParams));
+    if(gConfigParams.validFlag != VALID_MAGIC)
+    {
+        // 如果读取的配置无效，则使用默认值
+        gConfigParams.buzzThreshold = 16000;
+        for (int i = 0; i < 6; i++)
+            gConfigParams.adjustRate[i] = 1.0f;
+        gConfigParams.password = 88888888;
+        gConfigParams.validFlag = VALID_MAGIC;
+    }
+}
+/// @brief 将当前配置写入FLASH
+void SaveConfigParams(void)
+{
+    W25QXX_Write((u8 *)&gConfigParams, ADDR_CONFIG, sizeof(ConfigParams));
+}
+

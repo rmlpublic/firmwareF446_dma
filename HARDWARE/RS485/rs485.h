@@ -42,4 +42,7 @@ const uint8_t* combineTimeTokenAndPrint(uint8_t *tokens[MAX_TOKENS], uint8_t tok
 void changeadstate(void);
 extern int nowshowadmode;
 extern int nowgain;
+
+void RS485_Printf(const char *format, ...); //printf 格式的串口输出
+
 #endif

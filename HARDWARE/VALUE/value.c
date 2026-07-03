@@ -169,6 +169,8 @@ double Get_Rad_By_Linear_Interp(uint8_t gear_idx, double nopga_adc)
     // 3. 通过插值计算辐射值
     float radio = adc_to_radiation(adc_before_gain);
 
+    RS485_Printf(" Adc:%d Rad:%f",adc_before_gain,radio);
+
     // 4. 根据分段调整辐射值
     return adjusted_radio(radio);
 }

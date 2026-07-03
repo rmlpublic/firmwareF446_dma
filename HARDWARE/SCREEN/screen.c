@@ -3,6 +3,7 @@
 #include "screen.h"
 #include "hmi_driver.h"
 #include "exti.h"
+#include "w25qxx.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <float.h>
@@ -601,7 +602,7 @@ void main_call_pwd_check(void)
 /// @brief 显示当前配置数据到屏幕上
 void ShowConfigValue(void)
 {
-    SetTextValue(17, 9, gConfigParams.deviceAddr);
-    SetTextValue(7, 2, gConfigParams.buzzThreshold);
+    SetTextInt32(17, 9, gConfigParams.deviceAddr, 1, 1);
+    SetTextInt32(7, 2, gConfigParams.buzzThreshold, 1, 1);
 }
 

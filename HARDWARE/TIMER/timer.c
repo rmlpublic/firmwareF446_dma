@@ -718,8 +718,12 @@ void updatedata()
 	//// 根据nowad值通过线性插值获取辐射数据
 	radio_value = Get_Rad_By_Linear_Interp(current_gain - 1, nowad);
 
+    RS485_Printf(" Adc:%d Rad:%f",radio_value,nowad);
+
+
 	vdata[vcount++] = radio_value;
 
+	//找4个历史最大的
 	if (vcount >= 60)
 	{
 		vcount = 0;
@@ -1292,11 +1296,11 @@ void Timer2ms_Callback(void)
 			// 每sample_times个2ms采集一次，采集sample_times次（约1秒）后计算平均值
 			int sample_times = 7; //7个2ms采样一次
 			int add_times = 70;//70个采样平均，约1秒
+			collect_cnt++;
 			if (collect_cnt % sample_times == 0)
 			{
 				ad_unscaled_sum += (current_pga == PGA_GAIN_16) ? ad_raw / 16 : ad_raw; // 累计未经过PGA缩放的AD值
 			}
-			collect_cnt++;
 
 			if (collect_cnt >= add_times*sample_times)
 			{
@@ -1311,20 +1315,6 @@ void Timer2ms_Callback(void)
 	case STATE_OUTPUT_RESULT:
 		work_state = STATE_CHECK_GAIN;
 		nowad = final_ad_unscaled_avg;
-		nowadpulse = nowad;
-
-		if (current_gain == GAIN_LEVEL_1)
-		{
-			nowadpulse = nowad;
-		}
-		else if (current_gain == GAIN_LEVEL_2)
-		{
-			nowadpulse = nowad * 42;
-		}
-		else if (current_gain == GAIN_LEVEL_3)
-		{
-			nowadpulse = nowad * 42 * 10;
-		}
 		updatedata();
 		break;
 

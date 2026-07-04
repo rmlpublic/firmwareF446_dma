@@ -37,8 +37,14 @@ typedef struct
     float adc;       /* ADC值 */
     float radiation; /* 辐射强度 */
 } LookupPoint;
-const LookupPoint lookup_table[56] = {
+#define TABLE_LENGTH 56 //表长度，增加数据时修改此数。只需要改这个长度
+const LookupPoint lookup_table[TABLE_LENGTH] = {
     {0.000000f, 0.00000000f},
+
+//在此添加0-6300段数据***********
+//    {820872.000000f, 6300.00000000f},
+
+
     {820872.000000f, 6300.00000000f},
     {1367702.000000f, 11078.00000000f},
     {1786910.000000f, 15192.00000000f},
@@ -95,7 +101,7 @@ const LookupPoint lookup_table[56] = {
     {30500000.000000f, 1000000000.00000000f},
     {33000000.000000f, 2000000000.00000000f},
 };
-const int LOOKUP_POINTS = 56;
+const int LOOKUP_POINTS = TABLE_LENGTH;
 const float ADC_MAX = 33000000.000000f;
 const float RADIATION_MAX = 2000000000.00000000f;
 const float EXTRAPOLATION_SLOPE = 400.00000000f;

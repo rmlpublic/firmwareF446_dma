@@ -689,7 +689,7 @@ long int multiup[3] = {3855700, 4128400, 0};
 long int multidown[3] = {69590, 4492, 0};
 int fmulti = 0;
 
-double radio_value;
+double radio_value; //辐射值，单位nGy/h
 /// @brief 更新数据，包括获取 GPS 数据、计算辐射值、发送数据到 4G 模块，并根据阈值控制蜂鸣器状态
 /// @note 该函数在2ms定时器中断中被周期性调用
 void updatedata()
@@ -730,7 +730,7 @@ void updatedata()
 		save_rad(v);
 	}
 	// 判断是否ad大于阈值
-	if (radio_value > gConfigParams.buzzThreshold)
+	if (radio_value/1000.0 > gConfigParams.buzzThreshold)
 	{
 		GPIO_BUZZ = 1; // buzzer on
 	}
@@ -865,8 +865,8 @@ void sendalldatatomain(void)
 	SetSliderValue(0, 7, slider);
 
 	char strBuf[32];
-	FloatTo4DigitStr(vv2, strBuf, 32)
-	SetTextValue(0, 21, strBuf);
+	FloatTo4DigitStr(vv2, strBuf, 32);
+	SetTextValue(0, 21, (unsigned char*)strBuf);
 
 	SetTextFloat(0, 11, temp_humi[0], 1, 1);
 	SetTextFloat(0, 12, temp_humi[1], 1, 0);
@@ -905,22 +905,8 @@ void sendalldatatodebug(void)
 	}
 
 	char strBuf[32];
-	FloatTo4DigitStr(vv2, strBuf, 32)
-	SetTextValue(14, 6, strBuf);
-
-	if (current_gain == 1)
-	{
-		SetTextValue(14, 4, (unsigned char *)"X1");
-	}
-	else if (current_gain == 2)
-	{
-		SetTextValue(14, 4, (unsigned char *)"X42");
-	}
-	else if (current_gain == 3)
-	{
-		// SetTextValue(14,4,"X21000");
-		SetTextValue(14, 4, (unsigned char *)"X420");
-	}
+	FloatTo4DigitStr(vv2, strBuf, 32);
+	SetTextValue(14, 6, (unsigned char*)strBuf);
 
 	// SetTextValue(14,3,"");
 }

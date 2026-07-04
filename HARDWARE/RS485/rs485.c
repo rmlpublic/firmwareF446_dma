@@ -1139,7 +1139,7 @@ void processSet(uint8_t **tokens, u16 len)
 	{
 	case '0': // ∂¡œµÕ≥≈‰÷√
 		RS485_Printf(
-			"\r\nCfgs:%lld,[%.2f,%.2f,%.2f,%.2f,%.2f,%.2f]\r\nP:%lld, A:%d, V:0x%X\r\n",
+			"\r\nCfgs:%lld,[%.4f,%.4f,%.4f,%.4f,%.4f,%.4f]\r\nP:%lld, A:%d, V:0x%X\r\n",
 			(long long)gConfigParams.buzzThreshold,
 			gConfigParams.adjustRate[0], gConfigParams.adjustRate[1], gConfigParams.adjustRate[2],
 			gConfigParams.adjustRate[3], gConfigParams.adjustRate[4], gConfigParams.adjustRate[5],

@@ -942,23 +942,23 @@ void processQuery(uint8_t **tokens, u16 len)
 		if (len < 4)
 		{
 			fquery = 1;
-			// queryAll();
+			queryAll();
 		}
 		else if (len < 6)
 		{
 			fquery = 2;
-			// queryAfter(tokens[3],tokens[4]);
+			queryAfter(tokens[3],tokens[4]);
 		}
 		else if (len < 8)
 		{
 			fquery = 3;
-			// queryInterval(tokens[3],tokens[4],tokens[5],tokens[6]);
+			queryInterval(tokens[3],tokens[4],tokens[5],tokens[6]);
 		}
 		else if (len < 9)
 		{
 			fquery = 4;
-			// Uart4SendString("queryInterval\r\n");
-			// queryInterval(tokens[3],tokens[4],tokens[6],tokens[7]);
+			Uart4SendString("queryInterval\r\n");
+			queryInterval(tokens[3],tokens[4],tokens[6],tokens[7]);
 		}
 		else
 		{

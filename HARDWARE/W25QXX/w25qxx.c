@@ -419,36 +419,6 @@ double read_double(u32 addr)
 	return data;
 }
 
-//void write_data(double data, uint64_t time)
-//{
-//	if(datacount>=MAX_COUNT)
-//	{
-//		current_addr =  FLASH_START_ADDR+(datacount-MAX_COUNT)*DOUBLE_SIZE*3;
-//	}else
-//	{
-//		current_addr =  FLASH_START_ADDR+datacount*DOUBLE_SIZE*3;
-//	}
-//	
-//	W25QXX_Write((u8*) &data,current_addr,DOUBLE_SIZE);
-//	W25QXX_Write((u8*) &time,current_addr+DOUBLE_SIZE,DOUBLE_SIZE);
-//	
-//	
-//	datacount+=1;
-//	if(datacount==2*MAX_COUNT)
-//	{
-//		datacount=MAX_COUNT;
-//	}
-//	W25QXX_Write((u8*) &datacount,ADDR_COUNT,DOUBLE_SIZE);
-//}
-//void write_data_count(uint64_t count,double data, uint64_t time)
-//{
-//	current_addr =  FLASH_START_ADDR+count*DOUBLE_SIZE*3;
-//	W25QXX_Write((u8*) &data,current_addr,DOUBLE_SIZE);
-//	W25QXX_Write((u8*) &time,current_addr+DOUBLE_SIZE,DOUBLE_SIZE);
-//	
-//	W25QXX_Write((u8*) &count,ADDR_COUNT,DOUBLE_SIZE);
-
-//}
 void read_data(uint64_t count,double*data,int64_t *time)
 {
 	current_addr =  FLASH_DATA_START+count*DOUBLE_SIZE*2;

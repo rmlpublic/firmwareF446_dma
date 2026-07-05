@@ -257,9 +257,6 @@ void pbclicked(int scid, int cid)
 	}
 }
 
-void getnowtxid(int cid, double value)
-{
-}
 /// @brief 处理文本变化事件
 /// @param scid 屏幕ID，用于区分不同的屏幕界面
 /// @param cid 控件ID，用于区分不同的文本控件

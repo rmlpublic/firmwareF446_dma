@@ -949,34 +949,6 @@ volatile int flagclick = 0;
 volatile u8 flagwake = 1;
 
 /**
- * @brief 从 FLASH 读取配置参数并初始化界面控件显示
- */
-void readConfig(void)
-{
-	W25QXX_Read(&g4now, ADDR_4G, 8);
-	set4g(g4now);
-
-	SetSelectorValue(3, 1, g4now);
-
-	W25QXX_Read((u8 *)&datacount, ADDR_COUNT, 8);
-	W25QXX_Read((u8 *)&mnormol, ADDR_MN, 8);
-	W25QXX_Read((u8 *)&mpulse, ADDR_MP, 8);
-	if (mnormol == 0xFFFFFFFFFFFFFFFF)
-	{
-		// 空数据，未写入过
-		mnormol = 1; // 设置默认值
-	}
-	if (mpulse == 0xFFFFFFFFFFFFFFFF)
-	{
-		// 空数据，未写入过
-		mpulse = 1; // 设置默认值
-	}
-	SetTextFloat(16, 3, mnormol, 3, 0);
-	SetTextFloat(16, 4, mpulse, 3, 0);
-}
-
-
-/**
  * @brief 切换外部硬件放大档位函数（需你根据硬件实现）
  * @param gain 目标档位（1-3）
  */
@@ -1061,11 +1033,7 @@ void Timer2ms_Callback(void)
 		{ // ================= 外部放大器调整挡位 ============================
 			// 1. 获取未经过PGA缩放的AD值，用于调整外部放大器挡位。
 			// 先调整外部放大器挡位，挡位不合适再用PGA调整。
-			double unscaled_ad = ad_raw;
-			if (current_pga == PGA_GAIN_16)
-			{
-				unscaled_ad /= 16;
-			}
+			double unscaled_ad = (current_pga == PGA_GAIN_16) ? ad_raw / 16 : ad_raw;
 
 			// 2. 判断是否需要升档
 			if (current_gain == GAIN_LEVEL_1 && unscaled_ad >= GAIN1_UP_THRESHOLD)

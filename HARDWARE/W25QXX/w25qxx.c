@@ -816,6 +816,12 @@ void LoadConfigParams(void)
         SaveConfigParams();
         HAL_Delay(20);
     }
+
+	W25QXX_Read(&g4now, ADDR_4G, 8);
+	set4g(g4now);
+	SetSelectorValue(3, 1, g4now);
+
+	W25QXX_Read((u8 *)&datacount, ADDR_COUNT, 8);
 }
 /// @brief 将当前配置写入FLASH
 void SaveConfigParams(void)

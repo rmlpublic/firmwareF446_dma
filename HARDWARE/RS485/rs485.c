@@ -1019,7 +1019,6 @@ void processClear(uint8_t **tokens, u16 len)
 		datacount_reset(strToInt(tokens[3]));
 	}
 }
-static int nowgear_idx = 0;
 static int nowgain = 1;
 extern double mnormol;
 extern double mpulse;
@@ -1121,12 +1120,8 @@ void processSet(uint8_t **tokens, u16 len)
 		datacount_update();
 		g_datacount = 0;
 	case 'g':
-		nowgear_idx = strToInt(tokens[3]);
 		break;
 	case 'b':
-		nowshowadmode = strToInt(tokens[3]);
-		nowgain = strToInt(tokens[4]);
-		changeadstate();
 		break;
 	case 'c':
 		mnormol = strToFloat(tokens[3]);

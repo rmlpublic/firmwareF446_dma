@@ -122,26 +122,7 @@ void pbclicked(int scid, int cid)
 	{
 		if (cid == 1) // 脉冲模式
 		{
-			change_gain(GAIN_LEVEL_1);
-			SetScreen(12);
 
-			GPIO_GAIN_30 = 0;
-			GPIO_GAIN_500 = 0;
-			if (current_pga == PGA_GAIN_16)
-			{
-
-				nowadpulse /= 16;
-			}
-			SetTextValue(12, 7, "V");
-			SetTextValue(12, 8, "V");
-			SetTextValue(12, 9, "V");
-
-			current_gain = GAIN_LEVEL_1;
-			current_pga = PGA_GAIN_1;
-			change_pga(current_pga);
-			delay_ms(20);
-			fpulse = 1;
-			fflash = 1;
 		}
 		else if (cid == 13) // 密码界面
 		{
@@ -245,18 +226,6 @@ void pbclicked(int scid, int cid)
 	}
 	else if (scid == 12) // 脉冲界面 未完成
 	{
-
-		clar_ad_max_three();
-		if (cid == 1)
-		{
-			SetScreen(0);
-
-			fpulse = 0;
-			clar_ad_max_three();
-			nowpulsegain = 1;
-			current_pga = PGA_GAIN_1;
-			change_pga(current_pga);
-		}
 	}
 	else if (scid == 14) // AD显示界面
 	{
@@ -335,7 +304,6 @@ void NotifyReadFlash(uint8 status, uint8 *_data, uint16 length)
 
 	// TODO: 添加用户代码
 
-	initstate = 1;
 }
 void startTimer()
 {

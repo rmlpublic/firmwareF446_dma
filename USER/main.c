@@ -28,7 +28,6 @@
 extern uint8_t ch_num;
 extern int32_t adc[8];
 extern int32_t volt[8];
-//extern double nowad;
 extern u8 timerinit;
 extern u16 screencount;
 extern u8 cd4051now;
@@ -37,11 +36,8 @@ extern u8 screennow;
 extern u8 freceive;
 extern u16 _data_len;
 
-double nowadsum;
+volatile double nowadsum;
 extern uint32_t current_addr;
-int nowsc = 6;
-int sccount = 0;
-u8 flagad = 0;
 extern int ftimer;
 extern int flagclick;
 extern u8 flagwake;
@@ -85,7 +81,6 @@ int main(void)
 
 	initrtc();
 
-	readConfig();//可能无用，暂保留。
 	LoadConfigParams();
 	ShowConfigValue();
 

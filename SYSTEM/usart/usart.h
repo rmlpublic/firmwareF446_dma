@@ -22,10 +22,7 @@
 #define EN_USART2_RX 			1	
 #define USART_MAX_SEND_LEN		600	  	
 extern u8  USART_RX_BUF[USART_REC_LEN]; //接收缓冲,最大USART_REC_LEN个字节.末字节为换行符 
-extern u8  USART2_RX_BUF[USART_REC_LEN];
-extern u8  USART_TX_BUF[USART_MAX_SEND_LEN];
 extern u16 USART_RX_STA;         		//接收状态标记	
-extern u16 USART2_RX_STA; 
 
 /////串口功能分配：
 /// UART1: 用于连接串口屏幕
@@ -36,11 +33,12 @@ extern u16 USART2_RX_STA;
 /// UART6: 用于GPS模块, ???暂未处理
 extern UART_HandleTypeDef UART1_Handler; //UART1句柄 用于连接串口屏幕
 extern UART_HandleTypeDef UART2_Handler; //UART2句柄 用于连接4G模块
-extern UART_HandleTypeDef UART4_Handler; //UART4句柄 用于连接RS485通信
+extern UART_HandleTypeDef huart4; /// @brief UART4 句柄，用于 RS485 通信，连接上位机
+extern UART_HandleTypeDef gps_uart_handle; /// @brief GPS UART6 句柄
+extern UART_HandleTypeDef UART3_Handler; /// @brief UART3 句柄，未使用
 
 #define RXBUFFERSIZE   1 //缓存大小
 extern u8 aRxBuffer[RXBUFFERSIZE];//HAL库USART接收Buffer
-extern u8 fgetu2;
 //如果想串口中断接收，请不要注释以下宏定义
 void uart_init(u32 bound);
 void uart2_init(u32 bound);

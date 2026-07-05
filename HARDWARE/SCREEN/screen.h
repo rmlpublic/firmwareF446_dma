@@ -9,4 +9,6 @@ extern volatile int fflash;
 extern volatile int fsavegear;
 
 void readpage(int page,int gain);
+void main_call_pwd_check(void);
+void ShowConfigValue(void);
 #endif

@@ -55,12 +55,6 @@ typedef enum {
     STATE_OUTPUT_RESULT         // 输出最终平均值
 } WorkState;
 
-// 全局变量（volatile确保中断中数据实时更新）
-static volatile GainLevel current_gain = GAIN_LEVEL_1;  // 当前档位（初始1档）
-static volatile PgaGain current_pga = PGA_GAIN_1;       // 当前PGA增益（初始×1）
-static volatile WorkState work_state = STATE_CHECK_GAIN;// 当前工作状态
-static volatile uint16_t wait_cnt = 0;                  // 等待计数（50ms/20ms）
-static volatile uint16_t collect_cnt = 0;               // 采集计数（40次）
 // 档位切换阈值（严格按要求定义）
 #define GAIN1_UP_THRESHOLD    4833000    // 1档升2档：≥3.0V
 #define GAIN2_UP_THRESHOLD    5033000    // 2档升3档：≥3.1V
@@ -87,14 +81,9 @@ void TIM3_Init(u16 arr,u16 psc);
 void TIM4_Init(u16 arr,u16 psc);
 void TIM2_Init(u16 arr,u16 psc);
 void TIM1_Init(u16 arr,u16 psc);
-void readConfig(void);
 extern RTC_TimeTypeDef RTC_TimeStruct;
 extern RTC_DateTypeDef RTC_DateStruct;
 extern u8 g4now;
-extern double coe3[4];
-extern double coe2[4];
-extern double coe4[4];
-extern double coe5[4];
 extern double rstart1,rend1;
 extern double rstart2,rend2;
 extern double rstart3,rend3;

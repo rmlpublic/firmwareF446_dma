@@ -186,21 +186,15 @@ void delay_us(u32 nus)
 			told=tnow;
 			if(tcnt>=ticks)break;			//时间超过/等于要延迟的时间,则退出.
 		}  
-	};
+	}
 }
 
 //延时nms
 //nms:要延时的ms数
-u8 flagbreak;
 void delay_ms(u16 nms)
 {
-
 	u32 i;
 	for(i=0;i<nms;i++) {
-		if(flagbreak){
-			flagbreak=0;
-			return;
-		}
 		delay_us(1000);
 	}
 }

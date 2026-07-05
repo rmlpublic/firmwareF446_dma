@@ -83,6 +83,9 @@ u16 USART_RX_STA = 0; // 接收状态标记
 u8 aRxBuffer[RXBUFFERSIZE];       // HAL 库使用的串口接收缓冲
 UART_HandleTypeDef UART1_Handler; /// @brief 串口1句柄，连接到串口屏幕
 UART_HandleTypeDef UART2_Handler; /// @brief UART2 句柄，连接到 ATK-MO1218 4G模块
+UART_HandleTypeDef huart4;
+UART_HandleTypeDef gps_uart_handle; /// @brief GPS UART6 句柄
+UART_HandleTypeDef UART3_Handler; /// @brief UART3 句柄，未使用
 
 // 初始化串口1
 // @param bound 波特率
@@ -114,9 +117,8 @@ void uart2_init(u32 bound)
     UART2_Handler.Init.Mode = UART_MODE_TX_RX;          // 收发模式
 
     HAL_UART_Init(&UART2_Handler); // HAL_UART_Init()会使能UART2
-
-    // HAL_UART_Receive_IT(&UART1_Handler, (u8 *)aRxBuffer, RXBUFFERSIZE);//该函数会开启接收中断：标志位UART_IT_RXNE，并且设置接收缓冲以及接收缓冲接收最大数据量
 }
+
 // UART底层初始化，时钟使能，引脚配置，中断配置
 // 此函数会被HAL_UART_Init()调用
 // huart:串口句柄
@@ -216,7 +218,7 @@ void HAL_UART_MspInit(UART_HandleTypeDef *huart)
 
 // 全局变量定义
 uint8_t uart1_rx_byte;
-uint32_t uart1_error_count = 0;
+volatile uint32_t uart1_error_count = 0;
 
 // USART1 中断处理函数：检查错误标志并交由 HAL 处理 RX 完成事件
 // 串口1发生中断时系统自动调用
@@ -270,20 +272,15 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 }
 
 // USART 命令解析状态机及接收数据相关状态变量
-// state: 串口帧解析状态机当前状态
-u16 state = 0;
-// lencount: 当前已接收入缓冲区的字节数
-static u16 lencount = 0;
-// freceive: 当一个完整帧已接收完成后由中断置位
-u8 freceive = 0;
-// _data_len/_data_cnt: 当前帧的有效数据长度和已接收计数
-u16 _data_len = 0;
-u16 _data_cnt = 0;
-
-// 发送缓冲区：系数包、AD 数据包、密码校验应答包
-//static u8 sendcoe[100];
-//static u8 sendAD[405];
-//static u8 sendpw[7] = {0xfd, 0x15, 0x00, 0x02, 0x00, 0x00, 0xff};
+// state: 串口帧解析状态机当前状态（ISR中修改，需volatile）
+volatile u16 state = 0;
+// lencount: 当前已接收入缓冲区的字节数（ISR中修改）
+static volatile u16 lencount = 0;
+// freceive: 当一个完整帧已接收完成后由中断置位（ISR中修改，主循环读取）
+volatile u8 freceive = 0;
+// _data_len/_data_cnt: 当前帧的有效数据长度和已接收计数（ISR中修改）
+volatile u16 _data_len = 0;
+volatile u16 _data_cnt = 0;
 
 // 将浮点数转换为科学计数法字符串表示
 // @param number 要转换的浮点值
@@ -570,18 +567,6 @@ void USART2_IRQHandler(void)
         else if (state == 1)
         {
             state = 2;
-            //					if(res==0x11)
-            //					{
-            //						state=2;
-            //					}
-            //					if(res==0x12)
-            //					{
-            //						state=2;
-            //					}
-            //					if(res==0x13)
-            //					{
-            //						state=2;
-            //					}
         }
         else if (state == 2)
         {
@@ -623,44 +608,4 @@ void SendChar(u8 t)
         ;
     //	HAL_UART_Transmit_DMA(&UART1_Handler,&t,1);
 }
-/*下面代码我们直接把中断控制逻辑写在中断服务函数内部。
- 说明：采用HAL库处理逻辑，效率不高。*/
-/*
 
-
-//串口1中断服务程序
-void USART1_IRQHandler(void)
-{
-    u8 Res;
-#if SYSTEM_SUPPORT_OS	 	//使用OS
-    OSIntEnter();
-#endif
-    if((__HAL_UART_GET_FLAG(&UART1_Handler,UART_FLAG_RXNE)!=RESET))  //接收中断(接收到的数据必须是0x0d 0x0a结尾)
-    {
-        HAL_UART_Receive(&UART1_Handler,&Res,1,1000);
-        if((USART_RX_STA&0x8000)==0)//接收未完成
-        {
-            if(USART_RX_STA&0x4000)//接收到了0x0d
-            {
-                if(Res!=0x0a)USART_RX_STA=0;//接收错误,重新开始
-                else USART_RX_STA|=0x8000;	//接收完成了
-            }
-            else //还没收到0X0D
-            {
-                if(Res==0x0d)USART_RX_STA|=0x4000;
-                else
-                {
-                    USART_RX_BUF[USART_RX_STA&0X3FFF]=Res ;
-                    USART_RX_STA++;
-                    if(USART_RX_STA>(USART_REC_LEN-1))USART_RX_STA=0;//接收数据错误,重新开始接收
-                }
-            }
-        }
-    }
-    HAL_UART_IRQHandler(&UART1_Handler);
-#if SYSTEM_SUPPORT_OS	 	//使用OS
-    OSIntExit();
-#endif
-}
-#endif
-*/

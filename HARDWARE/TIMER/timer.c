@@ -4,8 +4,8 @@
 #include "hmi_driver.h"
 #include "ads1256.h"
 #include "ath30.h"
-#include "usart3.h"
-#include "gps.h"
+//#include "usart3.h"
+//#include "gps.h"
 #include "usart.h"
 #include "math.h"
 #include "cmd_queue.h"
@@ -42,6 +42,13 @@ TIM_HandleTypeDef TIM2_Handler; // 定时器2句柄，用于按键、唤醒和状态检测
 TIM_HandleTypeDef TIM1_Handler; // 定时器1句柄，用于2ms采样和档位控制
 uint8 cmd_buffer[CMD_MAX_SIZE]; // 通用命令缓存区
 
+// 档位/PGA状态变量（由 timer.h 声明 extern，此处为唯一定义）
+static volatile GainLevel current_gain = GAIN_LEVEL_1;
+static volatile PgaGain current_pga = PGA_GAIN_1;
+static volatile WorkState work_state = STATE_CHECK_GAIN;
+static volatile uint16_t wait_cnt = 0;
+static volatile uint16_t collect_cnt = 0;
+
 // 通知/消息码定义：用于屏幕、FLASH、RTC、控件等事件通知处理
 #define NOTIFY_TOUCH_PRESS 0X01		  // 触摸屏按下通知
 #define NOTIFY_TOUCH_RELEASE 0X03	  // 触摸屏松开通知
@@ -60,20 +67,12 @@ uint8 cmd_buffer[CMD_MAX_SIZE]; // 通用命令缓存区
 #define PTR2U16(PTR) ((((uint8 *)(PTR))[0] << 8) | ((uint8 *)(PTR))[1])																// 从缓冲区取16位数据
 #define PTR2U32(PTR) ((((uint8 *)(PTR))[0] << 24) | (((uint8 *)(PTR))[1] << 16) | (((uint8 *)(PTR))[2] << 8) | ((uint8 *)(PTR))[3]) // 从缓冲区取32位数据
 
-// static volatile double ad_sum = 0.0;                    // AD值累加和
-// static volatile double final_ad_avg = 0.0;              // 最终平均值
-// static volatile double ad_sum_real = 0;
-// static volatile double final_real_ad = 0.0;
 static volatile double final_ad_unscaled_avg = 0.0;
 static volatile double ad_unscaled_sum = 0.0;
 
 // 定义多项式的最大阶数
 #define MAX_DEGREE 10
 u8 fgetu3 = 0;
-u8 initstate = 0;
-double nowad = 0;
-// double xvalue[8]={0,0,0,0,0,0,0,0};
-// double yvalue[8]={100,100,100,100,100,100,100,100};
 u32 sleepcount = 0;
 u32 sleepmax = 10000000;
 u32 wakemax = 20;
@@ -221,13 +220,6 @@ void initrtc()
 {
 	HAL_RTC_GetTime(&RTC_Handler, &RTC_TimeStruct, RTC_FORMAT_BIN);
 	HAL_RTC_GetDate(&RTC_Handler, &RTC_DateStruct, RTC_FORMAT_BIN);
-	//	u8 tbuf[40];
-	//	sprintf((char*)tbuf,"Time:%02d:%02d:%02d",RTC_TimeStruct.Hours,RTC_TimeStruct.Minutes,RTC_TimeStruct.Seconds);
-	//	HAL_UART_Transmit(&UART2_Handler,(uint8_t*)tbuf,40,1000);	//发送接收到的数据
-	//		while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
-	//	sprintf((char*)tbuf,"Date:20%02d-%02d-%02d",RTC_DateStruct.Year,RTC_DateStruct.Month,RTC_DateStruct.Date);
-	//	HAL_UART_Transmit(&UART2_Handler,(uint8_t*)tbuf,40,1000);	//发送接收到的数据
-	//		while(__HAL_UART_GET_FLAG(&UART2_Handler,UART_FLAG_TC)!=SET);
 	WriteRTC(hour_to_cmd6(RTC_DateStruct.Year), hour_to_cmd6(RTC_DateStruct.Month), hour_to_cmd6(RTC_DateStruct.WeekDay), hour_to_cmd6(RTC_DateStruct.Date), hour_to_cmd6(RTC_TimeStruct.Hours), hour_to_cmd6(RTC_TimeStruct.Minutes), hour_to_cmd6(RTC_TimeStruct.Seconds));
 }
 /**
@@ -580,11 +572,7 @@ void TIM1_UP_TIM10_IRQHandler(void)
 uint8_t ch_num = 1;
 int32_t adc[8];
 int32_t volt[8];
-u32 i = 0;
-extern double nowad;
-extern double nowadsum;
 
-extern u8 initstate;
 // 回调函数，定时器中断服务函数调用
 
 int updatecount = 0;
@@ -716,9 +704,7 @@ void updatedata()
 	}
 
 	//// 根据nowad值通过线性插值获取辐射数据
-	radio_value = Get_Rad_By_Linear_Interp(current_gain - 1, nowad);
-
-    //RS485_Printf(" Updata Adc:%f Rad:%f\r\n",nowad,radio_value);
+	radio_value = Get_Rad_By_Linear_Interp(current_gain - 1, final_ad_unscaled_avg);
 
 	vdata[vcount++] = radio_value;
 
@@ -749,7 +735,7 @@ void updatedata()
 
 	double_to_bytes_ptr(radio_value, send4g + 4);
 	ii = ii + 8;
-	u32 ad32 = (u32)nowad;
+	u32 ad32 = (u32)final_ad_unscaled_avg;
 	send4g[ii++] = ad32 >> 24;
 	send4g[ii++] = ad32 >> 16;
 	send4g[ii++] = ad32 >> 8;
@@ -784,10 +770,8 @@ void updatedata()
 	if (f4g == 1)
 	{
 		HAL_UART_Transmit(&UART2_Handler, (uint8_t *)send4g, 37, 100); // 发送前面代码手动设置的数据
-		// HAL_UART_Transmit(&UART2_Handler,(uint8_t*)bbb,sizeof(bbb),1000);	//发送接收到的数据
 		while (__HAL_UART_GET_FLAG(&UART2_Handler, UART_FLAG_TC) != SET)
 			;
-		// HAL_UART_Transmit_DMA(&UART2_Handler,send4g,37);
 		updatecount = 0;
 	}
 	else
@@ -797,16 +781,9 @@ void updatedata()
 			HAL_UART_Transmit(&UART2_Handler, (uint8_t *)send4g, 37, 100); // 发送前面代码手动设置的数据
 			while (__HAL_UART_GET_FLAG(&UART2_Handler, UART_FLAG_TC) != SET)
 				;
-			// HAL_UART_Transmit_DMA(&UART2_Handler,send4g,37);
 			updatecount = 0;
 		}
 	}
-	// 2. 发送字符串变量（推荐）
-	// uint8_t send4g2[] = "4G Module Receive Data: ABC123\r\n";  // 末尾带\0，是标准C字符串
-	// HAL_UART_Transmit(&UART2_Handler, send4g2, strlen(send4g2), 1000);  // strlen()自动忽略\0
-	//	delay_ms(10);
-	// Uart4send((uint8_t*)send4g,37);
-	// Uart4SendString("Valid #Q Command\r\n");
 }
 /**
  * @brief 更新主屏幕显示数据、计算显示单位并刷新滑块值
@@ -876,7 +853,7 @@ void sendalldatatomain(void)
 }
 void sendalldatatodebug(void)
 {
-	SetTextInt32(14, 1, nowad, 1, 1);
+	SetTextInt32(14, 1, final_ad_unscaled_avg, 1, 1);
 	SetTextInt32(14, 3, current_gain, 1, 1);
 
 	double vv2 = 0; //显示数值
@@ -959,7 +936,6 @@ u32 nowadpulse = 0;
 int statepulse = 0;
 int bstatepulse = 0;
 u8 fgear3 = 0;
-extern int nowpulsegain;
 
 /**
  * @brief 更新脉冲模式下的显示与调试信息，并发送最大峰值计算结果
@@ -967,107 +943,13 @@ extern int nowpulsegain;
  */
 void sendalldatatopulse(void)
 {
-	char buf[100] = {0};
-	GPIO_BUZZ = 0; // buzzer off
-	AHT30_get_t_h(temp_humi);
-	adcx = Get_Adc(ADC_CHANNEL_6);
-	// SetTextFloat(0,9,(float)lon,5,1);
-	// SetTextFloat(0,10,(float)lat,5,1);
-	double add = adcx * 4 / 1000.000;
-	SetTextFloat(12, 19, add, 3, 1);
-	SetTextFloat(12, 11, temp_humi[0], 1, 1);
-	SetTextFloat(12, 12, temp_humi[1], 1, 0);
-	double nowad2 = 0;
-	if (nowpulsegain == 1)
-	{
-		nowad2 = nowad;
-	}
-	else if (nowpulsegain == 2)
-	{
-		nowad2 = nowad * 42;
-	}
-	else if (nowpulsegain == 3)
-	{
-		nowad2 = nowad * 42 * 500;
-	}
-	if (nowad2 > 3 * nowadpulse)
-	{
-		statepulse = 1;
-	}
-	else if (nowad2 < 2.5 * nowadpulse)
-	{
-		statepulse = 0;
-	}
-	if (bstatepulse == 0 && statepulse == 1)
-	{
-		ad_max_three[0] = 0;
-		ad_max_three[1] = 0;
-		ad_max_three[2] = 0;
-	}
-	bstatepulse = statepulse;
-	double ad1 = 0;
-	double ad2 = 0;
-	double ad3 = 0;
 
-	ad1 = Get_Rad_By_Linear_Interp(nowpulsegain, ad_max_three[0]);
-	ad2 = Get_Rad_By_Linear_Interp(nowpulsegain, ad_max_three[1]);
-	ad3 = Get_Rad_By_Linear_Interp(nowpulsegain, ad_max_three[2]);
-	sprintf(buf, "ad1:%f,%f %d\r\n", ad1, ad_max_three[0], current_pga); //,ad_max_three[0],ad_max_three[1],ad_max_three[2]
-	Uart4send((uint8_t *)buf, strlen((char *)buf));
-	if (statepulse == 1)
-	{
-		double ad11 = 0;
-		if (ad1 < 1)
-		{
-			ad11 = ad1 * 1000;
-			SetTextValue(12, 7, "mV");
-		}
-		else
-		{
-			ad11 = ad1;
-			SetTextValue(12, 7, "V");
-		}
-		double ad21 = 0;
-		if (ad2 < 1)
-		{
-			ad21 = ad2 * 1000;
-			SetTextValue(12, 8, "mV");
-		}
-		else
-		{
-			ad21 = ad2;
-			SetTextValue(12, 8, "V");
-		}
-		double ad31 = 0;
-		if (ad3 < 1)
-		{
-			ad31 = ad3 * 1000;
-			SetTextValue(12, 9, "mV");
-		}
-		else
-		{
-			ad31 = ad3;
-			SetTextValue(12, 9, "V");
-		}
-
-		SetTextFloat(12, 21, ad11, 3, 0);
-		SetTextFloat(12, 2, ad21, 3, 0);
-		SetTextFloat(12, 3, ad31, 3, 0);
-		SetTextValue(12, 4, "寻找峰值中");
-	}
-	else
-	{
-		SetTextValue(12, 4, "等待脉冲");
-	}
-
-	sprintf(buf, "sendalldatatopulse:%f,%d,%d,%d\r\n", nowad2, nowadpulse, statepulse, fpulse); //,ad_max_three[0],ad_max_three[1],ad_max_three[2]
-	Uart4send((uint8_t *)buf, strlen((char *)buf));
 }
 int clickcount = 0;
-int flagclick = 0;
+volatile int flagclick = 0;
 ///	static u8 aaa[]={"pb3click\r\n"};
 ///	static u8 ccc[]={" \r\n"};
-u8 flagwake = 1;
+volatile u8 flagwake = 1;
 
 /**
  * @brief 从 FLASH 读取配置参数并初始化界面控件显示
@@ -1095,9 +977,7 @@ void readConfig(void)
 	SetTextFloat(16, 3, mnormol, 3, 0);
 	SetTextFloat(16, 4, mpulse, 3, 0);
 }
-u16 nowadcount = 0;
-extern uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];
-u16 countcd4051 = 0;
+
 
 /**
  * @brief 切换外部硬件放大档位函数（需你根据硬件实现）
@@ -1308,7 +1188,7 @@ void Timer2ms_Callback(void)
 
 	case STATE_OUTPUT_RESULT:
 		work_state = STATE_CHECK_GAIN;
-		nowad = final_ad_unscaled_avg;
+
 		updatedata();
 		break;
 
@@ -1367,6 +1247,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 	}
 	else if (htim == (&TIM4_Handler))
 	{
+
 		screencount++;
 		IWDG_Feed();
 		if (fflash == 1)
@@ -1382,7 +1263,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		}
 		else if (fflash == 2)
 		{
-			SetTextInt32(1, 23, nowad, 1, 1);
+			SetTextInt32(1, 23, final_ad_unscaled_avg, 1, 1);
 		}
 		else if (fflash == 3)
 		{
@@ -1449,13 +1330,6 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		}
 		else
 		{
-			if (countpulse++ % 20 == 0)
-			{
-				double ad = ADS1256_GetAdc(0);
-				nowad = ad;
-
-				update_ad_max_three(nowad);
-			}
 		}
 	}
 }

@@ -20,7 +20,7 @@ DMA_HandleTypeDef UART4TxDMA_Handler;
 DMA_HandleTypeDef UART2TxDMA_Handler;
 DMA_HandleTypeDef UART6TxDMA_Handler;
 extern UART_HandleTypeDef huart4;
-extern UART_HandleTypeDef g_uart_handle;
+extern UART_HandleTypeDef gps_uart_handle;
 extern UART_HandleTypeDef UART2_Handler;
 // DMAx的各通道配置
 // 这里的传输形式是固定的,这点要根据不同的情况来修改
@@ -86,52 +86,6 @@ void DMAInit()
 
   HAL_NVIC_SetPriority(DMA1_Stream4_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream4_IRQn);
-
-  //		    __HAL_LINKDMA(&UART2_Handler,hdmatx,UART2TxDMA_Handler);    //将DMA与USART1联系起来(发送DMA)
-  //
-  //    //Tx DMA配置
-  //    UART2TxDMA_Handler.Instance=DMA1_Stream5;                            //数据流选择
-  //    UART2TxDMA_Handler.Init.Channel=DMA_CHANNEL_4;                                //通道选择
-  //    UART2TxDMA_Handler.Init.Direction=DMA_MEMORY_TO_PERIPH;             //存储器到外设
-  //    UART2TxDMA_Handler.Init.PeriphInc=DMA_PINC_DISABLE;                 //外设非增量模式
-  //    UART2TxDMA_Handler.Init.MemInc=DMA_MINC_ENABLE;                     //存储器增量模式
-  //    UART2TxDMA_Handler.Init.PeriphDataAlignment=DMA_PDATAALIGN_BYTE;    //外设数据长度:8位
-  //    UART2TxDMA_Handler.Init.MemDataAlignment=DMA_MDATAALIGN_BYTE;       //存储器数据长度:8位
-  //    UART2TxDMA_Handler.Init.Mode=DMA_NORMAL;                            //外设普通模式
-  //    UART2TxDMA_Handler.Init.Priority=DMA_PRIORITY_MEDIUM;               //中等优先级
-  //    UART2TxDMA_Handler.Init.FIFOMode=DMA_FIFOMODE_DISABLE;
-  //    UART2TxDMA_Handler.Init.FIFOThreshold=DMA_FIFO_THRESHOLD_FULL;
-  //    UART2TxDMA_Handler.Init.MemBurst=DMA_MBURST_SINGLE;                 //存储器突发单次传输
-  //    UART2TxDMA_Handler.Init.PeriphBurst=DMA_PBURST_SINGLE;              //外设突发单次传输
-  //
-  //    HAL_DMA_DeInit(&UART2TxDMA_Handler);
-  //    HAL_DMA_Init(&UART2TxDMA_Handler);
-
-  //	  HAL_NVIC_SetPriority(DMA1_Stream5_IRQn, 0, 0);
-  //		HAL_NVIC_EnableIRQ(DMA1_Stream5_IRQn);
-
-  //		    __HAL_LINKDMA(&g_uart_handle,hdmatx,UART6TxDMA_Handler);    //将DMA与USART1联系起来(发送DMA)
-  //
-  //    //Tx DMA配置
-  //    UART6TxDMA_Handler.Instance=DMA2_Stream6;                            //数据流选择
-  //    UART6TxDMA_Handler.Init.Channel=DMA_CHANNEL_5;                                //通道选择
-  //    UART6TxDMA_Handler.Init.Direction=DMA_MEMORY_TO_PERIPH;             //存储器到外设
-  //    UART6TxDMA_Handler.Init.PeriphInc=DMA_PINC_DISABLE;                 //外设非增量模式
-  //    UART6TxDMA_Handler.Init.MemInc=DMA_MINC_ENABLE;                     //存储器增量模式
-  //    UART6TxDMA_Handler.Init.PeriphDataAlignment=DMA_PDATAALIGN_BYTE;    //外设数据长度:8位
-  //    UART6TxDMA_Handler.Init.MemDataAlignment=DMA_MDATAALIGN_BYTE;       //存储器数据长度:8位
-  //    UART6TxDMA_Handler.Init.Mode=DMA_NORMAL;                            //外设普通模式
-  //    UART6TxDMA_Handler.Init.Priority=DMA_PRIORITY_MEDIUM;               //中等优先级
-  //    UART6TxDMA_Handler.Init.FIFOMode=DMA_FIFOMODE_DISABLE;
-  //    UART6TxDMA_Handler.Init.FIFOThreshold=DMA_FIFO_THRESHOLD_FULL;
-  //    UART6TxDMA_Handler.Init.MemBurst=DMA_MBURST_SINGLE;                 //存储器突发单次传输
-  //    UART6TxDMA_Handler.Init.PeriphBurst=DMA_PBURST_SINGLE;              //外设突发单次传输
-  //
-  //    HAL_DMA_DeInit(&UART6TxDMA_Handler);
-  //    HAL_DMA_Init(&UART6TxDMA_Handler);
-
-  //	  HAL_NVIC_SetPriority(DMA2_Stream6_IRQn, 0, 0);
-  //		HAL_NVIC_EnableIRQ(DMA2_Stream6_IRQn);
 }
 
 // 开启一次DMA传输

@@ -24,7 +24,7 @@ void Uart4SendString(const char* str);
 void MX_UART4_Init(void);
 void printTimeBy485(void);
 void corrected_loop(int times, int32_t sp, Time64_Struct *initial_time2);
-void printTokensLineByLine(uint8_t *tokens[MAX_TOKENS], uint8_t count);
+uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS]);
 int rs485_received(uint8_t **tokens,u16 len);
 void  printFormattedTime(Time64_Struct *time,char* buf);
 void main_call_rs485_rx_handle(void);

@@ -307,18 +307,6 @@ uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS])
 	return count;
 }
 
-volatile u8 fpw = 1;
-volatile u8 nowid = '1';
-
-void processGear(uint8_t **tokens, u16 tokenNum)
-{
-}
-
-void processPassword(uint8_t **tokens, u16 len)
-{
-	fpw = 1; // 密码通过标识，忽略动态密码检查
-}
-
 extern u8 cd4051now;
 extern u8 pa5;
 #define BUF_SIZE 100
@@ -847,6 +835,38 @@ static uint8_t RTC_GetWeekFromDate(uint16_t year, uint8_t month, uint8_t day)
 	return (week == 0) ? 7 : week; // 转换为 1=周一，7=周日（STM32 RTC 兼容）
 }
 
+static int nowgain = 1;
+void changeadstate()
+{
+	if (nowgain == 0)
+	{
+		ADS1256_CfgADC(ADS1256_GAIN_1, ADS1256_100SPS);
+		cd4051_change_channal(3);
+	}
+	else if (nowgain == 1)
+	{
+		ADS1256_CfgADC(ADS1256_GAIN_1, ADS1256_100SPS);
+		cd4051_change_channal(1);
+	}
+	else if (nowgain == 2)
+	{
+		ADS1256_CfgADC(ADS1256_GAIN_16, ADS1256_100SPS);
+		cd4051_change_channal(1);
+	}
+}
+
+volatile u8 fpw = 1; /// @brief 密码通过标识，1表示通过，0表示未通过
+volatile u8 nowid = '1'; /// @brief ???未知
+
+void processGear(uint8_t **tokens, u16 tokenNum)
+{
+}
+
+void processPassword(uint8_t **tokens, u16 len)
+{
+	fpw = 1; // 密码通过标识，忽略动态密码检查
+}
+
 /// @brief 处理查询指令
 /// @param tokens 收到的指令数组
 /// @param tokenNum 指令个数
@@ -1022,27 +1042,6 @@ void processClear(uint8_t **tokens, u16 len)
 	if (type == 'g')
 	{
 		datacount_reset(strToInt(tokens[3]));
-	}
-}
-static int nowgain = 1;
-extern double mnormol;
-extern double mpulse;
-void changeadstate()
-{
-	if (nowgain == 0)
-	{
-		ADS1256_CfgADC(ADS1256_GAIN_1, ADS1256_100SPS);
-		cd4051_change_channal(3);
-	}
-	else if (nowgain == 1)
-	{
-		ADS1256_CfgADC(ADS1256_GAIN_1, ADS1256_100SPS);
-		cd4051_change_channal(1);
-	}
-	else if (nowgain == 2)
-	{
-		ADS1256_CfgADC(ADS1256_GAIN_16, ADS1256_100SPS);
-		cd4051_change_channal(1);
 	}
 }
 /// @brief 处理 '#S' 命令后续

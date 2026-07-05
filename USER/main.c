@@ -64,7 +64,7 @@ int main(void)
 	W25QXX_Init();
 	ads1256_Init();
 	delay_ms(10);
-	//uint8_t id = ADS1256_ReadChipID();
+	// uint8_t id = ADS1256_ReadChipID();
 	ADS1256_CfgADC(ADS1256_GAIN_1, ADS1256_100SPS);
 
 	EXTI_Init();
@@ -72,7 +72,7 @@ int main(void)
 	atk_mo1218_init(38400); // 38400
 	hmienble();
 	cd4051_init();
-	SetScreen(6);	
+	SetScreen(6);
 
 	delay_ms(1600); // 等待初始化完成
 
@@ -93,14 +93,13 @@ int main(void)
 	SetTextValue(12, 9, "μGy");
 	SetTextValue(12, 10, "参考峰值");
 
-	SetScreen(6); 	//启动界面
+	SetScreen(6); // 启动界面
 	for (int i = 0; i < 150; i++)
 	{
 		SetSliderValue(6, 1, i * 100 / 150);
 		delay_ms(100);
 	}
-	SetScreen(0);	//主界面
-
+	SetScreen(0); // 主界面
 
 	/// 定时器初始化，放在主循环前面，所有初始化后面。rml
 	TIM3_Init(10000 - 1, 8400 - 1);
@@ -108,7 +107,7 @@ int main(void)
 	TIM2_Init(1000 - 1, 8400 - 1);
 	TIM1_Init(200 - 1, 1680 - 1);
 
-	//外部增益关闭
+	// 外部增益关闭
 	GPIO_GAIN_30 = 0;
 	GPIO_GAIN_500 = 0;
 
@@ -124,7 +123,7 @@ int main(void)
 			if (fsavegear > 0)
 			{
 
-				SetTextValue(13,23,"保存成功");
+				SetTextValue(13, 23, "保存成功");
 				fsavegear = 0;
 			}
 		}

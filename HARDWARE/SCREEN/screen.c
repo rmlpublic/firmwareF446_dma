@@ -28,11 +28,11 @@ extern u8 flagpw;
 ///// 密码检查全局状态定义
 typedef enum
 {
-    PWD_CHECK_IDLE = 0,    // 空闲
-    PWD_CHECK_RIGHT,       // 密码正确
-    PWD_CHECK_WRONG        // 密码错误
+	PWD_CHECK_IDLE = 0, // 空闲
+	PWD_CHECK_RIGHT,	// 密码正确
+	PWD_CHECK_WRONG		// 密码错误
 } PwdCheckState_e;
-static uint32_t g_pwdTick = 0; //密码处理tick计数
+static uint32_t g_pwdTick = 0; // 密码处理tick计数
 static PwdCheckState_e g_pwdCheckState;
 
 enum CtrlType
@@ -122,7 +122,6 @@ void pbclicked(int scid, int cid)
 	{
 		if (cid == 1) // 脉冲模式
 		{
-
 		}
 		else if (cid == 13) // 密码界面
 		{
@@ -278,7 +277,7 @@ void textChanged(int scid, int cid, double value)
 	{
 		if (cid == 2)
 		{
-			if ( (uint64_t)value == gConfigParams.password)
+			if ((uint64_t)value == gConfigParams.password)
 			{
 				g_pwdCheckState = PWD_CHECK_RIGHT;
 				SetTextValue(9, 2, "123");
@@ -303,7 +302,6 @@ void NotifyReadFlash(uint8 status, uint8 *_data, uint16 length)
 	//		CDC_Transmit_FS((uint8_t*)_data,40);
 
 	// TODO: 添加用户代码
-
 }
 void startTimer()
 {
@@ -558,7 +556,6 @@ void main_call_pwd_check(void)
 /// @brief 显示当前配置数据到屏幕上
 void ShowConfigValue(void)
 {
-    SetTextInt32(17, 9, gConfigParams.deviceAddr, 1, 1);
-    SetTextInt32(7, 2, gConfigParams.buzzThreshold, 1, 1);
+	SetTextInt32(17, 9, gConfigParams.deviceAddr, 1, 1);
+	SetTextInt32(7, 2, gConfigParams.buzzThreshold, 1, 1);
 }
-

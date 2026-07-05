@@ -4,8 +4,8 @@
 #include "hmi_driver.h"
 #include "ads1256.h"
 #include "ath30.h"
-//#include "usart3.h"
-//#include "gps.h"
+// #include "usart3.h"
+// #include "gps.h"
 #include "usart.h"
 #include "math.h"
 #include "cmd_queue.h"
@@ -677,7 +677,7 @@ long int multiup[3] = {3855700, 4128400, 0};
 long int multidown[3] = {69590, 4492, 0};
 int fmulti = 0;
 
-double radio_value; //辐射值，单位nGy/h
+double radio_value; // 辐射值，单位nGy/h
 /// @brief 更新数据，包括获取 GPS 数据、计算辐射值、发送数据到 4G 模块，并根据阈值控制蜂鸣器状态
 /// @note 该函数在2ms定时器中断中被周期性调用
 void updatedata()
@@ -708,7 +708,7 @@ void updatedata()
 
 	vdata[vcount++] = radio_value;
 
-	//找4个历史最大的
+	// 找4个历史最大的
 	if (vcount >= 60)
 	{
 		vcount = 0;
@@ -716,7 +716,7 @@ void updatedata()
 		save_rad(v);
 	}
 	// 判断是否ad大于阈值
-	if (radio_value/1000.0 > gConfigParams.buzzThreshold)
+	if (radio_value / 1000.0 > gConfigParams.buzzThreshold)
 	{
 		GPIO_BUZZ = 1; // buzzer on
 	}
@@ -833,7 +833,7 @@ void sendalldatatomain(void)
 	}
 	else
 	{
-		vv2 = radio_value/1000;
+		vv2 = radio_value / 1000;
 		mmax = 1000;
 		SetTextInt32(0, 17, 1000, 1, 1);
 		SetTextValue(0, 14, (unsigned char *)"μGy/h");
@@ -843,7 +843,7 @@ void sendalldatatomain(void)
 
 	char strBuf[32];
 	FloatTo4DigitStr(vv2, strBuf, 32);
-	SetTextValue(0, 21, (unsigned char*)strBuf);
+	SetTextValue(0, 21, (unsigned char *)strBuf);
 
 	SetTextFloat(0, 11, temp_humi[0], 1, 1);
 	SetTextFloat(0, 12, temp_humi[1], 1, 0);
@@ -856,7 +856,7 @@ void sendalldatatodebug(void)
 	SetTextInt32(14, 1, final_ad_unscaled_avg, 1, 1);
 	SetTextInt32(14, 3, current_gain, 1, 1);
 
-	double vv2 = 0; //显示数值
+	double vv2 = 0; // 显示数值
 	if (radio_value < 1000)
 	{
 		vv2 = radio_value;
@@ -876,14 +876,14 @@ void sendalldatatodebug(void)
 	}
 	else
 	{
-		vv2 = radio_value/1000;
+		vv2 = radio_value / 1000;
 
 		SetTextValue(14, 7, (unsigned char *)"μGy/h");
 	}
 
 	char strBuf[32];
 	FloatTo4DigitStr(vv2, strBuf, 32);
-	SetTextValue(14, 6, (unsigned char*)strBuf);
+	SetTextValue(14, 6, (unsigned char *)strBuf);
 
 	// SetTextValue(14,3,"");
 }
@@ -943,7 +943,6 @@ u8 fgear3 = 0;
  */
 void sendalldatatopulse(void)
 {
-
 }
 volatile int flagclick = 0;
 volatile u8 flagwake = 1;
@@ -1028,7 +1027,6 @@ void Timer2ms_Callback(void)
 			work_state = STATE_CHECK_PGA;
 			break;
 		}
-
 
 		{ // ================= 外部放大器调整挡位 ============================
 			// 1. 获取未经过PGA缩放的AD值，用于调整外部放大器挡位。
@@ -1130,26 +1128,26 @@ void Timer2ms_Callback(void)
 		break;
 
 	case STATE_COLLECT_AVG:
+	{
+		// 每sample_times个2ms采集一次，采集sample_times次（约1秒）后计算平均值
+		int sample_times = 7; // 7个2ms采样一次
+		int add_times = 70;	  // 70个采样平均，约1秒
+		collect_cnt++;
+		if (collect_cnt % sample_times == 0)
 		{
-			// 每sample_times个2ms采集一次，采集sample_times次（约1秒）后计算平均值
-			int sample_times = 7; //7个2ms采样一次
-			int add_times = 70;//70个采样平均，约1秒
-			collect_cnt++;
-			if (collect_cnt % sample_times == 0)
-			{
-				ad_unscaled_sum += (current_pga == PGA_GAIN_16) ? ad_raw / 16 : ad_raw; // 累计未经过PGA缩放的AD值
-			}
-
-			if (collect_cnt >= add_times*sample_times)
-			{
-				final_ad_unscaled_avg = ad_unscaled_sum / add_times ;
-				//RS485_Printf(" ad_raw:%f avg:%f ",ad_raw,final_ad_unscaled_avg);
-				collect_cnt = 0;
-				ad_unscaled_sum = 0;
-				work_state = STATE_OUTPUT_RESULT;
-			}
+			ad_unscaled_sum += (current_pga == PGA_GAIN_16) ? ad_raw / 16 : ad_raw; // 累计未经过PGA缩放的AD值
 		}
-		break;
+
+		if (collect_cnt >= add_times * sample_times)
+		{
+			final_ad_unscaled_avg = ad_unscaled_sum / add_times;
+			// RS485_Printf(" ad_raw:%f avg:%f ",ad_raw,final_ad_unscaled_avg);
+			collect_cnt = 0;
+			ad_unscaled_sum = 0;
+			work_state = STATE_OUTPUT_RESULT;
+		}
+	}
+	break;
 
 	case STATE_OUTPUT_RESULT:
 		work_state = STATE_CHECK_GAIN;

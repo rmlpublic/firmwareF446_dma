@@ -85,7 +85,7 @@ UART_HandleTypeDef UART1_Handler; /// @brief 串口1句柄，连接到串口屏�
 UART_HandleTypeDef UART2_Handler; /// @brief UART2 句柄，连接到 ATK-MO1218 4G模块
 UART_HandleTypeDef huart4;
 UART_HandleTypeDef gps_uart_handle; /// @brief GPS UART6 句柄
-UART_HandleTypeDef UART3_Handler; /// @brief UART3 句柄，未使用
+UART_HandleTypeDef UART3_Handler;   /// @brief UART3 句柄，未使用
 
 // 初始化串口1
 // @param bound 波特率
@@ -380,7 +380,6 @@ void double_to_bytes_ptr(double value, u8 *byte_array)
 // 构造并发送系数数据包，同时读取 Flash 中保存的 AD 数据\n// @param coe1 4 个 double 型系数数组\n
 void sendcoedef(double *coe1)
 {
-
 }
 // 将 8 字节数组直接解释为 double 值（按本机字节顺序）
 // 注意：该实现依赖于本机的字节序，与网络字节序不一致
@@ -394,7 +393,7 @@ double bytes_to_double_ptr(uint8_t *bytes)
 double xvalue[25] = {0};
 double yvalue[25] = {0};
 extern int ftimer;
-//static u8 sendsuccess[7] = {0xfd, 0x0a, 0x00, 0x02, 0x00, 0xff, 0xff};
+// static u8 sendsuccess[7] = {0xfd, 0x0a, 0x00, 0x02, 0x00, 0xff, 0xff};
 
 u16 testcount = 0;
 extern u8 flagpw;
@@ -465,7 +464,7 @@ void processUSART2(void)
         }
         else if (cmd == 0x13)
         {
-;
+            ;
         }
         else if (cmd == 0x14)
         {
@@ -480,11 +479,11 @@ void processUSART2(void)
             int num = USART_RX_BUF[4] * 256 * 256 * 256 + USART_RX_BUF[5] * 256 * 256 + USART_RX_BUF[6] * 256 + USART_RX_BUF[7];
             if (num == nowdr && flagpw == 1)
             {
-                //sendpw[5] = 1;
+                // sendpw[5] = 1;
             }
             else
             {
-                //sendpw[5] = 0;
+                // sendpw[5] = 0;
             }
         }
 
@@ -597,8 +596,6 @@ void USART2_IRQHandler(void)
     HAL_UART_IRQHandler(&UART2_Handler);
 }
 
-
-
 #endif
 
 void SendChar(u8 t)
@@ -608,4 +605,3 @@ void SendChar(u8 t)
         ;
     //	HAL_UART_Transmit_DMA(&UART1_Handler,&t,1);
 }
-

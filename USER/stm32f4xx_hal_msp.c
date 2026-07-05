@@ -5,13 +5,13 @@
   * @version V1.0.2
   * @date    29-January-2016
   * @brief   HAL MSP module.
-  *         
+  *
   @verbatim
  ===============================================================================
                      ##### How to use this driver #####
  ===============================================================================
     [..]
-    This file is generated automatically by STM32CubeMX and eventually modified 
+    This file is generated automatically by STM32CubeMX and eventually modified
     by the user
 
   @endverbatim
@@ -43,19 +43,19 @@
   * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   *
   ******************************************************************************
-  */ 
+  */
 
 /* Includes ------------------------------------------------------------------*/
 #include "stm32f4xx_hal.h"
 
 /** @addtogroup STM32F4xx_HAL_Driver
-  * @{
-  */
+ * @{
+ */
 
 /** @defgroup HAL_MSP
-  * @brief HAL MSP module.
-  * @{
-  */
+ * @brief HAL MSP module.
+ * @{
+ */
 
 /* Private typedef -----------------------------------------------------------*/
 /* Private define ------------------------------------------------------------*/
@@ -65,39 +65,37 @@
 /* Private functions ---------------------------------------------------------*/
 
 /** @defgroup HAL_MSP_Private_Functions
-  * @{
-  */
+ * @{
+ */
 
 /**
-  * @brief  Initializes the Global MSP.
-  * @param  None
-  * @retval None
-  */
+ * @brief  Initializes the Global MSP.
+ * @param  None
+ * @retval None
+ */
 void HAL_MspInit(void)
 {
-
 }
 
 /**
-  * @brief  DeInitializes the Global MSP.
-  * @param  None  
-  * @retval None
-  */
+ * @brief  DeInitializes the Global MSP.
+ * @param  None
+ * @retval None
+ */
 void HAL_MspDeInit(void)
 {
-
 }
 
 /**
-  * @}
-  */
+ * @}
+ */
 
 /**
-  * @}
-  */
+ * @}
+ */
 
 /**
-  * @}
-  */
+ * @}
+ */
 
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

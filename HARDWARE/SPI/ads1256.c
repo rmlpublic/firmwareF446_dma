@@ -19,7 +19,7 @@ static uint8_t ADS1256_ReadReg(uint8_t _RegID);
 static int32_t ADS1256_ReadData(void);
 static void ADS1256_SetChannal(uint8_t _ch);
 
-///只用了g_tADS1256里面的AdcNow[0]，其他的没有使用
+/// 只用了g_tADS1256里面的AdcNow[0]，其他的没有使用
 static ADS1256_VAR_T g_tADS1256_spi; /// @brief SPI模块专用的ADS1256变量
 
 enum
@@ -113,7 +113,7 @@ void ads1256_Init(void)
 	ADS1256_CS = 1;
 	DI_1();
 	SCK_0();
-	//g_tADS1256_spi.Channel = 0;
+	// g_tADS1256_spi.Channel = 0;
 }
 static void ADS1256_DelaySCLK(void)
 {
@@ -242,7 +242,7 @@ uint8_t ADS1256_ReadChipID(void)
 	return (id >> 4);
 }
 /// @brief 读取中断处理程序中采集存储在全局变量里面的ADC值
-/// @param _ch 通道号，范围0~7。实际使用中只使用了0通道 
+/// @param _ch 通道号，范围0~7。实际使用中只使用了0通道
 /// @return ADC采集值，32位有符号数
 int32_t ADS1256_GetAdc(uint8_t _ch)
 {
@@ -261,7 +261,7 @@ int32_t ADS1256_GetAdc(uint8_t _ch)
 
 	return iTemp;
 }
-/// @brief 直接查询方式读取并返回ADC数据 
+/// @brief 直接查询方式读取并返回ADC数据
 /// @param  无
 /// @return ADC数据，32位有符号数
 /// 暂未使用，目前使用中断方式读取
@@ -342,8 +342,8 @@ static void ADS1256_SetChannal(uint8_t _ch)
 }
 void ADS1256_CfgADC(ADS1256_GAIN_E _gain, ADS1256_DRATE_E _drate)
 {
-	//g_tADS1256_spi.Gain = _gain;
-	//g_tADS1256_spi.DataRate = _drate;
+	// g_tADS1256_spi.Gain = _gain;
+	// g_tADS1256_spi.DataRate = _drate;
 
 	// ADS1256_StopScan();			/* 暂停CPU中断 */
 	// HAL_NVIC_DisableIRQ(EXTI9_5_IRQn);

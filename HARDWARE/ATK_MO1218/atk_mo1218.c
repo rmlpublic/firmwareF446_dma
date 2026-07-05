@@ -33,15 +33,15 @@
 uint8_t atk_mo1218_init(uint32_t baudrate)
 {
     uint8_t ret;
-    //atk_mo1218_sw_version_t version;
-    
+    // atk_mo1218_sw_version_t version;
+
     atk_mo1218_uart_init(baudrate);
-    //ret = atk_mo1218_get_sw_version(&version);
+    // ret = atk_mo1218_get_sw_version(&version);
     if (ret != ATK_MO1218_EOK)
     {
         return ATK_MO1218_ERROR;
     }
-    
+
     return ATK_MO1218_EOK;
 }
 
@@ -95,19 +95,19 @@ uint8_t atk_mo1218_update(atk_mo1218_time_t *utc, atk_mo1218_position_t *positio
         uint8_t done;
     } gnvtg;
     uint8_t satellite_index;
-    
+
     if ((utc == NULL) && (position == NULL) && (altitude == NULL) && (speed == NULL) && (fix_info == NULL) && (gps_satellite_info == NULL) && (beidou_satellite_info == NULL))
     {
         return ATK_MO1218_EINVAL;
     }
-    
+
     gngga.done = 0;
     gngsa.done = 0;
     gpgsv.done = 0;
     bdgsv.done = 0;
     gnrmc.done = 0;
     gnvtg.done = 0;
-    
+
     atk_mo1218_uart_rx_restart();
     while (timeout > 0)
     {
@@ -140,7 +140,7 @@ uint8_t atk_mo1218_update(atk_mo1218_time_t *utc, atk_mo1218_position_t *positio
             {
                 gngga.done = ~0;
             }
-            
+
             /* GNGSA */
             if ((fix_info != NULL) && (gngsa.done == 0))
             {
@@ -152,7 +152,7 @@ uint8_t atk_mo1218_update(atk_mo1218_time_t *utc, atk_mo1218_position_t *positio
                     {
                         gngsa.done = ~0;
                         fix_info->type = gngsa.msg.type;
-                        for (satellite_index=0; satellite_index<12; satellite_index++)
+                        for (satellite_index = 0; satellite_index < 12; satellite_index++)
                         {
                             fix_info->satellite_id[satellite_index] = gngsa.msg.satellite_id[satellite_index];
                         }
@@ -166,7 +166,7 @@ uint8_t atk_mo1218_update(atk_mo1218_time_t *utc, atk_mo1218_position_t *positio
             {
                 gngsa.done = ~0;
             }
-            
+
             /* GPGSV */
             if ((gps_satellite_info != NULL) && (gpgsv.done == 0))
             {
@@ -178,7 +178,7 @@ uint8_t atk_mo1218_update(atk_mo1218_time_t *utc, atk_mo1218_position_t *positio
                     {
                         gpgsv.done = ~0;
                         gps_satellite_info->satellite_num = gpgsv.msg.satellite_view;
-                        for (satellite_index=0; satellite_index<gpgsv.msg.satellite_view; satellite_index++)
+                        for (satellite_index = 0; satellite_index < gpgsv.msg.satellite_view; satellite_index++)
                         {
                             gps_satellite_info->satellite_info[satellite_index].satellite_id = gpgsv.msg.satellite_info[satellite_index].satellite_id;
                             gps_satellite_info->satellite_info[satellite_index].elevation = gpgsv.msg.satellite_info[satellite_index].elevation;
@@ -192,7 +192,7 @@ uint8_t atk_mo1218_update(atk_mo1218_time_t *utc, atk_mo1218_position_t *positio
             {
                 gpgsv.done = ~0;
             }
-            
+
             /* BDGSV */
             if ((beidou_satellite_info != NULL) && (bdgsv.done == 0))
             {
@@ -204,7 +204,7 @@ uint8_t atk_mo1218_update(atk_mo1218_time_t *utc, atk_mo1218_position_t *positio
                     {
                         bdgsv.done = ~0;
                         beidou_satellite_info->satellite_num = bdgsv.msg.satellite_view;
-                        for (satellite_index=0; satellite_index<bdgsv.msg.satellite_view; satellite_index++)
+                        for (satellite_index = 0; satellite_index < bdgsv.msg.satellite_view; satellite_index++)
                         {
                             beidou_satellite_info->satellite_info[satellite_index].satellite_id = bdgsv.msg.satellite_info[satellite_index].satellite_id;
                             beidou_satellite_info->satellite_info[satellite_index].elevation = bdgsv.msg.satellite_info[satellite_index].elevation;
@@ -218,7 +218,7 @@ uint8_t atk_mo1218_update(atk_mo1218_time_t *utc, atk_mo1218_position_t *positio
             {
                 bdgsv.done = ~0;
             }
-            
+
             /* GNRMC */
             if (((utc != NULL) || (position != NULL)) && (gnrmc.done == 0))
             {
@@ -253,7 +253,7 @@ uint8_t atk_mo1218_update(atk_mo1218_time_t *utc, atk_mo1218_position_t *positio
             {
                 gnrmc.done = ~0;
             }
-            
+
             /* GNVTG */
             if ((speed != NULL) && (gnvtg.done == 0))
             {
@@ -273,15 +273,15 @@ uint8_t atk_mo1218_update(atk_mo1218_time_t *utc, atk_mo1218_position_t *positio
                 gnvtg.done = ~0;
             }
         }
-        
+
         if ((gngga.done != 0) && (gngsa.done != 0) && (gpgsv.done != 0) && (bdgsv.done != 0) && (gnrmc.done != 0) && (gnvtg.done != 0))
         {
             return ATK_MO1218_EOK;
         }
-        
+
         timeout--;
         delay_ms(1);
     }
-    
+
     return ATK_MO1218_ETIMEOUT;
 }

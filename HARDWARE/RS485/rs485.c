@@ -261,9 +261,10 @@ void receive485(u8 res)
  * @param tokens 指针数组，用于存储分割后字符串的首地址
  * @return uint8_t 成功提取的 token 数量
  */
-uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS]) {
-    uint8_t count = 0;
-    uint8_t *p = buf;
+uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS])
+{
+	uint8_t count = 0;
+	uint8_t *p = buf;
 
 	// 初始化所有令牌指针为NULL
 	for (uint8_t i = 0; i < MAX_TOKENS; i++)
@@ -274,29 +275,33 @@ uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS]) {
 	while (*p != '\0' && count < MAX_TOKENS)
 	{
 		// 1. 跳过所有前导空格
-		while (*p != '\0' && *p == ' ') {
-            p++;
+		while (*p != '\0' && *p == ' ')
+		{
+			p++;
 		}
-        
-        // 如果跳完空格后已经是字符串末尾，直接结束
-        if (*p == '\0') {
-            break;
-	}
 
-        // 2. 记录当前有效 token 的起始地址
-        tokens[count] = p;
-        count++;
+		// 如果跳完空格后已经是字符串末尾，直接结束
+		if (*p == '\0')
+		{
+			break;
+		}
 
-        // 3. 继续向后遍历，直到遇到下一个空格或字符串结束
-        while (*p != '\0' && *p != ' ') {
-            p++;
-	}
+		// 2. 记录当前有效 token 的起始地址
+		tokens[count] = p;
+		count++;
 
-        // 4. 如果遇到了空格，将其原地替换为 '\0'，截断字符串
-        if (*p == ' ') {
-            *p = '\0';
-            p++; // 指针前进一步，准备处理下一个 token
-        }
+		// 3. 继续向后遍历，直到遇到下一个空格或字符串结束
+		while (*p != '\0' && *p != ' ')
+		{
+			p++;
+		}
+
+		// 4. 如果遇到了空格，将其原地替换为 '\0'，截断字符串
+		if (*p == ' ')
+		{
+			*p = '\0';
+			p++; // 指针前进一步，准备处理下一个 token
+		}
 	}
 
 	return count;
@@ -1057,16 +1062,16 @@ void processSet(uint8_t **tokens, u16 len)
 			gConfigParams.deviceAddr,
 			gConfigParams.validFlag);
 		break;
-	case '1': // 设置调整系数
-		if(len < 7) //参数太少
+	case '1':		 // 设置调整系数
+		if (len < 7) // 参数太少
 		{
-			RS485_Printf("\r\nNeed 6 params. Got:%d\r\n",len-2);
+			RS485_Printf("\r\nNeed 6 params. Got:%d\r\n", len - 2);
 			break;
 		}
-		for(int i = 0; i < 6; i++)
+		for (int i = 0; i < 6; i++)
 		{
-			gConfigParams.adjustRate[i]= strToFloat(tokens[i+2]);
-			RS485_Printf("%d:%s",i,tokens[i+2]);
+			gConfigParams.adjustRate[i] = strToFloat(tokens[i + 2]);
+			RS485_Printf("%d:%s", i, tokens[i + 2]);
 		}
 		SaveConfigParams();
 		break;
@@ -1130,7 +1135,7 @@ void processSet(uint8_t **tokens, u16 len)
 		W25QXX_Write((u8 *)&mpulse, ADDR_MP, 8);
 		break;
 	}
-	RS485_Printf("\r\nOK Len:%d\r\n",len);
+	RS485_Printf("\r\nOK Len:%d\r\n", len);
 }
 
 // 每个月的天数（非闰年）
@@ -1409,20 +1414,19 @@ void processTest(uint8_t **tokens, u16 len)
 /// @brief 主函数中调用，处理数据，可以耗时，不阻断中断。
 void main_call_rs485_rx_handle(void)
 {
-	uint8_t *tokens[MAX_TOKENS]; //用于存储分割后的字符串指针
-	if (USART4_RX_STA & 0x8000) // 检测到接收完成标志
+	uint8_t *tokens[MAX_TOKENS]; // 用于存储分割后的字符串指针
+	if (USART4_RX_STA & 0x8000)	 // 检测到接收完成标志
 	{
 		u16 len = USART4_RX_STA & 0x3fff;
 
-		Uart4send(USART4_RX_BUF, len); //回显接收到的数据
+		Uart4send(USART4_RX_BUF, len); // 回显接收到的数据
 
 		u16 count = splitStringBySpace(USART4_RX_BUF, (uint8_t **)tokens);
 
 		rs485_received((uint8_t **)tokens, count);
 
-
 		// 清空接收缓冲区和状态
-		for(int i = 0; i < USART_REC_LEN; i++)
+		for (int i = 0; i < USART_REC_LEN; i++)
 		{
 			USART4_RX_BUF[i] = 0;
 		}

@@ -47,4 +47,3 @@ void Time_AddSeconds(Time64_Struct *time, int32_t add_seconds);
 Time64_Struct RTC_GetCurrentTime64(void);
 uint64_t Time64_StructToUint64(const Time64_Struct *time);
 #endif // __TIME64_H
-

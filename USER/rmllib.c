@@ -6,12 +6,12 @@
 
 int8_t logLevel = 0;
 
-
 // 封装的串口调试打印函数
 void Debug_Log(const char *format, ...)
 {
-	if(logLevel <= 0) return; //调试打印开关。
-	
+	if (logLevel <= 0)
+		return; // 调试打印开关。
+
 	char buffer[1024]; // 定义一个足够大的缓冲区，可根据实际需求调整大小
 	va_list args;	   // 定义可变参数列表
 

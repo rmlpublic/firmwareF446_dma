@@ -63,7 +63,7 @@ u8 AHT30_get_t_h(float *r)
 }
 u8 AHT30_get_t_h_1(u8 *r)
 {
-    //u8 temp[7];
+    // u8 temp[7];
 
     u8 res;
     u8 len = 7;

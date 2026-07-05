@@ -36,7 +36,7 @@ extern u8 screennow;
 extern u8 freceive;
 extern u16 _data_len;
 
-//volatile double nowadsum;
+volatile double nowadsum;
 extern uint32_t current_addr;
 extern int ftimer;
 extern int flagclick;
@@ -49,7 +49,6 @@ extern u16 adcx;
 
 int main(void)
 {
-
 	HAL_Init();						 // 初始化HAL库
 	Stm32_Clock_Init(336, 25, 2, 7); // 设置时钟,168Mhz
 	delay_init(168);				 // 初始化延时函数
@@ -73,6 +72,7 @@ int main(void)
 	atk_mo1218_init(38400); // 38400
 	hmienble();
 	cd4051_init();
+	SetScreen(6);	
 
 	delay_ms(1600); // 等待初始化完成
 
@@ -80,23 +80,11 @@ int main(void)
 	GPIO_BUZZ = 0; // buzzer off
 
 	initrtc();
-
 	LoadConfigParams();
 	ShowConfigValue();
-
-	SetScreen(6);
-	for (int i = 0; i < 150; i++)
-	{
-		SetSliderValue(6, 1, i * 100 / 150);
-		delay_ms(100);
-	}
-
 	IWDG_Init(IWDG_PRESCALER_64, 2500);
-
 	DMAInit();
 	SetTextInt32(0, 17, 1000, 1, 1);
-
-	SetScreen(0);
 	datacount_init();
 	nowdr = generate6DigitRandom();
 
@@ -105,7 +93,14 @@ int main(void)
 	SetTextValue(12, 9, "μGy");
 	SetTextValue(12, 10, "参考峰值");
 
-	delay_ms(160);
+	SetScreen(6); 	//启动界面
+	for (int i = 0; i < 150; i++)
+	{
+		SetSliderValue(6, 1, i * 100 / 150);
+		delay_ms(100);
+	}
+	SetScreen(0);	//主界面
+
 
 	/// 定时器初始化，放在主循环前面，所有初始化后面。rml
 	TIM3_Init(10000 - 1, 8400 - 1);

@@ -36,7 +36,7 @@ extern u8 screennow;
 extern u8 freceive;
 extern u16 _data_len;
 
-volatile double nowadsum;
+//volatile double nowadsum;
 extern uint32_t current_addr;
 extern int ftimer;
 extern int flagclick;

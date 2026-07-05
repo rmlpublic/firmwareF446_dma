@@ -945,10 +945,7 @@ void sendalldatatopulse(void)
 {
 
 }
-int clickcount = 0;
 volatile int flagclick = 0;
-///	static u8 aaa[]={"pb3click\r\n"};
-///	static u8 ccc[]={" \r\n"};
 volatile u8 flagwake = 1;
 
 /**
@@ -1323,13 +1320,6 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 	}
 	else if (htim == (&TIM1_Handler))
 	{
-
-		if (fpulse == 0)
-		{
-			Timer2ms_Callback();
-		}
-		else
-		{
-		}
+		Timer2ms_Callback();
 	}
 }

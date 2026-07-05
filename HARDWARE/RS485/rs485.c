@@ -20,21 +20,13 @@
 #include <stdarg.h>
 
 static u8 USART4_RX_BUF[USART_REC_LEN];
-static u16 USART4_RX_STA = 0;
+static volatile u16 USART4_RX_STA = 0;
 
 u8 aRx4Buffer[RXBUFFERSIZE];
-u16 f485 = 0;
-UART_HandleTypeDef huart4;
-int icount = 0;
-u8 adcoe = 0;
-u8 g4state = 0;
-double timet = 0;
-double gate1 = 0;
-double gatemulti = 0;
-double buzzer = 0;
-int timeInterval = 0;
-extern double mnormol;
-extern double mpulse;
+static int icount = 0;
+static double gate1 = 0;
+static double gatemulti = 0;
+static int timeInterval = 0;
 
 /// @brief RS485串口初始化
 void MX_UART4_Init(void)
@@ -79,20 +71,20 @@ void Uart4SendString(const char *str)
 	if (str == NULL)
 		return; // 空指针保护
 
-	uint16_t len = strlen(str);
-	if (len == 0)
+	uint16_t tokenNum = strlen(str);
+	if (tokenNum == 0)
 		return; // 空字符串不发送
 
 	// 类型转换：char* -> uint8_t*，并调用发送函数
-	Uart4send((uint8_t *)str, len);
+	Uart4send((uint8_t *)str, tokenNum);
 }
 /// @brief 往串口4(rs485)发送数据
 /// @param data 数据
-/// @param len 数据长度
-void Uart4send(uint8_t *data, int len)
+/// @param tokenNum 数据长度
+void Uart4send(uint8_t *data, int tokenNum)
 {
 	PBout(2) = 1;
-	HAL_UART_Transmit_DMA(&huart4, data, len); // 发送接收到的数据
+	HAL_UART_Transmit_DMA(&huart4, data, tokenNum); // 发送接收到的数据
 	delay_ms(10);
 	PBout(2) = 0;
 }
@@ -219,9 +211,9 @@ float strToFloat(uint8_t *str)
 	return result * sign;
 }
 
-u16 len485 = 0;
-u8 step485 = 0;
-u8 now485 = 0;
+static volatile u16 len485 = 0;
+static volatile u8 step485 = 0;
+static volatile u8 now485 = 0;
 static u8 res485[1024];
 
 void receive485(u8 res)
@@ -263,120 +255,57 @@ void receive485(u8 res)
 	}
 }
 
-uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS])
-{
-	uint8_t tokenCount = 0;
-	uint8_t inToken = 0;
-	uint32_t bufLen = strlen((char *)buf);
-	char dbg_buf[100] = {0};
+/**
+ * @brief 将字符串按空格分割，过滤空字符串，将tokens指向buf中的对应位置
+ * @param buf 输入的原始字符串（会被原地修改，空格会被替换为 '\0'）
+ * @param tokens 指针数组，用于存储分割后字符串的首地址
+ * @return uint8_t 成功提取的 token 数量
+ */
+uint8_t splitStringBySpace(uint8_t *buf, uint8_t *tokens[MAX_TOKENS]) {
+    uint8_t count = 0;
+    uint8_t *p = buf;
 
-	// 1. 初始化令牌指针为NULL
+	// 初始化所有令牌指针为NULL
 	for (uint8_t i = 0; i < MAX_TOKENS; i++)
 	{
 		tokens[i] = NULL;
 	}
 
-	// 2. 空缓冲区判断
-	if (buf == NULL || bufLen == 0)
+	while (*p != '\0' && count < MAX_TOKENS)
 	{
-		sprintf(dbg_buf, "Split Info: Empty or NULL buffer\r\n");
-		Uart4send((uint8_t *)dbg_buf, strlen(dbg_buf));
-		return 0;
+		// 1. 跳过所有前导空格
+		while (*p != '\0' && *p == ' ') {
+            p++;
+		}
+        
+        // 如果跳完空格后已经是字符串末尾，直接结束
+        if (*p == '\0') {
+            break;
 	}
 
-	// 3. 破坏性分割（核心：空格处替换为\0，确保每个令牌独立）
-	for (uint32_t i = 0; i < bufLen && tokenCount < MAX_TOKENS; i++)
-	{
-		// 场景1：开始新令牌（仅非空格、未进入令牌时记录起始地址）
-		if (buf[i] != ' ' && !inToken)
-		{
-			tokens[tokenCount] = &buf[i];
-			inToken = 1;
-		}
-		// 场景2：结束当前令牌（核心：添加\0，截断令牌）
-		else if (buf[i] == ' ' && inToken)
-		{
-			buf[i] = '\0'; // 关键：给当前令牌添加结束符，strlen计算正常
-			tokenCount++;
-			inToken = 0;
-		}
+        // 2. 记录当前有效 token 的起始地址
+        tokens[count] = p;
+        count++;
+
+        // 3. 继续向后遍历，直到遇到下一个空格或字符串结束
+        while (*p != '\0' && *p != ' ') {
+            p++;
 	}
 
-	// 4. 处理最后一个令牌（末尾无空格的情况）
-	if (inToken && tokenCount < MAX_TOKENS)
-	{
-		tokenCount++;
+        // 4. 如果遇到了空格，将其原地替换为 '\0'，截断字符串
+        if (*p == ' ') {
+            *p = '\0';
+            p++; // 指针前进一步，准备处理下一个 token
+        }
 	}
 
-	// 5. 过滤空令牌（此时\0已存在，strlen判断有效）
-	for (uint8_t i = 0; i < tokenCount; i++)
-	{
-		// 此处strlen可靠，因为每个令牌都有\0
-		if (tokens[i] == NULL || strlen((char *)tokens[i]) == 0)
-		{
-			for (uint8_t j = i; j < tokenCount - 1; j++)
-			{
-				tokens[j] = tokens[j + 1];
-			}
-			tokens[--tokenCount] = NULL;
-			i--;
-		}
-	}
-
-	//    // 6. 打印分割结果（验证tokens[3]/[4]是否有效）
-	//    sprintf(dbg_buf, "=== Split Result (Total Tokens: %d) ===\r\n", tokenCount);
-	//    Uart4send((uint8_t *)dbg_buf, strlen(dbg_buf));
-	//    for (uint8_t i = 0; i < tokenCount; i++) {
-	//        memset(dbg_buf, 0, sizeof(dbg_buf));
-	//        if (tokens[i] != NULL) {
-	//            // 此时打印无重叠，且内容准确
-	//            sprintf(dbg_buf, "Split Token[%d]: %s (length: %d)\r\n",
-	//                    i, tokens[i], strlen((char*)tokens[i]));
-	//        } else {
-	//            sprintf(dbg_buf, "Split Token[%d]: (NULL)\r\n", i);
-	//        }
-	//        Uart4send((uint8_t *)dbg_buf, strlen(dbg_buf));
-	//    }
-	//    memset(dbg_buf, 0, sizeof(dbg_buf));
-	//    sprintf(dbg_buf, "=========================================\r\n");
-	//    Uart4send((uint8_t *)dbg_buf, strlen(dbg_buf));
-
-	return tokenCount;
-}
-/**
- * @brief  逐行打印所有有效tokens（清晰分行，方便调试）
- * @param  tokens: 令牌指针数组
- * @param  count: 有效令牌数量
- */
-void printTokensLineByLine(uint8_t *tokens[MAX_TOKENS], uint8_t count)
-{
-	char dbg_buf[100] = {0};
-	sprintf(dbg_buf, "=== Tokens List (Total: %d) ===\r\n", count);
-	Uart4send((uint8_t *)dbg_buf, strlen(dbg_buf));
-
-	for (uint8_t i = 0; i < count; i++)
-	{
-		memset(dbg_buf, 0, sizeof(dbg_buf));
-		if (tokens[i] != NULL)
-		{
-			sprintf(dbg_buf, "Token[%d]: %s\r\n", i, tokens[i]);
-		}
-		else
-		{
-			sprintf(dbg_buf, "Token[%d]: (NULL)\r\n", i);
-		}
-		Uart4send((uint8_t *)dbg_buf, strlen(dbg_buf));
-	}
-
-	memset(dbg_buf, 0, sizeof(dbg_buf));
-	sprintf(dbg_buf, "=============================\r\n");
-	Uart4send((uint8_t *)dbg_buf, strlen(dbg_buf));
+	return count;
 }
 
-u8 fpw = 1; // 密码通过标识
-u8 nowid = '1';
+volatile u8 fpw = 1;
+volatile u8 nowid = '1';
 
-void processGear(uint8_t **tokens, u16 len)
+void processGear(uint8_t **tokens, u16 tokenNum)
 {
 }
 
@@ -599,8 +528,8 @@ void sendDataTimeMulti(int i, int m)
 	sprintf(buf, "#R 1 0 %d %s %f\r\n", m, buf2, data22);
 	Uart4send((uint8_t *)buf, strlen((char *)buf));
 }
-u8 fqstop = 0;
-u8 fquery = 0;
+static volatile u8 fqstop = 0;
+static volatile u8 fquery = 0;
 
 /// @brief 查询所有数据并按时间顺序打印
 void queryAll(void)
@@ -703,7 +632,6 @@ void queryAfter(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount)
 	int start_idx = findborder((uint8_t **)tokens, tokenCount, 3, 4);
 	sprintf(buf, "start index:%d\r\n", start_idx);
 	Uart4send((uint8_t *)buf, strlen(buf));
-	clearTokens((uint8_t **)tokens);
 
 	// 边界保护：起始索引超出范围时直接返回
 	if (start_idx < 0 || start_idx >= (int)g_datacount)
@@ -830,13 +758,6 @@ void queryInterval(uint8_t *tokens[MAX_TOKENS], uint8_t tokenCount)
 		end = findborder((uint8_t **)tokens, tokenCount, 5, 6);
 	}
 
-	// int start =0;
-	// int end =0;
-	clearTokens((uint8_t **)tokens);
-	// double data22;
-	// int64_t time22;
-	// Time64_Struct time_out;
-
 	if (start < end)
 	{
 		for (int i = start; i <= end; i++)
@@ -921,13 +842,13 @@ static uint8_t RTC_GetWeekFromDate(uint16_t year, uint8_t month, uint8_t day)
 	return (week == 0) ? 7 : week; // 转换为 1=周一，7=周日（STM32 RTC 兼容）
 }
 
-/// @brief 处理查询指令 #Q
+/// @brief 处理查询指令
 /// @param tokens 收到的指令数组
-/// @param len 指令个数
-void processQuery(uint8_t **tokens, u16 len)
+/// @param tokenNum 指令个数
+void processQuery(uint8_t **tokens, u16 tokenNum)
 {
 	char buf[500];
-	if (len < 2)
+	if (tokenNum < 2)
 	{
 		sprintf(buf, "#R %d\r\n", nowid - 0x30);
 		Uart4send((uint8_t *)buf, strlen((char *)buf));
@@ -935,30 +856,21 @@ void processQuery(uint8_t **tokens, u16 len)
 	}
 
 	u16 type = tokens[2][0];
-	//	sprintf(buf, "#R %d %d len:%d\r\n",nowid-0x30,type,len);
+	//	sprintf(buf, "#R %d %d tokenNum:%d\r\n",nowid-0x30,type,tokenNum);
 	//	Uart4send((uint8_t *)buf, strlen((char *)buf));
 	if (type == '0')
 	{
-		if (len < 4)
+		if (tokenNum < 4)
 		{
-			fquery = 1;
 			queryAll();
 		}
-		else if (len < 6)
+		else if (tokenNum < 6)
 		{
-			fquery = 2;
-			queryAfter(tokens[3],tokens[4]);
+			queryAfter((uint8_t **)tokens, tokenNum);
 		}
-		else if (len < 8)
+		else if (tokenNum < 9)
 		{
-			fquery = 3;
-			queryInterval(tokens[3],tokens[4],tokens[5],tokens[6]);
-		}
-		else if (len < 9)
-		{
-			fquery = 4;
-			Uart4SendString("queryInterval\r\n");
-			queryInterval(tokens[3],tokens[4],tokens[6],tokens[7]);
+			queryInterval((uint8_t **)tokens, tokenNum);
 		}
 		else
 		{
@@ -1107,9 +1019,8 @@ void processClear(uint8_t **tokens, u16 len)
 		datacount_reset(strToInt(tokens[3]));
 	}
 }
-int nowgear_idx = 0;
-int nowshowadmode = 2;
-int nowgain = 1;
+static int nowgear_idx = 0;
+static int nowgain = 1;
 extern double mnormol;
 extern double mpulse;
 void changeadstate()
@@ -1415,14 +1326,12 @@ void processTest(uint8_t **tokens, u16 len)
 	}
 	else if (type == '4')
 	{
-		f485 = 0;
 	}
 	else if (type == '5')
 	{
 		datacount_init();
 		sprintf(buf, "#T %llu\r\n", g_datacount);
 		Uart4send((uint8_t *)buf, strlen((char *)buf));
-		f485 = 1;
 	}
 	else if (type == '6')
 	{
@@ -1505,39 +1414,23 @@ void processTest(uint8_t **tokens, u16 len)
 /// @brief 主函数中调用，处理数据，可以耗时，不阻断中断。
 void main_call_rs485_rx_handle(void)
 {
-	uint8_t tokens[MAX_TOKENS][MAX_TOKEN_LEN];
+	uint8_t *tokens[MAX_TOKENS]; //用于存储分割后的字符串指针
 	if (USART4_RX_STA & 0x8000) // 检测到接收完成标志
 	{
 		u16 len = USART4_RX_STA & 0x3fff;
+
+		Uart4send(USART4_RX_BUF, len); //回显接收到的数据
+
 		u16 count = splitStringBySpace(USART4_RX_BUF, (uint8_t **)tokens);
 
-		Uart4send(USART4_RX_BUF, len);//回送收到的指令。
-		int r = rs485_received((uint8_t **)tokens, count);
+		rs485_received((uint8_t **)tokens, count);
 
-		if (fquery == 1)
-		{
-			fquery = 0;
-			queryAll();
-		}
-		else if (fquery == 2)
-		{
-			fquery = 0;
 
-			queryAfter((uint8_t **)tokens, count);
-		}
-		else if (fquery == 3)
+		// 清空接收缓冲区和状态
+		for(int i = 0; i < USART_REC_LEN; i++)
 		{
-			fquery = 0;
-			queryInterval((uint8_t **)tokens, count);
+			USART4_RX_BUF[i] = 0;
 		}
-		else if (fquery == 4)
-		{
-			fquery = 0;
-			// Uart4SendString("queryInterval\r\n");
-			queryInterval((uint8_t **)tokens, count);
-		}
-		clearTokens((uint8_t **)tokens);
-
 		USART4_RX_STA = 0;
 	}
 }
@@ -1587,16 +1480,6 @@ int rs485_received(uint8_t **tokens, u16 len)
 		return -1;
 	}
 	return 0;
-}
-void clearTokens(uint8_t **tokens)
-{
-	for (int i = 0; i < MAX_TOKENS; i++)
-	{
-		for (int j = 0; j < MAX_TOKEN_LEN; j++)
-		{
-			tokens[i][j] = NULL;
-		}
-	}
 }
 /// @brief 串口4 (rs485) 中断服务函数,系统直接调用，无函数引用
 void UART4_IRQHandler(void)

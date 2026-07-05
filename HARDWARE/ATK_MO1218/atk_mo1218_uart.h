@@ -24,21 +24,6 @@
 #include "sys.h"
 
 ///* 引脚定义 */
-//#define ATK_MO1218_UART_TX_GPIO_PORT            GPIOB
-//#define ATK_MO1218_UART_TX_GPIO_PIN             GPIO_PIN_10
-//#define ATK_MO1218_UART_TX_GPIO_AF              GPIO_AF7_USART3
-//#define ATK_MO1218_UART_TX_GPIO_CLK_ENABLE()    do{ __HAL_RCC_GPIOB_CLK_ENABLE(); }while(0) 
-
-//#define ATK_MO1218_UART_RX_GPIO_PORT            GPIOB
-//#define ATK_MO1218_UART_RX_GPIO_PIN             GPIO_PIN_11
-//#define ATK_MO1218_UART_RX_GPIO_AF              GPIO_AF7_USART3
-//#define ATK_MO1218_UART_RX_GPIO_CLK_ENABLE()    do{ __HAL_RCC_GPIOB_CLK_ENABLE(); }while(0) 
-
-//#define ATK_MO1218_UART_INTERFACE               USART3
-//#define ATK_MO1218_UART_IRQn                    USART3_IRQn
-//#define ATK_MO1218_UART_IRQHandler              USART3_IRQHandler
-//#define ATK_MO1218_UART_CLK_ENABLE()            do{ __HAL_RCC_USART3_CLK_ENABLE(); }while(0)
-
 #define ATK_MO1218_UART_TX_GPIO_PORT            GPIOC
 #define ATK_MO1218_UART_TX_GPIO_PIN             GPIO_PIN_6
 #define ATK_MO1218_UART_TX_GPIO_AF              GPIO_AF8_USART6
@@ -54,8 +39,6 @@
 #define ATK_MO1218_UART_IRQHandler              USART6_IRQHandler
 #define ATK_MO1218_UART_CLK_ENABLE()            do{ __HAL_RCC_USART6_CLK_ENABLE(); }while(0)
 
-
-
 /* UART收发缓冲大小 */
 #define ATK_MO1218_UART_RX_BUF_SIZE             2048
 #define ATK_MO1218_UART_TX_BUF_SIZE             64
@@ -67,5 +50,5 @@ void atk_mo1218_uart_rx_restart(void);                  /* ATK-MO1218 UART重新开
 uint8_t *atk_mo1218_uart_rx_get_frame(void);            /* 获取ATK-MO1218 UART接收到的一帧数据 */
 uint16_t atk_mo1218_uart_rx_get_frame_len(void);        /* 获取ATK-MO1218 UART接收到的一帧数据的长度 */
 void atk_mo1218_uart_init(uint32_t baudrate);           /* ATK-MO1218 UART初始化 */
-extern UART_HandleTypeDef g_uart_handle;
+extern UART_HandleTypeDef gps_uart_handle;
 #endif

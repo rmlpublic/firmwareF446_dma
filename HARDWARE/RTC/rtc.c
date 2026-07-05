@@ -57,8 +57,6 @@ HAL_StatusTypeDef RTC_Set_Date(u8 year,u8 month,u8 date,u8 week)
 //       2,进入初始化模式失败;
 u8 RTC_Init(void)
 {      
-
-	
 	RTC_Handler.Instance=RTC;
     RTC_Handler.Init.HourFormat=RTC_HOURFORMAT_24;//RTC设置为24小时格式 
     RTC_Handler.Init.AsynchPrediv=0X7F;           //RTC异步分频系数(1~0X7F)

@@ -17,24 +17,14 @@ double rstart3, rend3 = 0;
 double rstart4, rend4 = 0;
 double mnormol = 1.0;
 double mpulse = 1.0;
-double pa5multi[2] = {10, 0xfffff};
-double pa5multi2[2] = {10, 0xfffff};
-int count = 0;
-int ftimer = 1;
+volatile int ftimer = 1;
 
 int fpulse = 0; /// 脉冲模式标志
 volatile int fflash = 1;
-int nowscreen = 0;
 
-int txid[4] = {6, 9, 12, 15};
-int txs1[4] = {1, 7, 10, 13};
-int txs2[4] = {2, 8, 11, 14};
 int nowpage = 0;
 int nowgaintx = 1;
-int nowpulsegain = 1;
 extern u8 flagpw;
-extern u8 initstate;
-
 ///// 密码检查全局状态定义
 typedef enum
 {
@@ -473,7 +463,7 @@ void selectorChanged(u16 screen_id, u16 control_id, u8 v)
 		W25QXX_Write(&pa5, ADDR_PA5, 1);
 	}
 }
-u8 timerinit = 0;
+volatile u8 timerinit = 0;
 /// @brief 处理UART1 串口屏幕接收到的消息，根据消息内容执行相应的操作
 void ProcessMessageUart1(uint8 *cmd, int size)
 {
@@ -512,8 +502,6 @@ void ProcessMessageUart1(uint8 *cmd, int size)
 			{
 				// 文本长度为size-13
 				char str[size - 13];
-
-				// 将文本值转换成double
 				for (int j = 0; j < size - 13; j++)
 				{
 					str[j] = cmd[j + 8];

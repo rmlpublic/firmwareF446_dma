@@ -36,6 +36,25 @@ HAL_StatusTypeDef RTC_Set_Time(u8 hour, u8 min, u8 sec, u8 ampm)
     return HAL_RTC_SetTime(&RTC_Handler, &RTC_TimeStructure, RTC_FORMAT_BIN);
 }
 
+// 获取当前时间
+// time_str: 输出字符串缓冲区（至少 20 字节），格式 "YYYY-MM-DD HH:MM:SS"
+void RTC_Get_Time(char *time_str)
+{
+    RTC_TimeTypeDef RTC_TimeStruct;
+    RTC_DateTypeDef RTC_DateStruct;
+
+    HAL_RTC_GetTime(&RTC_Handler, &RTC_TimeStruct, RTC_FORMAT_BIN);
+    HAL_RTC_GetDate(&RTC_Handler, &RTC_DateStruct, RTC_FORMAT_BIN);
+
+    sprintf(time_str, "20%02d-%02d-%02d %02d:%02d:%02d",
+            RTC_DateStruct.Year,
+            RTC_DateStruct.Month,
+            RTC_DateStruct.Date,
+            RTC_TimeStruct.Hours,
+            RTC_TimeStruct.Minutes,
+            RTC_TimeStruct.Seconds);
+}
+
 // RTC日期设置
 // year,month,date:年(0~99),月(1~12),日(0~31)
 // week:星期(1~7,0,非法!)

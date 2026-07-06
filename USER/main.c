@@ -39,8 +39,6 @@ extern u16 _data_len;
 volatile double nowadsum;
 extern uint32_t current_addr;
 extern int ftimer;
-extern int flagclick;
-extern u8 flagwake;
 // -------------------------- 新增：DMA 句柄全局定义 --------------------------
 extern DMA_HandleTypeDef hdma_usart2_tx; // USART2 TX DMA 句柄（全局定义）
 extern DMA_HandleTypeDef hdma_usart2_rx; // USART2 RX DMA 句柄（全局定义）
@@ -82,7 +80,6 @@ int main(void)
 	initrtc();
 	LoadConfigParams();
 	ShowConfigValue();
-	IWDG_Init(IWDG_PRESCALER_64, 2500);
 	DMAInit();
 	SetTextInt32(0, 17, 1000, 1, 1);
 	datacount_init();
@@ -100,6 +97,8 @@ int main(void)
 		delay_ms(100);
 	}
 	SetScreen(0); // 主界面
+	
+	IWDG_Init(IWDG_PRESCALER_64, 2500); ///看门狗，在启动界面初始化之后，每个循环都要喂狗
 
 	/// 定时器初始化，放在主循环前面，所有初始化后面。rml
 	TIM3_Init(10000 - 1, 8400 - 1);

@@ -1128,10 +1128,6 @@ void processSet(uint8_t **tokens, u16 len)
 	case 'b':
 		break;
 	case 'c':
-		mnormol = strToFloat(tokens[3]);
-		mpulse = strToFloat(tokens[4]);
-		W25QXX_Write((u8 *)&mnormol, ADDR_MN, 8);
-		W25QXX_Write((u8 *)&mpulse, ADDR_MP, 8);
 		break;
 	}
 	RS485_Printf("\r\nOK Len:%d\r\n", len);

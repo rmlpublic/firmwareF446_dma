@@ -22,6 +22,11 @@ volatile int ftimer = 1;
 int fpulse = 0; /// 脉冲模式标志
 volatile int fflash = 1;
 
+volatile int currentScreen = 0;
+volatile u32 accumulateStartTick = 0; // 累积开始时间的tick计数
+volatile u32 accumulateLastTick = 0; // 上次累积时间的tick计数
+volatile float accumulateRadio = 0.0; // 累积剂量值，单位nGy
+
 int nowpage = 0;
 int nowgaintx = 1;
 extern u8 flagpw;
@@ -91,6 +96,11 @@ void downpage()
 	}
 	readpage(nowpage, nowgaintx);
 }
+void gotoScreen(int screen_id)
+{
+	currentScreen = screen_id;
+	SetScreen(screen_id);
+}
 /*
 0	主界面.tft
 1	设置.tft
@@ -110,65 +120,64 @@ void downpage()
 15	Screen15.tft
 16	Screen16.tft
 */
-
 /// @brief 处理按钮弹起事件，根据屏幕ID和控件ID执行相应的操作
 /// @param scid 屏幕ID，用于区分不同的屏幕界面
 /// @param cid 控件ID，用于区分不同的按钮或控件
-extern u32 nowadpulse;
 void pbclicked(int scid, int cid)
 {
 	ftimer = 0;
 	if (scid == 0) // 主界面
 	{
-		if (cid == 1) // 脉冲模式
+		if (cid == 1) // 累积模式
 		{
+			char time_str[20];
+			RTC_Get_Time(time_str); // 获取当前时间字符串
+			SetTextValue(18, 9, (unsigned char *)time_str); // 显示累积开始时间
+
+			accumulateStartTick = HAL_GetTick(); // 记录累积开始时间 ms
+			accumulateLastTick = accumulateStartTick; // 初始化上次累积时间
+			accumulateRadio = 0.0; // 重置累积剂量值
+
+			gotoScreen(18);
 		}
 		else if (cid == 13) // 密码界面
 		{
-			fflash = 4;
-			SetScreen(9);
+			gotoScreen(9);
 		}
 	}
 	else if (scid == 1) // 设置界面
 	{
 		if (cid == 1) // Ad显示
 		{
-			fflash = 3;
-			SetScreen(14);
+			gotoScreen(14);
 		}
 		else if (cid == 2) // 返回主界面
 		{
-			ftimer = 1;
-			startTimer();
-			SetScreen(0);
+			gotoScreen(0);
 		}
 		else if (cid == 4) // 设备地址
 		{
-			SetScreen(17);
+			gotoScreen(17);
 		}
 		else if (cid == 5) // 修改时间
 		{
 
-			SetScreen(4);
+			gotoScreen(4);
 		}
 		else if (cid == 7) // 报警设置
 		{
-
-			SetScreen(7);
+			gotoScreen(7);
 		}
 	}
 	else if (scid == 3) // 4G设置界面 暂未用
 	{
 		if (cid == 33)
 		{
-			ftimer = 1;
-			startTimer();
-			SetScreen(0);
+			gotoScreen(0);
 		}
 		if (cid == 13)
 		{
-			fflash = 2;
-			SetScreen(1);
+			gotoScreen(1);
 		}
 	}
 	else if (scid == 4) // 时间设置界面
@@ -179,14 +188,11 @@ void pbclicked(int scid, int cid)
 		}
 		else if (cid == 13)
 		{
-			fflash = 2;
-			SetScreen(1);
+			gotoScreen(1);
 		}
 		else if (cid == 33) // 回主页
 		{
-			ftimer = 1;
-			startTimer();
-			SetScreen(0);
+			gotoScreen(0);
 		}
 	}
 	else if (scid == 7) // 蜂鸣设置界面
@@ -200,23 +206,18 @@ void pbclicked(int scid, int cid)
 		}
 		if (cid == 13) // 回设置
 		{
-			fflash = 2;
-			SetScreen(1);
+			gotoScreen(1);
 		}
 		if (cid == 33) // 回主页
 		{
-			ftimer = 1;
-			startTimer();
-			SetScreen(0);
+			gotoScreen(0);
 		}
 	}
 	else if (scid == 9) // 密码界面
 	{
 		if (cid == 33) // 回主页
 		{
-			ftimer = 1;
-			startTimer();
-			SetScreen(0);
+			gotoScreen(0);
 		}
 		if (cid == 3)
 		{
@@ -230,8 +231,7 @@ void pbclicked(int scid, int cid)
 	{
 		if (cid == 5) // 返回设置
 		{
-			fflash = 1;
-			SetScreen(1);
+			gotoScreen(1);
 		}
 	}
 	else if (scid == 17) // 设备地址设置
@@ -245,14 +245,18 @@ void pbclicked(int scid, int cid)
 		}
 		else if (cid == 13) // 返回设置
 		{
-			fflash = 1;
-			SetScreen(1);
+			gotoScreen(1);
 		}
 		else if (cid == 33) // 返回主页
 		{
-			ftimer = 1;
-			startTimer();
-			SetScreen(0);
+			gotoScreen(0);
+		}
+	}
+	else if (scid == 18) // 累积界面
+	{
+		if (cid == 1) // 返回主页
+		{
+			gotoScreen(0);
 		}
 	}
 }
@@ -285,7 +289,7 @@ void textChanged(int scid, int cid, double value)
 			}
 		}
 	}
-	else if (scid == 17)
+	else if (scid == 17) // 设备地址设置界面
 	{
 		if (cid == 9)
 		{
@@ -296,14 +300,12 @@ void textChanged(int scid, int cid, double value)
 
 void NotifyReadFlash(uint8 status, uint8 *_data, uint16 length)
 {
-	//		CDC_Transmit_FS((uint8_t*)_data,40);
+	// CDC_Transmit_FS((uint8_t*)_data,40);
 
 	// TODO: 添加用户代码
 }
 void startTimer()
 {
-	fpulse = 0;
-	fflash = 1;
 }
 void stopTimer()
 {

@@ -46,8 +46,10 @@ uint8 cmd_buffer[CMD_MAX_SIZE]; // 通用命令缓存区
 static volatile GainLevel current_gain = GAIN_LEVEL_1;
 static volatile PgaGain current_pga = PGA_GAIN_1;
 static volatile WorkState work_state = STATE_CHECK_GAIN;
+
 static volatile uint16_t wait_cnt = 0;
 static volatile uint16_t collect_cnt = 0;
+static volatile u8 flagwake = 1;
 
 // 通知/消息码定义：用于屏幕、FLASH、RTC、控件等事件通知处理
 #define NOTIFY_TOUCH_PRESS 0X01		  // 触摸屏按下通知
@@ -785,6 +787,89 @@ void updatedata()
 		}
 	}
 }
+/// @brief 获取辐射率显示值
+double get_radio_value(double r_value)
+{
+	double vv2 = 0;
+	if (r_value > 1000000000)
+	{
+		vv2 = r_value / 1000000000.000;
+	}
+	else if (r_value > 1000000)
+	{
+		vv2 = r_value / 1000000.000;
+	}
+	else if (r_value > 1000)
+	{
+		vv2 = r_value / 1000;
+	}
+	else
+	{
+		vv2 = r_value;
+	}
+	return vv2;
+}
+/// @brief 获取辐射率显示单位
+/// @param r_value 辐射率，单位nGy/h
+/// @return 辐射率显示单位
+void get_radio_unit(double r_value, char *unit, int len)
+{
+	if (r_value > 1000000000)
+	{
+		snprintf(unit, len, "Gy/h");
+	}
+	else if (r_value > 1000000)
+	{
+		snprintf(unit, len, "mGy/h");
+	}
+	else if (r_value > 1000)
+	{
+		snprintf(unit, len, "μGy/h");
+	}
+	else
+	{
+		snprintf(unit, len, "nGy/h");
+	}
+}
+/// @brief 获取累积辐射剂量显示单位
+/// @param r_value 累积辐射剂量，单位nGy
+/// @return 累积辐射剂量显示单位
+void get_accu_radio_unit(double r_value, char *unit, int len)
+{
+	if (r_value > 1000000000)
+	{
+		snprintf(unit, len, "Gy");
+	}
+	else if (r_value > 1000000)
+	{
+		snprintf(unit, len, "mGy");
+	}
+	else if (r_value > 1000)
+	{
+		snprintf(unit, len, "μGy");
+	}
+	else
+	{
+		snprintf(unit, len, "nGy");
+	}
+}
+/// @brief 获取辐射率显示滑块最大值
+/// @param r_value 辐射值, 单位nGy/h
+/// @return 滑块最大值
+int get_radio_mmax(double r_value)
+{
+	int mmax;
+	if (r_value > 200)
+	{
+		mmax = 1000;
+	}
+	else
+	{
+		mmax = 200;
+	}
+	return mmax;
+}
+
 /**
  * @brief 更新主屏幕显示数据、计算显示单位并刷新滑块值
  * @note 仅用于将当前测量结果显示到触摸屏界面
@@ -792,151 +877,82 @@ void updatedata()
  */
 void sendalldatatomain(void)
 {
-	// Uart4SendString("sendalldatatomain\r\n");
-	//	updatedata();
+	char strBuf[32];
+	double vv2 = 0; // 显示剂量/剂量率数值
 
 	AHT30_get_t_h(temp_humi);
 	adcx = Get_Adc(ADC_CHANNEL_6);
-	SetTextFloat(0, 9, (float)lon, 5, 1);
-	SetTextFloat(0, 10, (float)lat, 5, 1);
+	SetTextFloat(0, 9, (float)lon, 5, 1);  // 显示经度
+	SetTextFloat(0, 10, (float)lat, 5, 1); // 显示纬度
 	// SetTextFloat(0,8,(float)height,1,1);
-	double vv2 = 0;
-	int mmax = 200;
-	if (radio_value < 1000)
-	{
-		vv2 = radio_value;
-		SetTextValue(0, 14, (unsigned char *)"nGy/h");
-		if (vv2 < 200)
-		{
-			SetTextInt32(0, 17, 200, 1, 1);
-			mmax = 200;
-		}
-		else
-		{
-			SetTextInt32(0, 17, 1000, 1, 1);
-			mmax = 1000;
-		}
-	}
-	else if (radio_value > 1000000000)
-	{
-		vv2 = radio_value / 1000000000.000;
-		mmax = 1000;
-		SetTextInt32(0, 17, 1000, 1, 1);
-		SetTextValue(0, 14, (unsigned char *)"Gy/h");
-	}
-	else if (radio_value > 1000000)
-	{
-		vv2 = radio_value / 1000000.000;
-		mmax = 1000;
-		SetTextInt32(0, 17, 1000, 1, 1);
-		SetTextValue(0, 14, (unsigned char *)"mGy/h");
-	}
-	else
-	{
-		vv2 = radio_value / 1000;
-		mmax = 1000;
-		SetTextInt32(0, 17, 1000, 1, 1);
-		SetTextValue(0, 14, (unsigned char *)"μGy/h");
-	}
+
+	get_radio_unit(radio_value, strBuf, 32);
+	SetTextValue(0, 14, (unsigned char *)strBuf); // 显示辐射率单位
+
+	int mmax = get_radio_mmax(radio_value);
 	int slider = vv2 * 100 / mmax;
-	SetSliderValue(0, 7, slider);
+	SetSliderValue(0, 7, slider); // 设置滑块值
 
-	char strBuf[32];
+	vv2 = get_radio_value(radio_value);
 	FloatTo4DigitStr(vv2, strBuf, 32);
-	SetTextValue(0, 21, (unsigned char *)strBuf);
+	SetTextValue(0, 21, (unsigned char *)strBuf); // 显示剂量率数值
 
-	SetTextFloat(0, 11, temp_humi[0], 1, 1);
-	SetTextFloat(0, 12, temp_humi[1], 1, 0);
+	SetTextFloat(0, 11, temp_humi[0], 1, 1); // 显示温度
+	SetTextFloat(0, 12, temp_humi[1], 1, 0); // 显示湿度
 
 	double add = adcx * 4 / 1000.000;
-	SetTextFloat(0, 19, add, 3, 1);
+	SetTextFloat(0, 19, add, 3, 1); // 显示电池电压
 }
+/// @brief 更新AD显示界面
+/// @param
 void sendalldatatodebug(void)
 {
-	SetTextInt32(14, 1, final_ad_unscaled_avg, 1, 1);
-	SetTextInt32(14, 3, current_gain, 1, 1);
-
-	double vv2 = 0; // 显示数值
-	if (radio_value < 1000)
-	{
-		vv2 = radio_value;
-		SetTextValue(14, 7, (unsigned char *)"nGy/h");
-	}
-	else if (radio_value > 1000000000)
-	{
-		vv2 = radio_value / 1000000000.000;
-
-		SetTextValue(14, 7, (unsigned char *)"Gy/h");
-	}
-	else if (radio_value > 1000000)
-	{
-		vv2 = radio_value / 1000000.000;
-
-		SetTextValue(14, 7, (unsigned char *)"mGy/h");
-	}
-	else
-	{
-		vv2 = radio_value / 1000;
-
-		SetTextValue(14, 7, (unsigned char *)"μGy/h");
-	}
-
 	char strBuf[32];
+	double vv2 = 0; // 显示剂量/剂量率数值
+
+	SetTextInt32(14, 1, final_ad_unscaled_avg, 1, 1); // 显示AD值
+	SetTextInt32(14, 3, current_gain, 1, 1);		  // 显示档位
+
+	get_radio_unit(radio_value, strBuf, 32);
+	SetTextValue(14, 7, (unsigned char *)strBuf); // 显示辐射率单位
+
+	vv2 = get_radio_value(radio_value);
 	FloatTo4DigitStr(vv2, strBuf, 32);
-	SetTextValue(14, 6, (unsigned char *)strBuf);
-
-	// SetTextValue(14,3,"");
+	SetTextValue(14, 6, (unsigned char *)strBuf); // 显示剂量率数值
 }
-
-// 定义保存最大三个AD值的数组，初始化为0
-static double ad_max_three[3] = {0};
-void clar_ad_max_three()
+/// @brief 更新累积剂量界面
+/// @param
+void sendalldatatoaccumulate(void)
 {
-	ad_max_three[0] = 0;
-	ad_max_three[1] = 0;
-	ad_max_three[2] = 0;
+	char strBuf[32];
+	double vv2 = 0;
+
+	vv2 = get_radio_value(radio_value);
+	FloatTo4DigitStr(vv2, strBuf, 32);
+	SetTextValue(18, 21, (unsigned char *)strBuf); // 显示剂量率数值
+
+	get_radio_unit(radio_value, strBuf, 32);
+	SetTextValue(18, 14, (unsigned char *)strBuf); // 显示辐射率单位
+
+	u32 currentTick = HAL_GetTick();									  // 获取系统运行时间（毫秒）
+	u32 deltaTick = currentTick - accumulateLastTick;					  // 计算时间差
+	float accumulatedDose = (float)(radio_value * deltaTick / 3600000.0); // 计算累积剂量（nGy/h * h = nGy）
+	accumulateRadio += accumulatedDose;									  // 累积剂量，单位nGy
+	vv2 = get_radio_value(accumulateRadio);								  // 获取累积剂量显示值
+	FloatTo4DigitStr(vv2, strBuf, 32);
+	SetTextValue(18, 3, (unsigned char *)strBuf); // 显示累计剂量值
+
+	get_accu_radio_unit(accumulateRadio, strBuf, 32);
+	SetTextValue(18, 2, (unsigned char *)strBuf); // 显示辐射量单位
+
+	deltaTick = currentTick - accumulateStartTick;											   // 计算累计时间差 ms
+	deltaTick /= 1000;																		   // 转换为秒
+	sprintf(strBuf, "%lu:%02lu:%02lu", deltaTick / 3600, deltaTick / 60 % 60, deltaTick % 60); // 格式化为时:分:秒
+	SetTextValue(18, 6, (unsigned char *)strBuf);											   // 显示累计时间
+
+	// 准备下一次
+	accumulateLastTick = currentTick; // 更新上次累积时间
 }
-/**
- * @brief  更新最大三个AD值的数组，保持数组按从大到小排序
- * @param  ad: 新的AD采样值（STM32F4的ADC一般为12位，所以用uint16_t）
- * @retval 无
- */
-void update_ad_max_three(double ad)
-{
-	// 临时变量，用于交换数据
-	double temp;
-	uint8_t i, j;
-
-	// 第一步：将新AD值插入到数组（如果比数组中最小值大）
-	// 先检查是否比数组中最小的数大，若不大则直接返回
-	if (ad <= ad_max_three[2])
-	{
-		return;
-	}
-
-	// 若比最小值大，先替换最小值
-	ad_max_three[2] = ad;
-
-	// 第二步：对数组进行从大到小排序（冒泡排序，简单高效）
-	for (i = 0; i < 2; i++) // 只需要排序2轮（3个元素）
-	{
-		for (j = 0; j < 2 - i; j++)
-		{
-			if (ad_max_three[j] < ad_max_three[j + 1])
-			{
-				// 交换两个元素
-				temp = ad_max_three[j];
-				ad_max_three[j] = ad_max_three[j + 1];
-				ad_max_three[j + 1] = temp;
-			}
-		}
-	}
-}
-u32 nowadpulse = 0;
-int statepulse = 0;
-int bstatepulse = 0;
-u8 fgear3 = 0;
-
 /**
  * @brief 更新脉冲模式下的显示与调试信息，并发送最大峰值计算结果
  * HAL_TIM_PeriodElapsedCallback() 中断中调用此函数
@@ -944,9 +960,6 @@ u8 fgear3 = 0;
 void sendalldatatopulse(void)
 {
 }
-volatile int flagclick = 0;
-volatile u8 flagwake = 1;
-
 /**
  * @brief 切换外部硬件放大档位函数（需你根据硬件实现）
  * @param gain 目标档位（1-3）
@@ -1208,29 +1221,25 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 			}
 		}
 	}
-	else if (htim == (&TIM4_Handler))
+	else if (htim == (&TIM4_Handler)) // 1秒定时
 	{
-
 		screencount++;
 		IWDG_Feed();
-		if (fflash == 1)
+		if (currentScreen == 0)
 		{
-			if (fpulse == 0)
-			{
-				sendalldatatomain();
-			}
-			else
-			{
-				sendalldatatopulse();
-			}
+			sendalldatatomain();
 		}
-		else if (fflash == 2)
-		{
-			SetTextInt32(1, 23, final_ad_unscaled_avg, 1, 1);
-		}
-		else if (fflash == 3)
+		else if (currentScreen == 14)
 		{
 			sendalldatatodebug();
+		}
+		else if (currentScreen == 18)
+		{
+			sendalldatatoaccumulate();
+		}
+		else if (currentScreen == 12)
+		{
+			sendalldatatopulse();
 		}
 	}
 	else if (htim == (&TIM2_Handler))

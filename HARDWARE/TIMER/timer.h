@@ -119,7 +119,4 @@ void initrtc(void);
 double calculateRSquared(int n, double x[], double y[], int degree, double coeffs[]);
 int get_non_zero_indices(double *input_array, int input_size, int **output_indices);
 void set4g(int v);
-void clar_ad_max_three(void);
-void change_gain(GainLevel gain);
-void change_pga(PgaGain pga);
 #endif
